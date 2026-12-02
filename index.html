@@ -182,6 +182,12 @@
   .likes li{font-size:13px;line-height:1.5;color:var(--muted)}
   .likes b{display:block;font-size:10.5px;font-weight:600;letter-spacing:.08em;color:var(--muted-2);margin-bottom:2px}
   .likes span{color:var(--ink-2)}
+  .recent{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+  .recent a{display:flex;gap:9px;align-items:baseline;padding:5px 0;font-size:12.5px;line-height:1.5;color:var(--ink-2);transition:color .16s ease}
+  .recent a:hover{color:var(--ink)}
+  .recent a:hover .recent-title{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+  .recent-date{flex:none;font-size:11px;color:var(--muted-2);letter-spacing:.02em}
+  .recent-title{display:block}
   .follow{display:grid;gap:8px;margin-top:20px}
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:8px;
@@ -375,7 +381,7 @@
     .profile-name{font-size:20px;margin:0;line-height:1.35}
     .profile-handle{font-size:11.5px;line-height:1.4;margin-top:2px}
     .profile-bio{grid-column:1/-1;grid-row:2;margin-top:16px;font-size:13px;line-height:1.75}
-    .divider,.mini-title,.likes{display:none}
+    .divider,.mini-title,.likes,.recent{display:none}
     .follow{grid-column:1/-1;grid-row:3;grid-template-columns:1fr 1fr;margin-top:14px}
     .profile-note{display:none}
   }
@@ -479,6 +485,14 @@
         <li><b>듣는 노래</b><span>잔잔한 겨울 플레이리스트</span></li>
         <li><b>가는 곳</b><span>동네 카페 창가 자리</span></li>
         <li><b>입는 것</b><span>카멜 코트, 아이보리 목도리</span></li>
+      </ul>
+
+      <div class="divider"></div>
+      <p class="mini-title">최근 기록</p>
+      <ul class="recent">
+        <li><a href="#post-christmas" data-open="post-christmas"><span class="recent-date">12.02</span><span class="recent-title">벌써 12월! 트리 보러 다녀온 날</span></a></li>
+        <li><a href="#post-cafe" data-open="post-cafe"><span class="recent-date">12.01</span><span class="recent-title">창가 햇살이 예뻤던 오후</span></a></li>
+        <li><a href="#post-ootd" data-open="post-ootd"><span class="recent-date">11.30</span><span class="recent-title">벽돌 골목길 산책하기 좋았던 날</span></a></li>
       </ul>
 
       <div class="follow">
