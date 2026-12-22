@@ -3121,7 +3121,7 @@ body.v22-boss-on #v16Combo{ top:calc(50px + var(--safe-t)) !important; }
   'use strict';
 
   const ASSET_BASE = 'https://by-jenny-kr.github.io/rauel-assets/';
-  const VERSION = '22.4';
+  const VERSION = '22.5';
 
   const loc = (typeof location !== 'undefined' && location) ? location : null;
   const proto = loc ? String(loc.protocol || '') : 'file:';
@@ -3339,7 +3339,7 @@ body.v22-boss-on #v16Combo{ top:calc(50px + var(--safe-t)) !important; }
   'use strict';
 
   const W = Z.WebApp = {
-    standalone: true, version: '22.4', apiBlocked: 0, apiLog: [],
+    standalone: true, version: '22.5', apiBlocked: 0, apiLog: [],
     mode: 'localStorage'
   };
 
@@ -6637,31 +6637,46 @@ window.Z = window.Z || {};
         }
       }
     }
-    /* ② 경계를 물어뜯어 각진 모서리 제거 (v20: 사각형 인상이 남지 않게 더 깊게) */
+    /* ② 경계를 물어뜯어 각진 모서리 제거 (v22.5: 타일 안쪽에 둥근 구멍이 뚫려 '깨진 점'으로 보이던 것 제거
+          → 경계선 위에만 작은 물림을 놓아 물결 모양 가장자리로 만든다) */
     c.globalCompositeOperation = 'destination-out';
     for (let ty = 0; ty < map.h; ty++) {
       for (let tx = 0; tx < map.w; tx++) {
         if (!pred(map.tiles[ty][tx], tx, ty)) continue;
-        const edge = !pred(tileOf(map, tx - 1, ty), tx - 1, ty) || !pred(tileOf(map, tx + 1, ty), tx + 1, ty)
-          || !pred(tileOf(map, tx, ty - 1), tx, ty - 1) || !pred(tileOf(map, tx, ty + 1), tx, ty + 1);
-        if (!edge) continue;
-        for (let k = 0; k < 2; k++) {
-          if (r() > 0.72) continue;
-          c.beginPath();
-          c.arc(tx * TILE + r() * TILE, ty * TILE + r() * TILE, TILE * (0.13 + r() * 0.24), 0, 7);
-          c.fill();
+        const side = [
+          !pred(tileOf(map, tx - 1, ty), tx - 1, ty) ? -1 : 0,
+          !pred(tileOf(map, tx + 1, ty), tx + 1, ty) ? 1 : 0,
+          !pred(tileOf(map, tx, ty - 1), tx, ty - 1) ? -1 : 0,
+          !pred(tileOf(map, tx, ty + 1), tx, ty + 1) ? 1 : 0
+        ];
+        const sides = [];
+        if (side[0]) sides.push([side[0], 0]); if (side[1]) sides.push([side[1], 0]);
+        if (side[2]) sides.push([0, side[2]]); if (side[3]) sides.push([0, side[3]]);
+        for (let si = 0; si < sides.length; si++) {
+          const sx = sides[si][0], sy = sides[si][1];
+          const cnt = 1 + ((r() * 2) | 0);
+          for (let k = 0; k < cnt; k++) {
+            if (r() > 0.78) continue;
+            const along = r() * TILE;
+            const across = (r() - 0.5) * TILE * 0.16;
+            const cx = sx === 0 ? tx * TILE + along : (sx < 0 ? tx * TILE : (tx + 1) * TILE) + across;
+            const cy = sy === 0 ? ty * TILE + along : (sy < 0 ? ty * TILE : (ty + 1) * TILE) + across;
+            c.beginPath();
+            c.arc(cx, cy, TILE * (0.10 + r() * 0.13), 0, 7);
+            c.fill();
+          }
         }
       }
     }
-    /* ③ 안쪽 경계면도 불규칙하게 — 격자 타일 덩어리가 사각형으로 붙어 보이지 않는다 */
+    /* ③ 안쪽 미세 입자 (v22.5: 넓은 원형 구멍 → 아주 작고 드문 기공만) */
     if (BIGSS) { c.globalCompositeOperation = 'source-over'; return cv; }
     c.globalCompositeOperation = 'destination-out';
     for (let ty = 0; ty < map.h; ty++) {
       for (let tx = 0; tx < map.w; tx++) {
         if (!pred(map.tiles[ty][tx], tx, ty)) continue;
-        if (r() > 0.35) {
+        if (r() < 0.05) {
           c.beginPath();
-          c.arc(tx * TILE + 8 + (r() - 0.5) * TILE * 0.9, ty * TILE + 8 + (r() - 0.5) * TILE * 0.9, TILE * (0.16 + r() * 0.20), 0, 7);
+          c.arc(tx * TILE + 8 + (r() - 0.5) * TILE * 0.8, ty * TILE + 8 + (r() - 0.5) * TILE * 0.8, TILE * (0.045 + r() * 0.05), 0, 7);
           c.fill();
         }
       }
@@ -12987,6 +13002,7 @@ window.Z = window.Z || {};
 
   /* ───────── 루프 ───────── */
   let last = 0, acc = 0;
+  let pvx = 0, pvy = 0, pcx = 0, pcy = 0, hasPrev = false;  /* v22.5: 렌더 보간용 직전 스텝 상태 */
   function loop(now) {
     if (!last) last = now;
     let dt = (now - last) / 1000;
@@ -12997,14 +13013,29 @@ window.Z = window.Z || {};
     let n = 0;
     applyInput();
     while (acc >= step && n < 5) {
+      if (G.p) { pvx = G.p.x; pvy = G.p.y; pcx = G.cam.x; pcy = G.cam.y; hasPrev = true; }
       // 공격 홀드 반복 (모바일 편의)
       if (G.mode === 'play' && G.p && atkHeld && G.p.state === 'idle') G.doAttack();
       G.update(step);
       acc -= step; n++;
     }
     if (acc > step * 5) acc = 0;
-    render();
-    if (G.p) U.updateHUD();
+    /* v22.5: 고주사율·프레임 드랍에서도 이동이 매끄럽게 — 직전 스텝과 현재 스텝 사이를 보간해 렌더 */
+    let interp = false;
+    if (hasPrev && G.p && G.mode === 'play' && G.map) {
+      const alpha = acc >= step ? 1 : Math.max(0, acc / step);
+      const jump = Math.abs(G.p.x - pvx) + Math.abs(G.p.y - pvy) + Math.abs(G.cam.x - pcx) + Math.abs(G.cam.y - pcy);
+      if (jump < 160) {
+        const tx = G.p.x, ty = G.p.y, tcx = G.cam.x, tcy = G.cam.y;
+        G.p.x = pvx + (tx - pvx) * alpha; G.p.y = pvy + (ty - pvy) * alpha;
+        G.cam.x = pcx + (tcx - pcx) * alpha; G.cam.y = pcy + (tcy - pcy) * alpha;
+        render();
+        if (G.p) U.updateHUD();
+        G.p.x = tx; G.p.y = ty; G.cam.x = tcx; G.cam.y = tcy;
+        interp = true;
+      }
+    }
+    if (!interp) { render(); if (G.p) U.updateHUD(); }
     if (Z.Audio) Z.Audio.tick();
     requestAnimationFrame(loop);
   }
@@ -13019,8 +13050,10 @@ window.Z = window.Z || {};
     }
     R.draw(ctx, G.W, G.H, G.scale, G.dpr || 1);
     if (R.drawMini) R.drawMini($('miniCv'));
-    // 포트레이트 갱신
-    const key = (G.p ? G.p.cls : '') + '|' + (G.p && G.p.transform ? 1 : 0);
+    // 포트레이트 갱신 (v22.5: 외형 — 성별·헤어·머리색 — 까지 키에 포함해 항상 동기화)
+    const lk = (G.p && Z.V22 && Z.V22.lookOf) ? Z.V22.lookOf(G.p) : null;
+    const key = (G.p ? G.p.cls : '') + '|' + (G.p && G.p.transform ? 1 : 0) +
+      (lk ? ('|' + lk.g + lk.hair + lk.hairC + lk.skin) : '');
     if (key !== lastPortraitKey) {
       lastPortraitKey = key;
       if (G.p) R.drawPortrait($('portraitCv'), G.p.cls, G.p.transform);
@@ -13431,7 +13464,11 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
         g.globalAlpha = pa;
         /* v22: 커스터마이징(피부톤·흑발 기본) — head 파츠를 리컬러 캔버스로 교체 */
         const vimg = (opt.look && Z.V22 && Z.V22.partImage) ? Z.V22.partImage(rigKey, p, p.n, opt.look, p.n === 'head') : null;
-        if (vimg) g.drawImage(vimg, dx0, dy0, pw, ph);
+        if (vimg) {
+          /* v22.5: 머리 단일 합성은 {cv, ox, oy} — 머리 파츠 박스 기준 오프셋(파츠 픽셀)만큼 밀어 그린다 */
+          if (vimg.cv) g.drawImage(vimg.cv, dx0 + vimg.ox * s, dy0 + vimg.oy * s, vimg.cv.width * s, vimg.cv.height * s);
+          else g.drawImage(vimg, dx0, dy0, pw, ph);
+        }
         else g.drawImage(atlas, p.ax, p.ay, p.w, p.h, dx0, dy0, pw, ph);
       }
       /* 피격 화이트 플래시 */
@@ -13602,9 +13639,9 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
         const liftL = Math.max(0, -c) * wcfg.lift;
         const liftR = Math.max(0, c) * wcfg.lift;
         root.dy = lerp(root.dy, (1 - ac) * 1.45 + 0.1, wb);
-        root.rot = lerp(root.rot, 0.055 + s * 0.012, wb);
-        root.sx = lerp(root.sx, 1 + ac * 0.02, wb);
-        root.sy = lerp(root.sy, 1 - ac * 0.016, wb);
+        root.rot = lerp(root.rot, 0.05, wb);              /* v22.5: 일정한 전진 기울기(좌우 흔들림 제거) */
+        root.sx = lerp(root.sx, 1, wb);
+        root.sy = lerp(root.sy, 1, wb);
         /* 다리: 원화 벌어짐(splay)을 상쇄해 수직으로 세우고, 좌우 번갈아 앞뒤 스윙 */
         /* v22.4: 걷는 동안 다리 윗부분을 스커트/골반 안쪽으로 살짝 넣어(턱) 절단 틈이 보이지 않게 */
         parts.legL = { rot: (wcfg.splayL + s * wcfg.swing) * wb, dx: wcfg.dxL * wb, dy: -(liftL + 1.1) * wb, sy: 1 + 0.02 * wb - liftL * 0.035 * wb };
@@ -13619,10 +13656,13 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
             ]
           };
         }
-        parts.torso = { rot: lerp(parts.torso.rot, -s * 0.045, wb) };
-        parts.head = { dy: lerp(parts.head.dy, -ac * 0.45, wb), rot: lerp(parts.head.rot, s * 0.035, wb) };
-        parts[wa] = { rot: lerp(parts[wa].rot, s * 0.24, wb), dy: ac * 0.45 * wb };
-        parts[oa] = { rot: lerp(parts[oa].rot, -s * 0.32, wb) };
+        /* v22.5: 몸통·머리 회전 흔들림 제거(상대 중심 흔들림 ≤ 0.5px) — 상하 bob(최대 0.45px)만 유지 */
+        parts.torso = { rot: lerp(parts.torso.rot, 0, wb) };
+        parts.head = { dy: lerp(parts.head.dy, -ac * 0.45, wb), rot: lerp(parts.head.rot, 0, wb) };
+        /* v22.5: 팔(무기 포함) 스윙 제거 — 파츠 컷에 중복된 장갑·검 조각이 어깨로 튀어올라 '겹침'으로 보이던 문제 제거.
+           걷기 스윙은 다리·몸통·머리·망토만, 같은 변환 행렬 안에서 한다. */
+        parts[wa] = { rot: lerp(parts[wa].rot, -s * 0.03, wb), dy: ac * 0.32 * wb };
+        parts[oa] = { rot: lerp(parts[oa].rot, s * 0.028, wb) };
         parts.cape = { rot: lerp(parts.cape.rot, 0.18 + Math.sin(wph - 0.7) * 0.14, wb), sy: parts.cape.sy };
       }
     }
@@ -15923,6 +15963,8 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
         g.translate(pr.x, pr.y);
         if (sw) g.rotate(sw);
         if (pr.flip) g.scale(-1, 1);
+        /* v22.5: 건물 지붕 뒤에 주인공이 가리면 지붕을 반투명(0.55)으로 */
+        if (Z.V22_5 && Z.V22_5.roofAlpha) { const ra = Z.V22_5.roofAlpha(pr); if (ra < 1) g.globalAlpha = ra; }
         g.drawImage(pr.img, -pr.w * 0.5, -pr.h, pr.w, pr.h);
         g.restore();
       }
@@ -32812,7 +32854,11 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
       const x0 = ox + p.x0 * s, y0 = oy + p.y0 * s, pw = p.w * s, ph = p.h * s;
       let img = null;
       if (p.n === 'head' && look) img = V.partImage(rigKey, p, 'head', look, true);
-      if (img) c.drawImage(img, x0, y0, pw, ph);
+      if (img) {
+        /* v22.5: 머리 단일 합성 {cv, ox, oy} — 파츠 박스 기준 오프셋(파츠 픽셀)×s */
+        if (img.cv) c.drawImage(img.cv, x0 + img.ox * s, y0 + img.oy * s, img.cv.width * s, img.cv.height * s);
+        else c.drawImage(img, x0, y0, pw, ph);
+      }
       else c.drawImage(atlas, p.ax, p.ay, p.w, p.h, x0, y0, pw, ph);
       if (p.n === 'head') headBox = [x0, y0, pw, ph];
     }
@@ -34279,7 +34325,10 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
       }
       const img = (Z.V22 && Z.V22.partImage) ? Z.V22.partImage(rigKey, hd, 'head', look, true) : null;
       c.imageSmoothingEnabled = true;
-      if (img) c.drawImage(img, 0, 0, cv.width, cv.height);
+      if (img) {
+        if (img.cv) c.drawImage(img.cv, img.ox * 2, img.oy * 2, img.cv.width * 2, img.cv.height * 2);
+        else c.drawImage(img, 0, 0, cv.width, cv.height);
+      }
       else c.drawImage(atlas, hd.ax, hd.ay, hd.w, hd.h, 0, 0, cv.width, cv.height);
       /* v22.4: 초상에도 선택한 헤어 스타일 오버레이 */
       if (Z.V22 && Z.V22.drawHairOverlay) Z.V22.drawHairOverlay(c, 0, 0, cv.width, cv.height, look, rigKey);
@@ -34582,7 +34631,10 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
       let oy = SZ * 0.42 - fb.cy * hd.h * sc;
       oy = Math.max(oy, 1);
       c.imageSmoothingEnabled = true;
-      if (img) c.drawImage(img, ox, oy, hd.w * sc, hd.h * sc);
+      if (img) {
+        if (img.cv) c.drawImage(img.cv, ox + img.ox * sc, oy + img.oy * sc, img.cv.width * sc, img.cv.height * sc);
+        else c.drawImage(img, ox, oy, hd.w * sc, hd.h * sc);
+      }
       else c.drawImage(atlas, hd.ax, hd.ay, hd.w, hd.h, ox, oy, hd.w * sc, hd.h * sc);
       /* 하단 비네트 */
       const vg = c.createLinearGradient(0, SZ * 0.68, 0, SZ);
@@ -34863,6 +34915,611 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
     setTimeout(rewrap, 0);
   }
 })(window.Z);
+
+</script>
+<script>/* v22_5.js */
+/* ══════════════════════════════════════════════════════════
+   라우엘: 칠흑의 서약 — v22.5 SINGLE CLEAN LAYER
+   ─ 머리(얼굴+헤어) 단일 합성: 원화 머리 파츠에서 기존 머리카락을 지우고(이마는 피부로 디퓨전 메움)
+     생성 가발(hair_styles.png)을 '가발 구멍(얼굴 개구부)' 실측값에 맞춰 정렬해 한 장의 캔버스로 굽는다.
+     → 필드·미리보기·여성 초상 모두 이 합성 1장만 그린다(별도 헤어 오버레이 호출 0 · 중복 레이어 0).
+   ─ 상태창 초상(남성): 앞머리·하이라이트까지 머리 전체를 한 번에 리컬러 + 보라 테두리(안티앨리어스) 정리.
+   ─ 헤어 썸네일: 눈만 있는 얼굴 → 실제 리그 얼굴+헤어 합성 썸네일.
+   ─ 여성 스킬 컷인: 선택 머리색 틴트(머리 연결 요소만)로 외형 동기화.
+   ─ 초상/필드/컷인이 항상 같은 성별·헤어·머리색을 보이도록 갱신 키에 머리 스타일 포함.
+   ══════════════════════════════════════════════════════════ */
+(function (Z) {
+  'use strict';
+  const G = Z.Game;
+  const V = Z.V22_5 = { ver: '22.5' };
+  const V22 = Z.V22 || (Z.V22 = {});
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const HAIR_CELL = 400;
+  const FACE_DEF = { cx: 0.50, cy: 0.62, rx: 0.22, ry: 0.22 };
+
+  function hexRgb(h) {
+    h = (h || '#1e222a').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    const n = parseInt(h, 16) || 0x1e222a;
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function skinPixel(r, g, b) {
+    return r > 168 && g > 105 && b > 75 && r > g && g >= b - 6 && (r - b) > 18 && (r - b) < 120 &&
+      (r - g) > 8 && (r - g) < 78 && (g - b) < 70 && (r - g) >= (g - b) * 0.9;
+  }
+  function mkCanvas(w, h) {
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv;
+  }
+  function ctx2d(cv) {
+    try { return cv.getContext('2d', { willReadFrequently: true }); } catch (e) { return cv.getContext('2d'); }
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     1) 가발(hair_styles.png) 얼굴 개구부 실측 — 셀 알파에서 직접 계산·캐시
+     ══════════════════════════════════════════════════════════ */
+  const openCache = {};
+  function hairOpening(style, g2) {
+    const key = g2 + '|' + style;
+    if (openCache[key]) return openCache[key];
+    let m = { top: 190, w: 150, cx: 200 };
+    const atlas = V22.hairStylesImg ? V22.hairStylesImg() : null;
+    if (atlas && typeof document !== 'undefined') {
+      try {
+        const cv = mkCanvas(HAIR_CELL, HAIR_CELL);
+        const c = ctx2d(cv);
+        c.drawImage(atlas, style * HAIR_CELL, (g2 === 'f' ? 1 : 0) * HAIR_CELL, HAIR_CELL, HAIR_CELL, 0, 0, HAIR_CELL, HAIR_CELL);
+        const d = c.getImageData(0, 0, HAIR_CELL, HAIR_CELL).data;
+        const A = (x, y) => d[(y * HAIR_CELL + x) * 4 + 3];
+        let y = HAIR_CELL - 1;
+        while (y > 0 && A(200, y) > 40) y--;
+        let top = y;
+        while (top > 0 && A(200, top - 1) <= 40) top--;
+        if (top > 8 && top < HAIR_CELL - 12) {
+          const H = (HAIR_CELL - 1) - top;
+          const fr = [0.35, 0.30, 0.40, 0.25, 0.45];
+          for (let fi = 0; fi < fr.length; fi++) {
+            const ry = Math.min(HAIR_CELL - 1, Math.round(top + fr[fi] * H));
+            if (A(200, ry) > 40) continue;
+            let l = 200, r = 200;
+            while (l > 0 && A(l - 1, ry) <= 40) l--;
+            while (r < HAIR_CELL - 1 && A(r + 1, ry) <= 40) r++;
+            const w = r - l;
+            if (w > 40) { m = { top: top, w: w, cx: (l + r) / 2 }; break; }
+          }
+        }
+      } catch (e) { }
+    }
+    openCache[key] = m;
+    return m;
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     2) 머리 단일 합성 캔버스 (얼굴+헤어 1장)
+        반환: { cv, ox, oy } — ox,oy = 머리 파츠 박스 원점에서 합성 캔버스 원점까지의 오프셋(파츠 픽셀)
+     ══════════════════════════════════════════════════════════ */
+  const headCompCache = {};
+  const headCompKeys = [];
+  function buildHeadComposite(rigKey, look) {
+    const key = rigKey + '|' + look.g + '|' + (look.hair | 0) + '|' + look.hairC + '|' + look.skin;
+    if (headCompCache[key]) return headCompCache[key];
+    const d = Z.RIGDATA && Z.RIGDATA[rigKey];
+    const atlas = Z.Art && Z.Art.get ? Z.Art.get('rig_atlas') : null;
+    if (!d || !atlas || typeof document === 'undefined' || !document.createElement) return null;
+    let part = null;
+    for (let i = 0; i < d.parts.length; i++) if (d.parts[i].n === 'head') { part = d.parts[i]; break; }
+    if (!part) return null;
+    try {
+      const w = part.w, h = part.h, n = w * h;
+      const headCv = mkCanvas(w, h);
+      const c = ctx2d(headCv);
+      c.drawImage(atlas, part.ax, part.ay, w, h, 0, 0, w, h);
+      const im = c.getImageData(0, 0, w, h), px = im.data;
+      const fb = (V22.FACE && V22.FACE[rigKey]) || FACE_DEF;
+      const hc = hexRgb(look.hairC), sc = hexRgb(look.skin || '#ffe8d6');
+
+      const isHair = new Uint8Array(n), isSkin = new Uint8Array(n), isEyeRaw = new Uint8Array(n);
+      const lumA = new Float32Array(n);
+      let smSum = 0, smN = 0, eyeBot = -1;
+      for (let p = 0; p < n; p++) {
+        const i = p * 4;
+        const a = px[i + 3];
+        if (a < 20) continue;
+        const x = p % w, y = (p / w) | 0;
+        const r = px[i], g = px[i + 1], b = px[i + 2];
+        const lum = 0.3 * r + 0.59 * g + 0.11 * b;
+        lumA[p] = lum;
+        const mx = Math.max(r, Math.max(g, b)), mn = Math.min(r, Math.min(g, b));
+        const dx = (x / w - fb.cx) / fb.rx, dy = (y / h - fb.cy) / fb.ry;
+        const inFace = dx * dx + dy * dy <= 1;
+        const hair = lum < 122 && mx < 148;
+        const hairHi = lum >= 122 && lum < 190 && (b - r) >= 0 && (mx - mn) < 55 && y < h * 0.85;
+        const blueEye = (b > r + 26) && (inFace || y > h * 0.35);
+        const hs = (hair || hairHi) && !blueEye;
+        if (hs) isHair[p] = 1;
+        else if (inFace && skinPixel(r, g, b)) { isSkin[p] = 1; smSum += lum; smN++; }
+        if (blueEye && inFace) { isEyeRaw[p] = 1; if (y > eyeBot) eyeBot = y; }
+      }
+      const sm = smN ? smSum / smN : 190;
+      if (eyeBot < 0) eyeBot = Math.floor((fb.cy + fb.ry * 0.2) * h);
+      /* 눈 보호 마스크(파랑 픽셀 +2px 확장) */
+      const eye = new Uint8Array(n);
+      for (let p = 0; p < n; p++) {
+        if (!isEyeRaw[p]) continue;
+        const x = p % w, y = (p / w) | 0;
+        for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) {
+          const xx = x + ox, yy = y + oy;
+          if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+          const ex = (xx / w - fb.cx) / fb.rx, ey = (yy / h - fb.cy) / fb.ry;
+          if (ex * ex + ey * ey <= 1) eye[yy * w + xx] = 1;
+        }
+      }
+      /* 분류 결과 적용: 피부 리컬러 · 얼굴 밖 머리 제거 · 핑크 림 제거 */
+      const state = new Uint8Array(n);   /* 0 none, 1 known(skin), 2 fill target */
+      const colR = new Float32Array(n), colG = new Float32Array(n), colB = new Float32Array(n);
+      for (let p = 0; p < n; p++) {
+        const i = p * 4;
+        if (px[i + 3] < 20) continue;
+        const x = p % w, y = (p / w) | 0;
+        const dx = (x / w - fb.cx) / fb.rx, dy = (y / h - fb.cy) / fb.ry;
+        const inFace = dx * dx + dy * dy <= 1;
+        const r = px[i], g = px[i + 1], b = px[i + 2];
+        const lum = lumA[p];
+        const pink = (Math.min(r, b) - g > 28) && r > 100 && b > 100;
+        if (isSkin[p]) {                                 /* 얼굴 피부 리컬러 */
+          const k = clamp(Math.pow(lum / sm, 0.9), 0.5, 1.35);
+          px[i] = Math.min(255, sc[0] * k); px[i + 1] = Math.min(255, sc[1] * k); px[i + 2] = Math.min(255, sc[2] * k);
+          if (lum > sm * 0.88) {                         /* 밝은 피부 = 디퓨전 씨앗 */
+            state[p] = 1; colR[p] = px[i]; colG[p] = px[i + 1]; colB[p] = px[i + 2];
+          } else if (y <= eyeBot + 1 && !eye[p]) {
+            state[p] = 2;
+          }
+          continue;
+        }
+        if (isHair[p] && !inFace) { continue; }                    /* 얼굴 밖 머리는 그대로 둠 → 아래에서 머리색으로 리컬러(가발 구멍 틈으로 풀이 비치지 않게) */
+        if (pink && !inFace) { px[i + 3] = 0; continue; }
+        if (inFace && !eye[p] && (y <= eyeBot + 1 || isHair[p])) state[p] = 2;   /* 앞머리·그림자·옆머리 → 피부로 메움 */
+      }
+      /* 디퓨전: 밝은 피부 씨앗에서 이마 전체로 색 번짐 */
+      const filledAt = new Int16Array(n); for (let p = 0; p < n; p++) filledAt[p] = state[p] === 1 ? 0 : -1;
+      for (let t = 1; t <= 140; t++) {
+        let any = false;
+        for (let p = 0; p < n; p++) {
+          if (state[p] !== 2 || filledAt[p] >= 0) continue;
+          const x = p % w, y = (p / w) | 0;
+          let sr = 0, sg = 0, sb = 0, cnt = 0;
+          for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
+            if (!ox && !oy) continue;
+            const xx = x + ox, yy = y + oy;
+            if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+            const q = yy * w + xx;
+            if (filledAt[q] < 0 || filledAt[q] >= t || state[q] === 0) continue;
+            sr += colR[q]; sg += colG[q]; sb += colB[q]; cnt++;
+          }
+          if (cnt) {
+            colR[p] = sr / cnt; colG[p] = sg / cnt; colB[p] = sb / cnt; filledAt[p] = t; any = true;
+          }
+        }
+        if (!any) break;
+      }
+      for (let p = 0; p < n; p++) {
+        if (state[p] !== 2) continue;
+        const i = p * 4;
+        if (filledAt[p] >= 0) {
+          px[i] = colR[p]; px[i + 1] = colG[p]; px[i + 2] = colB[p]; px[i + 3] = 255;
+        } else { px[i + 3] = 0; px[i] = 0; px[i + 1] = 0; px[i + 2] = 0; }
+      }
+      /* 얼굴 밖 원화 머리 → 선택 머리색으로 리컬러 (가발이 덮지 못한 틈에서도 머리색 유지) */
+      let hmSum = 0, hmN = 0;
+      for (let p = 0; p < n; p++) if (isHair[p] && state[p] !== 2 && px[p * 4 + 3] > 20) { hmSum += lumA[p]; hmN++; }
+      const hm = hmN ? hmSum / hmN : 120;
+      for (let p = 0; p < n; p++) {
+        if (!isHair[p] || state[p] === 2 || px[p * 4 + 3] < 20) continue;
+        const i = p * 4;
+        const k = clamp(Math.pow(lumA[p] / hm, 0.85), 0.42, 1.6);
+        px[i] = Math.min(255, hc[0] * k); px[i + 1] = Math.min(255, hc[1] * k); px[i + 2] = Math.min(255, hc[2] * k);
+      }
+      c.putImageData(im, 0, 0);
+
+      /* ── 가발 오버레이를 얼굴 타원 실측 개구부에 맞춰 합성 ── */
+      const g2 = look.g === 'f' ? 'f' : 'm';
+      const st = clamp(look.hair | 0, 0, 4);
+      const tinted = V22.tintedHairCell ? V22.tintedHairCell(g2, st, look.hairC || '#1e222a') : null;
+      if (!tinted) {
+        const res0 = { cv: headCv, ox: 0, oy: 0 };
+        headCv.__v225head = 1;
+        headCompCache[key] = res0; headCompKeys.push(key); return res0;
+      }
+      const om = hairOpening(st, g2);
+      const faceW = 2 * fb.rx * w, faceH = 2 * fb.ry * h;
+      const faceCx = fb.cx * w, faceTop = (fb.cy - fb.ry) * h;
+      const S = (faceW * 1.02) / om.w;
+      const dw = Math.round(HAIR_CELL * S), dh = dw;
+      const dx = Math.round(faceCx - om.cx * S);
+      const dy = Math.round(faceTop + 0.14 * faceH - om.top * S);
+      const ox = Math.min(0, dx), oy = Math.min(0, dy);
+      const ow = Math.max(w, dx + dw) - ox, oh = Math.max(h, dy + dh) - oy;
+      const out = mkCanvas(ow, oh);
+      const o = out.getContext('2d');
+      o.imageSmoothingEnabled = true;
+      try { o.imageSmoothingQuality = 'high'; } catch (e) { }
+      /* 가발 400px → 200px 로 한 번 줄여(prefilter) 재표본 노이즈(점박이) 제거 */
+      const half = mkCanvas(200, 200);
+      const hg = half.getContext('2d'); hg.imageSmoothingEnabled = true;
+      try { hg.imageSmoothingQuality = 'high'; } catch (e) { }
+      hg.drawImage(tinted, 0, 0, HAIR_CELL, HAIR_CELL, 0, 0, 200, 200);
+      o.drawImage(headCv, -ox, -oy);
+      o.drawImage(half, dx - ox, dy - oy, dw, dh);
+      const res = { cv: out, ox: ox, oy: oy };
+      out.__v225head = 1;
+      headCompCache[key] = res; headCompKeys.push(key);
+      while (headCompKeys.length > 64) { const k0 = headCompKeys.shift(); delete headCompCache[k0]; }
+      return res;
+    } catch (e) { V._headErr = String(e && e.stack || e); return null; }
+  }
+  V.buildHeadComposite = buildHeadComposite;
+  V.hairOpening = hairOpening;
+  V.headCompositeCount = function () { return Object.keys(headCompCache).length; };
+
+  /* ══════════════════════════════════════════════════════════
+     3) 단일 레이어 고정 — partImage 가 합성 1장을 돌려주고, 별도 헤어 오버레이는 전부 비활성
+     ══════════════════════════════════════════════════════════ */
+  V22.partImage = function (rigKey, part, name, look, masked) {
+    if (name !== 'head' || !look) return null;
+    return buildHeadComposite(rigKey, look);
+  };
+  V22.drawHeroHair = function () { return 0; };          /* 필드: 별도 헤어 레이어 없음 (합성에 포함) */
+  V22.drawHairOverlay = function () { return true; };    /* 중복 오버레이 금지 */
+  V22.drawHairOnBox = function () { };                   /* 중복 오버레이 금지 */
+
+  /* ══════════════════════════════════════════════════════════
+     4) 상태창 초상 — 남성: 머리 전체 단일 패스 리컬러 / 여성: 합성 머리 크롭
+     ══════════════════════════════════════════════════════════ */
+  const FACE_P = { cx: 0.52, cy: 0.42, rx: 0.20, ry: 0.18 };
+  const portCache2 = {};
+  function malePortrait(cls, look) {
+    const key = cls + '|' + look.hairC + '|' + look.skin;
+    if (portCache2[key]) return portCache2[key];
+    const img = (Z.Art && Z.Art.get) ? Z.Art.get('portrait_' + cls) : null;
+    if (!img || typeof document === 'undefined') return null;
+    try {
+      const w = img.width || img.naturalWidth, h = img.height || img.naturalHeight;
+      if (!w || !h) return null;
+      const cv = mkCanvas(w, h);
+      const c = ctx2d(cv);
+      c.drawImage(img, 0, 0, w, h);
+      const im = c.getImageData(0, 0, w, h), px = im.data;
+      const n = w * h;
+      const fb = FACE_P;
+      const hc = hexRgb(look.hairC), sc = hexRgb(look.skin || '#ffe8d6');
+      const lumA = new Float32Array(n);
+      const isHair = new Uint8Array(n), isSkin = new Uint8Array(n), isEyeCore = new Uint8Array(n);
+      for (let p = 0; p < n; p++) {
+        const i = p * 4, x = p % w, y = (p / w) | 0;
+        const r = px[i], g = px[i + 1], b = px[i + 2];
+        const lum = 0.3 * r + 0.59 * g + 0.11 * b; lumA[p] = lum;
+        const mx = Math.max(r, Math.max(g, b)), mn = Math.min(r, Math.min(g, b));
+        const ux = x / w, uy = y / h;
+        const fx = (ux - fb.cx) / fb.rx, fy = (uy - fb.cy) / fb.ry;
+        const inFace = fx * fx + fy * fy <= 1;
+        const zx = (ux - fb.cx) / (fb.rx * 2.7), zy = (uy - (fb.cy - 0.075)) / (fb.ry * 1.95);
+        const inZone = zx * zx + zy * zy <= 1;
+        const purple = (r - g > 14) && (b - g > 22);
+        const eyeBand = inFace && uy > fb.cy - 0.06 && uy < fb.cy + 0.03 && ux > fb.cx - 0.21 && ux < fb.cx + 0.09;
+        if (eyeBand && (((b - Math.max(r, g)) > 14 && b > 88) || ((b - r) > -8 && lum > 170))) isEyeCore[p] = 1;
+        const dark = lum < 125 && mx < 150;
+        const hairHi = lum >= 45 && lum < 205 && (b - r) >= -4 && (mx - mn) < 72 && (b - Math.max(r, g)) <= 42;
+        const skin = skinPixel(r, g, b);
+        if (skin) isSkin[p] = 1;
+        if ((dark || hairHi) && !purple && !skin && inZone) isHair[p] = 1;
+      }
+      /* 눈 보호 마스크: 눈 코어 +2px 확장 (얼굴·눈 밴드 안으로 제한) */
+      const eyeMask = new Uint8Array(n);
+      for (let p = 0; p < n; p++) {
+        if (!isEyeCore[p]) continue;
+        const x = p % w, y = (p / w) | 0;
+        for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) {
+          const xx = x + ox, yy = y + oy;
+          if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+          const ux = xx / w, uy = yy / h;
+          if (uy < fb.cy - 0.075 || uy > fb.cy + 0.045) continue;
+          if (ux < fb.cx - 0.23 || ux > fb.cx + 0.11) continue;
+          const fx = (ux - fb.cx) / fb.rx, fy = (uy - fb.cy) / fb.ry;
+          if (fx * fx + fy * fy <= 1) eyeMask[yy * w + xx] = 1;
+        }
+      }
+      /* 최종 머리 마스크 */
+      let hlSum = 0, hn = 0;
+      for (let p = 0; p < n; p++) {
+        if (isHair[p] && eyeMask[p]) isHair[p] = 0;
+        if (isHair[p]) { hlSum += lumA[p]; hn++; }
+      }
+      let slSum = 0, sn = 0;
+      for (let p = 0; p < n; p++) if (isSkin[p] && !isHair[p]) { slSum += lumA[p]; sn++; }
+      const hm = hn ? hlSum / hn : 120, sm = sn ? slSum / sn : 190;
+      /* 디프린지(안티앨리어스 보라 테두리): 머리 1px 확장 링의 보라 어두운 픽셀 */
+      const fr = new Uint8Array(n);
+      for (let p = 0; p < n; p++) {
+        if (isHair[p] || isSkin[p] || eyeMask[p]) continue;
+        const i = p * 4;
+        const r = px[i], g = px[i + 1], b = px[i + 2];
+        if (!((r - g > 14) && (b - g > 22)) || lumA[p] >= 112) continue;
+        const x = p % w, y = (p / w) | 0;
+        let adj = false;
+        for (let oy = -1; oy <= 1 && !adj; oy++) for (let ox = -1; ox <= 1; ox++) {
+          if (!ox && !oy) continue;
+          const xx = x + ox, yy = y + oy;
+          if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+          if (isHair[yy * w + xx]) { adj = true; break; }
+        }
+        if (adj) fr[p] = 1;
+      }
+      for (let p = 0; p < n; p++) {
+        if (!isHair[p] && !fr[p] && !(isSkin[p] && !isHair[p])) continue;
+        const i = p * 4;
+        if (isHair[p]) {
+          const k = clamp(Math.pow(lumA[p] / hm, 0.85), 0.42, 1.6);
+          px[i] = Math.min(255, hc[0] * k); px[i + 1] = Math.min(255, hc[1] * k); px[i + 2] = Math.min(255, hc[2] * k);
+        } else if (fr[p]) {
+          const k = clamp(Math.pow(lumA[p] / (hm * 0.9), 0.85), 0.35, 1.4);
+          px[i] = Math.min(255, hc[0] * k); px[i + 1] = Math.min(255, hc[1] * k); px[i + 2] = Math.min(255, hc[2] * k);
+        } else {
+          const k = clamp(Math.pow(lumA[p] / sm, 0.9), 0.5, 1.35);
+          px[i] = Math.min(255, sc[0] * k); px[i + 1] = Math.min(255, sc[1] * k); px[i + 2] = Math.min(255, sc[2] * k);
+        }
+      }
+      c.putImageData(im, 0, 0);
+      portCache2[key] = cv;
+      cv.__v225hud = 1;
+      return cv;
+    } catch (e) { V._portErr = String(e && e.stack || e); return null; }
+  }
+  V.malePortrait = malePortrait;
+
+  /* 여성 초상: 합성 머리(얼굴+헤어)에서 얼굴 중심 정사각 크롭 */
+  const femPort2 = {};
+  function femalePortrait(cls, look) {
+    const key = cls + '|' + look.g + '|' + look.hair + '|' + look.hairC + '|' + look.skin;
+    if (femPort2[key]) return femPort2[key];
+    const rigKey = 'hero_' + cls + '_f';
+    const d = Z.RIGDATA && Z.RIGDATA[rigKey];
+    if (!d) return null;
+    let hd = null;
+    for (let i = 0; i < d.parts.length; i++) if (d.parts[i].n === 'head') { hd = d.parts[i]; break; }
+    if (!hd) return null;
+    const comp = buildHeadComposite(rigKey, look);
+    if (!comp) return null;
+    try {
+      const fb = (V22.FACE && V22.FACE[rigKey]) || FACE_DEF;
+      const SZ = 192;
+      const cv = mkCanvas(SZ, SZ), c = cv.getContext('2d');
+      const bg = c.createRadialGradient(SZ * 0.5, SZ * 0.40, 4, SZ * 0.5, SZ * 0.46, SZ * 0.78);
+      bg.addColorStop(0, '#5b2a96'); bg.addColorStop(0.45, '#2c1a54'); bg.addColorStop(1, '#120c26');
+      c.fillStyle = bg; c.fillRect(0, 0, SZ, SZ);
+      for (let i = 0; i < 18; i++) {
+        const a = i * 0.9, r = SZ * (0.16 + (i % 4) * 0.11);
+        c.fillStyle = i % 3 === 0 ? 'rgba(255,214,255,0.85)' : 'rgba(206,150,255,0.5)';
+        c.beginPath(); c.arc(SZ * 0.5 + Math.cos(a) * r, SZ * 0.52 + Math.sin(a * 1.3) * r * 0.6, 1.0 + (i % 3) * 0.6, 0, 7); c.fill();
+      }
+      /* 합성 좌표(파츠 픽셀 + (-ox,-oy))에서 얼굴 중심 정사각 크롭 */
+      const fcx = fb.cx * hd.w - comp.ox, fcy = fb.cy * hd.h - comp.oy;
+      const fw = 2 * fb.rx * hd.w, fh = 2 * fb.ry * hd.h;
+      const side = Math.max(fw * 2.45, fh * 2.05);
+      let sx = fcx - side * 0.5, sy = (fcy - fh * 0.06) - side * 0.46;
+      sx = clamp(sx, 0, Math.max(0, comp.cv.width - side));
+      sy = clamp(sy, 0, Math.max(0, comp.cv.height - side));
+      c.imageSmoothingEnabled = true;
+      c.drawImage(comp.cv, sx, sy, side, side, 0, 0, SZ, SZ);
+      femPort2[key] = cv;
+      cv.__v225hud = 1;
+      return cv;
+    } catch (e) { return null; }
+  }
+  V.femalePortrait = femalePortrait;
+  /* 구 이름 호환 (v22_1.femaleFaceCanvas → 새 정사각 초상) */
+  if (Z.V22_1) Z.V22_1.femaleFaceCanvas = function (cls, look) { return femalePortrait(cls, look); };
+
+  /* ══════════════════════════════════════════════════════════
+     5) 여성 스킬 컷인 머리색 틴트 (연결된 머리 영역만)
+     ══════════════════════════════════════════════════════════ */
+  const cutinTintCache = {};
+  function cutinTinted(cls, hairC) {
+    const key = cls + '|' + hairC;
+    if (cutinTintCache[key]) return cutinTintCache[key];
+    const art = (Z.Art && Z.Art.get) ? Z.Art.get('cutin_' + cls + '_f') : null;
+    if (!art || !art.naturalWidth) return null;
+    try {
+      const w = art.naturalWidth, h = art.naturalHeight, n = w * h;
+      const cv = mkCanvas(w, h), c = ctx2d(cv);
+      c.drawImage(art, 0, 0, w, h);
+      const im = c.getImageData(0, 0, w, h), px = im.data;
+      const hc = hexRgb(hairC);
+      const mask = new Uint8Array(n);
+      const lumA = new Float32Array(n);
+      for (let p = 0; p < n; p++) {
+        const i = p * 4, x = p % w, y = (p / w) | 0;
+        const r = px[i], g = px[i + 1], b = px[i + 2];
+        const lum = 0.3 * r + 0.59 * g + 0.11 * b; lumA[p] = lum;
+        const mx = Math.max(r, Math.max(g, b)), mn = Math.min(r, Math.min(g, b));
+        const purple = (r - g > 9) && (b - g > 18);
+        const skin = (r > 150) && (g > 95) && (b > 70) && r > g && g >= b - 10 && (r - b) > 15 && (r - g) > 6;
+        const blueEye = (b > r + 35) && (b > 120);
+        const dark = lum < 120 && mx < 150 && y < h * 0.60;
+        const hairHi = lum >= 100 && lum < 200 && (b - r) >= -2 && (mx - mn) < 62 && (b - Math.max(r, g)) <= 26 && y < h * 0.60 && !blueEye;
+        if ((dark || hairHi) && !purple && !skin && !blueEye) mask[p] = 1;
+      }
+      /* 가장 큰 연결 성분(머리)만 남긴다 */
+      const comp = new Int32Array(n); let cid = 0, bestId = 0, bestN = 0;
+      const stack = new Int32Array(n);
+      for (let s = 0; s < n; s++) {
+        if (!mask[s] || comp[s]) continue;
+        cid++; let sp = 0; stack[sp++] = s; comp[s] = cid; let cnt = 0;
+        while (sp > 0) {
+          const p = stack[--sp]; cnt++;
+          const x = p % w, y = (p / w) | 0;
+          if (x > 0 && mask[p - 1] && !comp[p - 1]) { comp[p - 1] = cid; stack[sp++] = p - 1; }
+          if (x < w - 1 && mask[p + 1] && !comp[p + 1]) { comp[p + 1] = cid; stack[sp++] = p + 1; }
+          if (y > 0 && mask[p - w] && !comp[p - w]) { comp[p - w] = cid; stack[sp++] = p - w; }
+          if (y < h - 1 && mask[p + w] && !comp[p + w]) { comp[p + w] = cid; stack[sp++] = p + w; }
+        }
+        if (cnt > bestN) { bestN = cnt; bestId = cid; }
+      }
+      let hlSum = 0, hn = 0;
+      for (let p = 0; p < n; p++) { if (comp[p] === bestId) { hlSum += lumA[p]; hn++; } }
+      const hm = hn ? hlSum / hn : 120;
+      for (let p = 0; p < n; p++) {
+        if (comp[p] !== bestId) continue;
+        const i = p * 4;
+        const k = clamp(Math.pow(lumA[p] / hm, 0.85), 0.40, 1.6);
+        px[i] = Math.min(255, hc[0] * k); px[i + 1] = Math.min(255, hc[1] * k); px[i + 2] = Math.min(255, hc[2] * k);
+      }
+      c.putImageData(im, 0, 0);
+      cutinTintCache[key] = cv;
+      while (Object.keys(cutinTintCache).length > 8) { const k0 = Object.keys(cutinTintCache)[0]; delete cutinTintCache[k0]; }
+      return cv;
+    } catch (e) { return null; }
+  }
+  V.cutinTinted = cutinTinted;
+  if (Z.V22_2 && Z.V22_2.cutinPortrait) {
+    const origCut = Z.V22_2.cutinPortrait;
+    Z.V22_2.cutinPortrait = function (cls, f) {
+      const base = origCut.apply(this, arguments);
+      try {
+        if (!base || (f && f.ally)) return base;
+        const p = G && G.p; const look = (p && V22.lookOf) ? V22.lookOf(p) : null;
+        if (!look || look.g !== 'f') return base;
+        if (!look.hairC || look.hairC === '#1e222a') return base;       /* 기본 흑발 → 원화 그대로 */
+        const ck = cls || (p && p.cls) || 'slayer';
+        const t = cutinTinted(ck, look.hairC);
+        return t || base;
+      } catch (e) { return base; }
+    };
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     6) 헤어 썸네일 — 실제 얼굴+헤어 합성
+     ══════════════════════════════════════════════════════════ */
+  V22.drawHairThumbNew = function (cv, styleId, look) {
+    if (!cv || typeof document === 'undefined') return;
+    look = look || {};
+    const cls = (Z.UI && Z.UI.pickCls) || (G && G.p && G.p.cls) || 'slayer';
+    const lk = { g: look.g === 'f' ? 'f' : 'm', hair: clamp(styleId | 0, 0, 4), hairC: look.hairC || '#1e222a', skin: look.skin || '#ffe8d6' };
+    const rigKey = (Z.V22_1 && Z.V22_1.rigKeyFor) ? Z.V22_1.rigKeyFor(cls, lk) : ('hero_' + cls);
+    const comp = buildHeadComposite(rigKey, lk);
+    if (cv.width !== 128) { cv.width = 128; cv.height = 128; }
+    const S = cv.width, T = cv.height;
+    const c = cv.getContext('2d');
+    c.clearRect(0, 0, S, T);
+    const bg = c.createRadialGradient(S * 0.5, T * 0.40, 3, S * 0.5, T * 0.52, S * 0.78);
+    bg.addColorStop(0, '#4b3b8c'); bg.addColorStop(0.55, '#2a1f52'); bg.addColorStop(1, '#120d26');
+    c.fillStyle = bg; c.fillRect(0, 0, S, T);
+    if (!comp) return;
+    const d = Z.RIGDATA && Z.RIGDATA[rigKey]; if (!d) return;
+    let hd = null; for (let i = 0; i < d.parts.length; i++) if (d.parts[i].n === 'head') { hd = d.parts[i]; break; }
+    if (!hd) return;
+    const fb = (V22.FACE && V22.FACE[rigKey]) || FACE_DEF;
+    const fcx = fb.cx * hd.w - comp.ox, fcy = fb.cy * hd.h - comp.oy;
+    const fw = 2 * fb.rx * hd.w, fh = 2 * fb.ry * hd.h;
+    const side = Math.max(fw * 2.3, fh * 1.95);
+    let sx = fcx - side * 0.5, sy = (fcy - fh * 0.10) - side * 0.46;
+    sx = clamp(sx, 0, Math.max(0, comp.cv.width - side));
+    sy = clamp(sy, 0, Math.max(0, comp.cv.height - side));
+    c.imageSmoothingEnabled = true;
+    try { c.imageSmoothingQuality = 'high'; } catch (e) { }
+    c.drawImage(comp.cv, sx, sy, side, side, 0, 0, S, T);
+    const vg = c.createLinearGradient(0, T * 0.72, 0, T);
+    vg.addColorStop(0, 'rgba(8,6,20,0)'); vg.addColorStop(1, 'rgba(8,6,20,0.55)');
+    c.fillStyle = vg; c.fillRect(0, T * 0.72, S, T * 0.28);
+  };
+
+  /* ══════════════════════════════════════════════════════════
+     7) 초상 훅 (성별·헤어·머리색 동기화) + 갱신 키 보강
+        v22_core 는 DOMContentLoaded 에서, v22_2 는 재래핑(rewrap)을 하므로
+        항상 '최외곽'으로 다시 쒸운다(이미 최외곽이면 아무것도 안 함).
+     ══════════════════════════════════════════════════════════ */
+  let _dpWrap = null;
+  function hookPortrait5() {
+    if (!Z.Render || !Z.Render.drawPortrait) return;
+    if (Z.Render.drawPortrait === _dpWrap) return;
+    const prev = Z.Render.drawPortrait;
+    _dpWrap = function (cv, cls, transform) {
+      try {
+        const p = G && G.p; const look = (p && V22.lookOf) ? V22.lookOf(p) : null;
+        if (cv && look) {
+          const ck = transform ? 'slayer' : cls;
+          const g = cv.getContext('2d');
+          if (look.g === 'f') {
+            const sq = femalePortrait(ck, look);
+            if (sq) {
+              g.clearRect(0, 0, cv.width, cv.height); g.imageSmoothingEnabled = true;
+              g.drawImage(sq, 0, 0, cv.width, cv.height);
+              return;
+            }
+          } else {
+            const face = malePortrait(ck, look);
+            if (face) {
+              g.clearRect(0, 0, cv.width, cv.height); g.imageSmoothingEnabled = true;
+              const sw = face.width * 0.62, sh = sw * (cv.height / cv.width);
+              const sx = (face.width - sw) * 0.5, sy = Math.max(0, face.height * 0.05);
+              g.drawImage(face, sx, sy, sw, Math.min(sh, face.height - sy), 0, 0, cv.width, cv.height);
+              return;
+            }
+          }
+        }
+      } catch (e) { }
+      return prev.apply(this, arguments);
+    };
+    Z.Render.drawPortrait = _dpWrap;
+    Z.Render._v225p = 1;
+    if (Z.V22_2 && Z.V22_2.install) { /* noop: v22_2 는 자체 rewrap 유지 */ }
+    V22.refreshPortrait = function () {
+      const p = G.p; if (!p) return;
+      const look = V22.lookOf(p);
+      p.v22 = p.v22 || {};
+      const nk = p.cls + '|' + look.g + '|' + look.hair + '|' + look.skin + '|' + look.hairC;
+      if (p.v22.portKey === nk) return;
+      p.v22.portKey = nk;
+      const cv = document.getElementById('portraitCv');
+      if (cv && Z.Render && Z.Render.drawPortrait) { try { Z.Render.drawPortrait(cv, p.cls, p.transform); } catch (e) { } }
+      if (Z.UI && Z.UI.screen === 'scr-menu' && Z.UI.renderMenu) { try { Z.UI.renderMenu(); } catch (e) { } }
+    };
+  }
+  hookPortrait5();
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { try { hookPortrait5(); } catch (e) { } });
+    setTimeout(function () { try { hookPortrait5(); } catch (e) { } }, 0);
+    setTimeout(function () { try { hookPortrait5(); } catch (e) { } }, 80);
+    setTimeout(function () { try { hookPortrait5(); } catch (e) { } }, 400);
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     8) 건물(지붕) 뒤 캐릭터 가림 → 지붕 반투명
+     ══════════════════════════════════════════════════════════ */
+  V.roofAlpha = function (pr) {
+    const p = G && G.p;
+    if (!p || G.mode !== 'play' || !pr) return 1;
+    if (pr.name !== 'house_village') return 1;
+    const px0 = p.x - 13, px1 = p.x + 13, py0 = p.y - 52, py1 = p.y + 2;
+    const hx0 = pr.x - pr.w * 0.5, hx1 = pr.x + pr.w * 0.5, hy0 = pr.y - pr.h, hy1 = pr.y;
+    if (px1 < hx0 || px0 > hx1 || py1 < hy0 || py0 > hy1) return 1;
+    return (pr.y + 0.6 > p.y) ? 0.55 : 1;   /* 주인공보다 앞(아래)에 그려지는 집만 가림 */
+  };
+
+  /* ══════════════════════════════════════════════════════════
+     9) 외형 동기화 상태 보고 (t45 검증용)
+     ══════════════════════════════════════════════════════════ */
+  V.syncReport = function () {
+    const p = G && G.p; if (!p || !V22.lookOf) return null;
+    const look = V22.lookOf(p);
+    const rigKey = (Z.V22_1 && Z.V22_1.rigKeyFor) ? Z.V22_1.rigKeyFor(p.cls, look) : ('hero_' + p.cls);
+    const comp = buildHeadComposite(rigKey, look);
+    return {
+      look: look, rigKey: rigKey, cls: p.cls,
+      headComp: comp ? { w: comp.cv.width, h: comp.cv.height, ox: comp.ox, oy: comp.oy } : null
+    };
+  };
+
+  V.install = function () { try { hookPortrait5(); } catch (e) { } };
+})(window.Z = window.Z || {});
 
 </script>
 </body>
