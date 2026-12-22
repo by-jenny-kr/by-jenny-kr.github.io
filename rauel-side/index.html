@@ -1156,4 +1156,83 @@ stage();setTimeout(stage,120);
 #start{box-shadow:0 10px 30px rgba(217,180,92,.55),inset 0 2px 0 #fff8}
 #wrap::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;background:radial-gradient(120% 90% at 50% 45%,transparent 62%,rgba(2,4,12,.42));mix-blend-mode:multiply}
 </style>
-</body></html>
+
+<style id="v26-clean">
+/* v26 근본 재설계: UI를 스테이지 높이 비례로, 중복 UI 제거 */
+#wrap{container-type:size}
+#chatlog,#quick,#skillrow,#quest{display:none!important}
+#plate{top:2.2cqh!important;left:2.2cqh!important;width:38cqh!important;padding:1.4cqh 2cqh 1.6cqh 11cqh!important;border-radius:2.6cqh}
+#portrait{left:1.6cqh;top:1.6cqh;width:7.6cqh;height:7.6cqh}
+#plate b{font-size:2.9cqh}#plate .lv{font-size:2.2cqh}
+.bar{height:2.1cqh;margin-top:.9cqh}.bar span{font-size:1.8cqh;top:-.4cqh}
+#gold{font-size:2.2cqh;margin-top:.7cqh}#buffs{display:none}
+#map{top:2.2cqh!important;right:2.2cqh!important;transform:none!important;padding:1cqh}
+#mm{width:26cqh;height:7.6cqh}
+#map div{font-size:2cqh!important}
+.tb{width:13cqh;height:13cqh;font-size:4.2cqh}
+.tb.big{width:17cqh;height:17cqh;font-size:6.4cqh}
+.tb small{font-size:1.9cqh;bottom:1.2cqh}
+.tb[data-k=left]{left:3cqh;bottom:3cqh;width:14cqh;height:14cqh}
+.tb[data-k=right]{left:19cqh;bottom:3cqh;width:14cqh;height:14cqh}
+.tb[data-k=up]{left:11cqh;bottom:19cqh;width:11cqh;height:11cqh}
+.tb[data-k=down]{left:35cqh;bottom:3.4cqh;width:11cqh;height:11cqh}
+.tb[data-k=atk]{right:3cqh;bottom:3cqh}
+.tb[data-k=jump]{right:22cqh;bottom:3.4cqh;width:13.4cqh;height:13.4cqh}
+.tb[data-k=dash]{right:4.4cqh;bottom:22cqh;width:12cqh;height:12cqh}
+.tb[data-k=skill]{right:19cqh;bottom:20cqh;width:12cqh;height:12cqh}
+#combo{right:5cqh;top:22cqh}#combo .n{font-size:11cqh!important}#combo .t{font-size:3cqh}
+#bossbar{top:15cqh!important;width:72cqh}
+#title .logo{font-size:15cqh!important}
+#loadbar,#loadtxt{display:none!important}
+#title p:last-child{font-size:2.8cqh!important}
+</style>
+<script>
+(function(){
+'use strict';
+document.title='라우엘: 칠흑의 서약 — 횡스크롤 v26';
+/* 카메라 줌 강화 + 캐릭터 확대 */
+scale=function(){return H/430;};
+const _dh=drawHero;
+drawHero=function(ix,iy){const cx=ix+17,feet=iy+64;
+ ctx.save();ctx.translate(cx,feet);ctx.scale(1.18,1.18);ctx.translate(-cx,-feet);
+ _dh(ix,iy);ctx.restore();};
+/* 플랫폼: 이끼 석조 슬래브로 통일 (배경 톤 일치) */
+drawPlat=function(p,cx){const[x,y,w,t]=p,sx=x-cx;if(sx+w<-60||sx>W/scale()+60)return;
+ if(t==='g'){const g=ctx.createLinearGradient(0,y,0,y+110);
+  g.addColorStop(0,'#4a3b2c');g.addColorStop(.3,'#382b20');g.addColorStop(1,'#1e150e');
+  ctx.fillStyle=g;ctx.fillRect(sx,y,w,VIEW_H-y+90);
+  ctx.fillStyle='#5d7a44';ctx.fillRect(sx,y,w,13);
+  ctx.fillStyle='#7fa85e';ctx.fillRect(sx,y,w,5);
+  ctx.fillStyle='#0003';for(let i=0;i<w;i+=54)ctx.fillRect(sx+i+((i*7)%24),y+30+((i*13)%44),26,9);
+  ctx.fillStyle='#a8c88a';for(let i=8;i<w;i+=30)ctx.fillRect(sx+i,y-3,3,6);}
+ else{ctx.fillStyle='#6b7280';rr(sx,y,w,17,7);ctx.fill();
+  ctx.fillStyle='#8b95a2';rr(sx,y,w,7,4);ctx.fill();
+  ctx.fillStyle='#5d7a44';ctx.fillRect(sx+3,y,w-6,4);
+  ctx.fillStyle='#0004';for(let i=14;i<w;i+=46)ctx.fillRect(sx+i,y+11,24,4);
+  ctx.fillStyle='#4a5058';ctx.fillRect(sx+6,y+17,5,14);ctx.fillRect(sx+w-11,y+17,5,14);}};
+/* 사다리 가늘고 어둡게 */
+drawLadder=function(l,cx){const sx=l[0]-cx;if(sx<-60||sx>W/scale()+60)return;
+ ctx.strokeStyle='rgba(90,64,36,.9)';ctx.lineWidth=4;
+ for(const o of[-13,13]){ctx.beginPath();ctx.moveTo(sx+o,l[1]);ctx.lineTo(sx+o,l[1]+l[2]);ctx.stroke();}
+ ctx.lineWidth=3.4;for(let y=l[1]+13;y<l[1]+l[2];y+=24){ctx.beginPath();ctx.moveTo(sx-13,y);ctx.lineTo(sx+13,y);ctx.stroke();}};
+window.__side26=true;
+})();
+</script>
+
+<style id="v26-title">
+#title{padding:2cqh;justify-content:center;background:linear-gradient(180deg,rgba(4,6,16,.55),rgba(4,6,16,.88) 80%)}
+#title .logo{font-size:13cqh!important;line-height:1.05}
+#title .sub2{font-size:3cqh}
+#stagepick{margin-top:3cqh;gap:2cqh}
+#stagepick button,#utilrow button{font-size:3.2cqh;padding:2cqh 3.4cqh;border-radius:3cqh}
+#start{font-size:4.4cqh;padding:2.6cqh 9cqh;margin-top:3cqh}
+#utilrow{margin-top:2.4cqh;gap:2cqh}
+body.on-title .tb,body.on-title #plate,body.on-title #map,body.on-title #combo{visibility:hidden}
+</style>
+<script>
+(function(){function sync(){var t=document.getElementById('title');
+ document.body.classList.toggle('on-title',!!t&&t.style.display!=='none');}
+new MutationObserver(sync).observe(document.getElementById('title'),{attributes:true,attributeFilter:['style']});
+sync();})();
+</script>
+<style>#cutin .band{padding:3cqh 0}#cutin .nm{font-size:8cqh}#cutin .ds{font-size:3cqh}</style></body></html>
