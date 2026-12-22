@@ -3119,7 +3119,7 @@ body.v22-boss-on #v16Combo{ top:calc(50px + var(--safe-t)) !important; }
   'use strict';
 
   const ASSET_BASE = 'https://by-jenny-kr.github.io/rauel-assets/';
-  const VERSION = '22.3';
+  const VERSION = '22.4';
 
   const loc = (typeof location !== 'undefined' && location) ? location : null;
   const proto = loc ? String(loc.protocol || '') : 'file:';
@@ -3337,7 +3337,7 @@ body.v22-boss-on #v16Combo{ top:calc(50px + var(--safe-t)) !important; }
   'use strict';
 
   const W = Z.WebApp = {
-    standalone: true, version: '22.3', apiBlocked: 0, apiLog: [],
+    standalone: true, version: '22.4', apiBlocked: 0, apiLog: [],
     mode: 'localStorage'
   };
 
@@ -5990,8 +5990,10 @@ window.Z = window.Z || {};
     'rig_atlas',
     /* v21.1 직립 보행 전용 다리(블레이더) */
     'walk_leg_blader',
-    /* v22.1 헤어 5종 일러스트 썸네일 아틀라스 (5×128×128) */
+    /* v22.1 헤어 5종 일러스트 썸네일 아틀라스 (5×128×128) — v22.4 부터는 hair_styles 사용 */
     'hair_atlas',
+    /* v22.4 생성 아트: 헤어 스타일 오버레이 5종×2성별(400px 셀 5×2) · 룬 석조 차원문 */
+    'hair_styles', 'portal_rune',
     'fountain_angel', 'crystal_violet', 'bones_pile', 'bush_lush', 'deadtree', 'spire_abyss'
   ];
   const MAPS = [];
@@ -6010,6 +6012,8 @@ window.Z = window.Z || {};
     'portrait_slayer', 'portrait_blader', 'portrait_ranger', 'portrait_druid', 'portrait_pelia',
     'portrait_istelle', 'portrait_mirea', 'portrait_dain', 'portrait_ovel', 'portrait_lucifer', 'portrait_gorma'
   ];
+  /* v22.4 여성 전용 고해상도 스킬 컷인 초상 4종 (720×960 JPG) */
+  const CUTIN = ['cutin_slayer_f', 'cutin_blader_f', 'cutin_ranger_f', 'cutin_druid_f'];
 
   /* 스프라이트 월드 높이(유닛) — 화면 높이의 약 12~14% 수준으로 축소된 비례 */
   const META = {
@@ -6070,7 +6074,7 @@ window.Z = window.Z || {};
     return u + (u.indexOf('?') >= 0 ? '&' : '?') + '_r=' + n;
   }
   A.relUrl = function (name) {
-    return (TEX.indexOf(name) >= 0 || name.indexOf('portrait_') === 0) ? BASE + name + '.jpg' : BASE + name + '.png';
+    return (TEX.indexOf(name) >= 0 || name.indexOf('portrait_') === 0 || name.indexOf('cutin_') === 0) ? BASE + name + '.jpg' : BASE + name + '.png';
   };
 
   A.url = function (name) {
@@ -6079,7 +6083,7 @@ window.Z = window.Z || {};
 
   A.load = function (onDone) {
     if (typeof Image === 'undefined') { A.ok = false; if (onDone) onDone(false); return; }
-    const list = SPRITES.concat(TEX, FACES, PORTRAITS);
+    const list = SPRITES.concat(TEX, FACES, PORTRAITS, CUTIN);
     A.total = list.length;
     A.loaded = 0;
     A.failed = 0; A.fallbacks = 0; A.retries = 0;
@@ -13379,7 +13383,7 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
       } else {
         g.globalAlpha = pa;
         /* v22: 커스터마이징(피부톤·흑발 기본) — head 파츠를 리컬러 캔버스로 교체 */
-        const vimg = (opt.look && Z.V22 && Z.V22.partImage) ? Z.V22.partImage(rigKey, p, p.n, opt.look) : null;
+        const vimg = (opt.look && Z.V22 && Z.V22.partImage) ? Z.V22.partImage(rigKey, p, p.n, opt.look, p.n === 'head') : null;
         if (vimg) g.drawImage(vimg, dx0, dy0, pw, ph);
         else g.drawImage(atlas, p.ax, p.ay, p.w, p.h, dx0, dy0, pw, ph);
       }
@@ -32168,42 +32172,63 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
       }
       g.restore();
     }
-    /* 마을 북문 푸른 차원문 아치 */
+    /* 마을 북문 룬 석조 차원문 — v22.4 생성 스프라이트(portal_rune.png) + 살아있는 소용돌이 */
     if (zone === 'village' && m.data._v22 && m.data._v22.gate) {
       const gx = m.data._v22.gate.x, gy = m.data._v22.gate.y;
       if (Math.abs(gx - G.cam.x) < 420 && Math.abs(gy - G.cam.y) < 320) {
+        const pim = Z.Art && Z.Art.get ? Z.Art.get('portal_rune') : null;
         g.save();
         g.translate(gx, gy + 6);
-        /* 석조 아치 */
-        g.fillStyle = '#6a7486';
-        g.beginPath(); g.moveTo(-30, 0); g.lineTo(-30, -34); g.quadraticCurveTo(0, -64, 30, -34); g.lineTo(30, 0); g.lineTo(20, 0); g.lineTo(20, -32); g.quadraticCurveTo(0, -50, -20, -32); g.lineTo(-20, 0); g.closePath(); g.fill();
-        g.fillStyle = '#8d98ab';
-        g.beginPath(); g.moveTo(-30, -30); g.quadraticCurveTo(0, -62, 30, -30); g.lineTo(26, -30); g.quadraticCurveTo(0, -54, -26, -30); g.closePath(); g.fill();
-        /* 소용돌이 */
-        const sw = 11 + Math.sin(t * 2.4) * 1.2;
-        const rg = g.createRadialGradient(0, -26, 2, 0, -26, sw * 2.2);
-        rg.addColorStop(0, 'rgba(210,245,255,0.95)');
-        rg.addColorStop(0.35, 'rgba(90,190,255,0.85)');
-        rg.addColorStop(0.7, 'rgba(40,90,220,0.55)');
-        rg.addColorStop(1, 'rgba(20,40,140,0)');
-        g.fillStyle = rg;
-        g.beginPath(); g.ellipse(0, -26, sw * 1.5, sw * 1.9, 0, 0, 7); g.fill();
-        g.strokeStyle = 'rgba(190,240,255,0.85)'; g.lineWidth = 1.6; g.lineCap = 'round';
-        for (let k = 0; k < 3; k++) {
-          const a0 = t * 2.2 + k * 2.1;
-          g.beginPath();
-          for (let q = 0; q < 14; q++) {
-            const aa = a0 + q * 0.28, rr = (1 - q / 14) * sw;
-            const px = Math.cos(aa) * rr, py = -26 + Math.sin(aa) * rr * 1.25;
-            if (q === 0) g.moveTo(px, py); else g.lineTo(px, py);
+        if (pim && pim.naturalWidth) {
+          const PH = 88, PW = PH * (pim.width / pim.height);
+          g.imageSmoothingEnabled = true;
+          g.drawImage(pim, -PW / 2, -PH + 3, PW, PH);
+          /* 살아있는 연출: 소용돌이 회전 + 청록 발광 + 스파클 (가산) */
+          const vx = 0, vy = -PH * 0.50, vrx = PH * 0.235, vry = PH * 0.30;
+          g.save();
+          g.globalCompositeOperation = 'lighter';
+          const pul = 0.82 + Math.sin(t * 2.4) * 0.18;
+          const rg = g.createRadialGradient(vx, vy, 1, vx, vy, vrx * 1.9);
+          rg.addColorStop(0, 'rgba(190,240,255,' + (0.30 * pul).toFixed(3) + ')');
+          rg.addColorStop(0.45, 'rgba(80,180,255,' + (0.16 * pul).toFixed(3) + ')');
+          rg.addColorStop(1, 'rgba(30,70,200,0)');
+          g.fillStyle = rg;
+          g.beginPath(); g.ellipse(vx, vy, vrx * 1.9, vry * 2.1, 0, 0, 7); g.fill();
+          g.lineCap = 'round';
+          for (let k = 0; k < 3; k++) {
+            const a0 = t * 1.9 + k * 2.1;
+            g.strokeStyle = 'rgba(200,245,255,' + (0.40 + 0.2 * Math.sin(t * 3 + k)).toFixed(3) + ')';
+            g.lineWidth = 1.5; g.beginPath();
+            for (let q = 0; q <= 16; q++) {
+              const aa = a0 + q * 0.30, rr = 1 - q / 17;
+              const px = vx + Math.cos(aa) * vrx * rr, py = vy + Math.sin(aa) * vry * rr;
+              if (q === 0) g.moveTo(px, py); else g.lineTo(px, py);
+            }
+            g.stroke();
           }
-          g.stroke();
-        }
-        /* 스파클 */
-        g.fillStyle = 'rgba(220,250,255,0.9)';
-        for (let k = 0; k < 5; k++) {
-          const aa = t * 3 + k * 1.7;
-          g.beginPath(); g.arc(Math.cos(aa) * sw * 1.2, -26 + Math.sin(aa * 1.3) * sw * 1.4, 1.4, 0, 7); g.fill();
+          for (let k = 0; k < 6; k++) {
+            const aa = t * 2.6 + k * 1.3;
+            const rr = 0.25 + 0.6 * ((k * 0.37 + t * 0.13) % 1);
+            g.fillStyle = 'rgba(225,250,255,' + (0.55 + 0.35 * Math.sin(t * 4 + k)).toFixed(3) + ')';
+            g.beginPath();
+            g.arc(vx + Math.cos(aa) * vrx * rr, vy + Math.sin(aa * 1.2) * vry * rr, 1.1 + (k % 2) * 0.6, 0, 7);
+            g.fill();
+          }
+          g.restore();
+        } else {
+          /* 폴백: 에셋 미로드 시 기존 벡터 아치 */
+          g.fillStyle = '#6a7486';
+          g.beginPath(); g.moveTo(-30, 0); g.lineTo(-30, -34); g.quadraticCurveTo(0, -64, 30, -34); g.lineTo(30, 0); g.lineTo(20, 0); g.lineTo(20, -32); g.quadraticCurveTo(0, -50, -20, -32); g.lineTo(-20, 0); g.closePath(); g.fill();
+          g.fillStyle = '#8d98ab';
+          g.beginPath(); g.moveTo(-30, -30); g.quadraticCurveTo(0, -62, 30, -30); g.lineTo(26, -30); g.quadraticCurveTo(0, -54, -26, -30); g.closePath(); g.fill();
+          const sw = 11 + Math.sin(t * 2.4) * 1.2;
+          const rg = g.createRadialGradient(0, -26, 2, 0, -26, sw * 2.2);
+          rg.addColorStop(0, 'rgba(210,245,255,0.95)');
+          rg.addColorStop(0.35, 'rgba(90,190,255,0.85)');
+          rg.addColorStop(0.7, 'rgba(40,90,220,0.55)');
+          rg.addColorStop(1, 'rgba(20,40,140,0)');
+          g.fillStyle = rg;
+          g.beginPath(); g.ellipse(0, -26, sw * 1.5, sw * 1.9, 0, 0, 7); g.fill();
         }
         g.restore();
       }
@@ -32354,8 +32379,8 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
   }
 
   const headCache = {};
-  function headCanvas(rigKey, part, look) {
-    const key = rigKey + '|' + look.skin + '|' + look.hairC;
+  function headCanvas(rigKey, part, look, masked) {
+    const key = rigKey + '|' + look.skin + '|' + look.hairC + (masked ? '|m' : '');
     if (headCache[key]) return headCache[key];
     const atlas = Z.Art && Z.Art.get ? Z.Art.get('rig_atlas') : null;
     if (!atlas || typeof document === 'undefined' || !document.createElement) return null;
@@ -32368,7 +32393,10 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
       const hc = hexRgb(look.hairC), sc = hexRgb(look.skin);
       const fb = V.FACE[rigKey] || FACE_DEF;
       let hl = 0, hn = 0, sl = 0, sn = 0;
-      const isH = new Uint8Array(w * h), isS = new Uint8Array(w * h);
+      const isH = new Uint8Array(w * h), isS = new Uint8Array(w * h), killM = new Uint8Array(w * h);
+      /* v22.4: 마스크 모드(인게임 스프라이트·큰 미리보기) — 얼굴 타원 ×1.32 밖의 원화 모발과 핑크 림라이트를 지워
+         새 헤어 스타일 오버레이(hair_styles.png)가 자연스럽게 덮이게 한다. 초상·컷인은 원화 모발 유지(masked=false). */
+      const ke = 1.32;
       for (let p = 0; p < w * h; p++) {
         const i = p * 4;
         if (d[i + 3] < 100) continue;
@@ -32386,9 +32414,16 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
         const blueEye = (b > r + 26) && (face || y > h * 0.35);
         if ((hairRule(rigKey, r, g, b, y, h) || hairHi) && !blueEye) { isH[p] = 1; hl += lum; hn++; }
         else if (face && skinPixel(r, g, b)) { isS[p] = 1; sl += lum; sn++; }
+        if (masked) {
+          const kx = (x / w - fb.cx) / (fb.rx * ke), ky = (y / h - fb.cy) / (fb.ry * ke);
+          const keep = kx * kx + ky * ky <= 1;
+          const pink = (Math.min(r, b) - g > 28) && r > 100 && b > 100;
+          if (!keep && (isH[p] || pink)) { killM[p] = 1; isH[p] = 0; }
+        }
       }
       const hm = hn ? hl / hn : 150, sm = sn ? sl / sn : 190;
       for (let p = 0; p < w * h; p++) {
+        if (killM[p]) { d[p * 4 + 3] = 0; continue; }
         if (!isH[p] && !isS[p]) continue;
         const i = p * 4;
         const lum = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
@@ -32405,9 +32440,73 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
       return cv;
     } catch (e) { return null; }
   }
-  V.partImage = function (rigKey, part, name, look) {
+  V.partImage = function (rigKey, part, name, look, masked) {
     if (name !== 'head' || !look) return null;
-    return headCanvas(rigKey, part, look);
+    return headCanvas(rigKey, part, look, !!masked);
+  };
+
+  /* ══════════════════════════════════════════════════════════
+     2.5) v22.4 고품질 헤어 스타일 오버레이 5종 (성별 × 5 = 10셀 아틀라스 hair_styles.png)
+     ─ images 도구로 생성한 가발 스프라이트(400px 셀 5열×2행, 0행=남·1행=여)
+     ─ 선택한 머리색(8종)에 맞춰 휘도 기반으로 자연스럽게 틴트(하이라이트·명암 유지)
+     ─ 얼굴 타원(FACE)에 개구부를 맞춰 배치하므로 8리그 모두 같은 5종이 선명하게 다르게 보인다.
+     ══════════════════════════════════════════════════════════ */
+  V.HAIR_META = {
+    cell: 400, cols: 5,
+    /* [개구부 cx, 상단 y, 폭] — 400px 셀 기준 정규화 */
+    male: [[0.50, 0.49, 0.50], [0.50, 0.47, 0.41], [0.50, 0.49, 0.38], [0.50, 0.32, 0.58], [0.50, 0.47, 0.38]],
+    fem:  [[0.50, 0.47, 0.45], [0.50, 0.41, 0.35], [0.50, 0.53, 0.35], [0.50, 0.38, 0.40], [0.50, 0.34, 0.29]]
+  };
+  V.hairStylesImg = function () { return Z.Art && Z.Art.get ? Z.Art.get('hair_styles') : null; };
+  const hairTintCache = {};
+  V.tintedHairCell = function (g2, style, hairC) {
+    const key = g2 + '|' + style + '|' + hairC;
+    if (hairTintCache[key]) return hairTintCache[key];
+    const atlas = V.hairStylesImg();
+    if (!atlas || typeof document === 'undefined' || !document.createElement) return null;
+    try {
+      const M = V.HAIR_META, cell = M.cell, row = g2 === 'f' ? 1 : 0;
+      const cv = document.createElement('canvas'); cv.width = cell; cv.height = cell;
+      const c = cv.getContext('2d');
+      c.drawImage(atlas, style * cell, row * cell, cell, cell, 0, 0, cell, cell);
+      const id = c.getImageData(0, 0, cell, cell), d = id.data;
+      const hc = hexRgb(hairC);
+      let sum = 0, n = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 128) continue;
+        sum += 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; n++;
+      }
+      const m = n ? sum / n : 150;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 8) continue;
+        const lum = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
+        let k = Math.pow(lum / m, 0.85); k = clamp(k, 0.35, 1.75);
+        d[i] = Math.min(255, hc[0] * k); d[i + 1] = Math.min(255, hc[1] * k); d[i + 2] = Math.min(255, hc[2] * k);
+      }
+      c.putImageData(id, 0, 0);
+      hairTintCache[key] = cv;
+      return cv;
+    } catch (e) { return null; }
+  };
+  /* 헤드 박스(bx,by,bw,bh — 현재 캔버스 좌표계)에 헤어 오버레이를 얼굴 타원 기준으로 그린다 */
+  V.drawHairOverlay = function (g, bx, by, bw, bh, look, rigKey) {
+    if (!look) return false;
+    const g2 = look.g === 'f' ? 'f' : 'm';
+    const st = clamp(look.hair | 0, 0, 4);
+    const img = V.tintedHairCell(g2, st, look.hairC || '#1e222a');
+    if (!img) return false;
+    const fb = (rigKey && V.FACE[rigKey]) || FACE_DEF;
+    const Fw = fb.rx * 2 * bw, Fh = fb.ry * 2 * bh;
+    const mm = (g2 === 'f' ? V.HAIR_META.fem : V.HAIR_META.male)[st] || V.HAIR_META.male[0];
+    const sc = (Fw * 0.98) / (mm[2] * img.width);
+    const dw = img.width * sc, dh = img.height * sc;
+    const dx = bx + fb.cx * bw - mm[0] * dw;
+    const dy = by + (fb.cy * bh - fb.ry * bh + 0.20 * Fh) - mm[1] * dh;
+    g.save();
+    g.imageSmoothingEnabled = true;
+    g.drawImage(img, dx, dy, dw, dh);
+    g.restore();
+    return true;
   };
 
   /* ── 헤어 스타일 오버레이 (B안 셀 셰이딩 · 5종) ──
@@ -32536,10 +32635,12 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
   }
   /* 박스(x,y,w,h)에 헤어 오버레이. rigKey 미지정(썸네일)이면 기본 얼굴 타원 사용 */
   V.drawHairOnBox = function (g, x, y, w, h, look, rigKey) {
-    /* v22.2: 뮤즈 일러스트 리그(hero_*)는 일러스트 자체 모발을 headCanvas 가 머리색으로 리컬러한다.
-       절차적 헤어 오버레이는 소형 스프라이트에서 얼굴을 가리고 톤이 섞여(흑발/은발) 제거한다.
-       (헤어 5종은 썸네일 아틀라스로 표시) */
-    if (rigKey && String(rigKey).indexOf('hero_') === 0) return;
+    /* v22.4: 뮤즈 일러스트 리그(hero_*)는 생성 가발 오버레이(hair_styles.png)를 얼굴 타원에 맞춰 그린다.
+       에셋이 아직 없으면 v22.2 처럼 원화 모발 리컬러만 유지. */
+    if (rigKey && String(rigKey).indexOf('hero_') === 0) {
+      if (V.drawHairOverlay(g, x, y, w, h, look, rigKey)) return;
+      return;
+    }
     const col = look.hairC || '#1e222a';
     const style = look.hair | 0;
     const fem = look.g === 'f';
@@ -32662,7 +32763,7 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
       const p = d.parts[order[k]];
       const x0 = ox + p.x0 * s, y0 = oy + p.y0 * s, pw = p.w * s, ph = p.h * s;
       let img = null;
-      if (p.n === 'head' && look) img = V.partImage(rigKey, p, 'head', look);
+      if (p.n === 'head' && look) img = V.partImage(rigKey, p, 'head', look, true);
       if (img) c.drawImage(img, x0, y0, pw, ph);
       else c.drawImage(atlas, p.ax, p.ay, p.w, p.h, x0, y0, pw, ph);
       if (p.n === 'head') headBox = [x0, y0, pw, ph];
@@ -32723,9 +32824,13 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
     c.strokeStyle = 'rgba(120,60,60,0.8)'; c.lineWidth = 1.4;
     c.beginPath(); c.moveTo(W * 0.44, H * 0.80); c.quadraticCurveTo(W * 0.5, H * 0.84, W * 0.56, H * 0.80); c.stroke();
     c.restore();
-    /* 헤어: 같은 오버레이를 살짝 축소해 얼굴 위에 */
-    V.drawHairOnBox(c, W * 0.10, H * 0.02, W * 0.80, H * 0.92, { hair: styleId, hairC: look.hairC, g: look.g }, null);
+    /* v22.4: 생성 가발 오버레이를 썸네일 얼굴 타원(중심 0.5W·0.62H, rx 0.27W, ry 0.31H)에 맞춰 그린다 */
+    const bw = (W * 0.27) / FACE_DEF.rx, bh = (H * 0.31) / FACE_DEF.ry;
+    const bx = W * 0.5 - FACE_DEF.cx * bw, by = H * 0.62 - FACE_DEF.cy * bh;
+    const lok = { hair: styleId, hairC: look.hairC, g: look.g };
+    if (!V.drawHairOverlay(c, bx, by, bw, bh, lok, null)) V.drawHairOnBox(c, W * 0.10, H * 0.02, W * 0.80, H * 0.92, lok, null);
   }
+  V.drawHairThumbNew = drawHairThumb;
 
   V.buildCustomizer = function () {
     /* 성별 버튼 */
@@ -33337,7 +33442,7 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
     if (origAdd) {
       G.addText = function (x, y, txt, color, size, vy) {
         if (typeof txt === 'string' && G.texts) {
-          if (txt.indexOf('EXP') >= 0) {
+          if (txt.indexOf('EXP') >= 0 && !(Z.V22_2 && Z.V22_2._expMergeHandled)) {
             const m = /^\+(\d+)/.exec(txt);
             if (m) {
               for (let i = G.texts.length - 1; i >= 0; i--) {
@@ -34059,11 +34164,15 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
   }
 
   /* ══════════════════════════════════════════════════════════
-     6) 헤어 5종 — 뮤즈 시안 일러스트 얼굴 썸네일 아틀라스(hair_atlas.png)
+     6) 헤어 5종 — v22.4 생성 가발 오버레이(성별×머리색 반영) 썸네일
      ══════════════════════════════════════════════════════════ */
   V.hairAtlas = function () { return Z.Art && Z.Art.get ? Z.Art.get('hair_atlas') : null; };
   V.drawHairIllustThumb = function (cv, styleId, look) {
     if (!cv) return false;
+    /* v22.4: 구 hair_atlas(남성 얼굴 5종) 대신 새 가발 오버레이로 성별·머리색·스타일을 그대로 반영 */
+    if (Z.V22 && Z.V22.drawHairThumbNew) {
+      try { Z.V22.drawHairThumbNew(cv, styleId, look || {}); return true; } catch (e) { return false; }
+    }
     const atlas = V.hairAtlas();
     if (!atlas) return false;
     const c = cv.getContext('2d'), W = cv.width, H = cv.height;
@@ -34098,7 +34207,7 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
      ══════════════════════════════════════════════════════════ */
   const femPort = {};
   V.femaleFaceCanvas = function (cls, look) {
-    const key = cls + '|' + look.hairC + '|' + look.skin;
+    const key = cls + '|' + look.hairC + '|' + look.skin + '|' + look.hair + '|' + look.g;
     if (femPort[key]) return femPort[key];
     const rigKey = 'hero_' + cls + '_f';
     const d = Z.RIGDATA && Z.RIGDATA[rigKey];
@@ -34119,10 +34228,12 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
         c.fillStyle = i % 3 === 0 ? 'rgba(255,214,255,0.85)' : 'rgba(206,150,255,0.55)';
         c.beginPath(); c.arc(cv.width * 0.5 + Math.cos(a) * r, cv.height * 0.55 + Math.sin(a * 1.3) * r * 0.6, 1.6 + (i % 3), 0, 7); c.fill();
       }
-      const img = (Z.V22 && Z.V22.partImage) ? Z.V22.partImage(rigKey, hd, 'head', look) : null;
+      const img = (Z.V22 && Z.V22.partImage) ? Z.V22.partImage(rigKey, hd, 'head', look, true) : null;
       c.imageSmoothingEnabled = true;
       if (img) c.drawImage(img, 0, 0, cv.width, cv.height);
       else c.drawImage(atlas, hd.ax, hd.ay, hd.w, hd.h, 0, 0, cv.width, cv.height);
+      /* v22.4: 초상에도 선택한 헤어 스타일 오버레이 */
+      if (Z.V22 && Z.V22.drawHairOverlay) Z.V22.drawHairOverlay(c, 0, 0, cv.width, cv.height, look, rigKey);
       femPort[key] = cv;
       return cv;
     } catch (e) { return null; }
@@ -34343,7 +34454,7 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
 (function (Z) {
   'use strict';
   const G = Z.Game;
-  const V = Z.V22_2 = { ver: '22.2' };
+  const V = Z.V22_2 = { ver: '22.2', _expMergeHandled: 1 };
   const $ = id => (typeof document !== 'undefined' ? document.getElementById(id) : null);
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
@@ -34386,6 +34497,9 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
     const look = (Z.V22 && Z.V22.lookOf) ? Z.V22.lookOf(p) : null;
     if (!look || look.g !== 'f') return null;     /* 남성은 기존 portrait_*.jpg */
     cls = cls || p.cls || 'slayer';
+    /* v22.4: 생성 고해상도 여성 스킬 컷인 아트(720×960) 우선 — 저해상도 리그 확대본 대체 */
+    const art = (Z.Art && Z.Art.get) ? Z.Art.get('cutin_' + cls + '_f') : null;
+    if (art && art.naturalWidth) return art;
     const key = cls + '|' + look.hairC + '|' + look.skin;
     if (cutCache[key]) return cutCache[key];
     try {
@@ -34462,6 +34576,13 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
   function overlaps(a, b) {
     return (Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) > 1 && (Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0)) > 1;
   }
+  /* v22.4: 전투 텍스트는 수명 동안 위로 떠오른다(vy 감쇠) — 남은 상승 이동량을 돌려준다
+     (vy0=-26 → 총 약 10.8 월드 단위). 충돌 검사 시 박스를 이만큼 위로 늘려야
+     '지금은 안 겹쳐도 나중에 떠올라 CRITICAL! 라벨과 스치는' 미세 겹침이 사라진다. */
+  V.driftOf = function (vy) {
+    const v = (vy == null ? -26 : vy);
+    return v < 0 ? (-v) / 2.4 : 0;
+  };
   V.liveBoxes = function (skipIdx) {
     const out = [];
     if (!G.texts) return out;
@@ -34469,8 +34590,10 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
       if (i === skipIdx) continue;
       const o = G.texts[i];
       if (!o || !o.txt) continue;
-      if (o.t > 0.72) continue;          /* 거의 사라진 텍스트는 자리에서 비켜준다 */
-      out.push(V.textBox(o));
+      if (o.t >= 0.98) continue;          /* v22.4: 페이드아웃 중(0.72~0.98)에도 자리를 계속 점유한다 */
+      const b = V.textBox(o);
+      b.y0 -= V.driftOf(o.vy);           /* 남은 상승 궤적까지 포함한 스윕 박스 */
+      out.push(b);
     }
     return out;
   };
@@ -34507,18 +34630,19 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
     }
     return out;
   };
-  V.findFreeSlot = function (x, y, size, txt) {
+  V.findFreeSlot = function (x, y, size, txt, vy) {
     const fake = { x: x, y: y, size: size, txt: txt };
+    const cd = V.driftOf(vy);            /* 새 텍스트가 수명 동안 위로 떠오를 양 */
     const live = V.liveBoxes(-1);
     const obs = V.screenObstacles();
     for (let i = 0; i < obs.length; i++) live.push(obs[i]);
     const pw = (G.map && G.map.pw) || 0, ph = (G.map && G.map.ph) || 0;
-    /* 후보: 제자리 → 위로 15px 간격 14단 → 아래로 3단 → 좌우 교차(±25·±46·±70)하며 위/아래 */
+    /* 후보: 제자리 → 위로 15px 간격 20단 → 아래로 3단 → 좌우 교차(±25·±46·±70·±96)하며 위/아래 */
     const cands = [];
-    for (let r = 0; r < 14; r++) cands.push([0, -15 * r]);
+    for (let r = 0; r < 20; r++) cands.push([0, -15 * r]);
     for (let r = 1; r <= 3; r++) cands.push([0, 15 * r]);
-    [-25, 25, -46, 46, -70, 70].forEach(function (dx) {
-      for (let r = 0; r < 9; r++) cands.push([dx, -15 * r]);
+    [-25, 25, -46, 46, -70, 70, -96, 96].forEach(function (dx) {
+      for (let r = 0; r < 16; r++) cands.push([dx, -15 * r]);
       cands.push([dx, 15]); cands.push([dx, 30]);
     });
     let lastBox = null;
@@ -34536,15 +34660,16 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
       seen[key] = 1;
       fake.x = nx; fake.y = ny;
       const b = V.textBox(fake);
+      const bs = { x0: b.x0, x1: b.x1, y0: b.y0 - cd, y1: b.y1 };   /* 후보 스윕 박스 */
       /* 화면 밖으로 잘리지 않게: 후보 텍스트 박스가 뷰포트 안(상단 34px·하단 4px 여유)에 들어야 한다 */
       if (baseOn && SW && SH) {
-        const sy0 = (b.y0 - cam.y) * sc + SH / 2, sy1 = (b.y1 - cam.y) * sc + SH / 2;
-        const sx0 = (b.x0 - cam.x) * sc + SW / 2, sx1 = (b.x1 - cam.x) * sc + SW / 2;
+        const sy0 = (bs.y0 - cam.y) * sc + SH / 2, sy1 = (bs.y1 - cam.y) * sc + SH / 2;
+        const sx0 = (bs.x0 - cam.x) * sc + SW / 2, sx1 = (bs.x1 - cam.x) * sc + SW / 2;
         if (sy0 < 34 || sy1 > SH - 4 || sx0 < 4 || sx1 > SW - 4) continue;
       }
       lastBox = { x: nx, y: ny };
       let hit = false;
-      for (let j = 0; j < live.length; j++) { if (overlaps(b, live[j])) { hit = true; break; } }
+      for (let j = 0; j < live.length; j++) { if (overlaps(bs, live[j])) { hit = true; break; } }
       if (!hit) return { x: nx, y: ny, moved: (i > 0) };
     }
     return lastBox ? { x: lastBox.x, y: lastBox.y, moved: true, full: true } : null;
@@ -34553,7 +34678,7 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
     const boxes = [];
     if (G.texts) for (let i = 0; i < G.texts.length; i++) {
       const o = G.texts[i];
-      if (!o || !o.txt || o.t > 0.72) continue;
+      if (!o || !o.txt || o.t >= 0.98) continue;
       boxes.push({ txt: String(o.txt), b: V.textBox(o), crit: isDmgText(String(o.txt)) && (o.size || 10) >= 13, dmg: isDmgText(String(o.txt)) });
     }
     const hits = [];
@@ -34565,6 +34690,30 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
     return { n: boxes.length, dmg: dmg, crit: crit, exp: exp, overlaps: hits, boxes: boxes };
   };
 
+  /* v22.4: EXP 합산도 '합쳐진 박스가 다른 텍스트와 겹치지 않을 때만' 한다.
+     겹치면 합산하지 않고 새 자리를 찾아 따로 표시(합산으로 글자가 길어져 겹치던 문제 해결). */
+  function tryExpMerge(txt) {
+    const m = /^\+(\d+) EXP$/.exec(String(txt));
+    if (!m) return false;
+    let bi = -1;
+    for (let i = 0; i < G.texts.length; i++) {
+      const o = G.texts[i];
+      if (o && o.color === '#9fe8a8' && o.t < 0.65 && /^\+\d+/.test(String(o.txt || ''))) { bi = i; break; }
+    }
+    if (bi < 0) return false;
+    const o = G.texts[bi];
+    const om = /^\+(\d+)/.exec(String(o.txt || ''));
+    if (!om) return false;
+    const merged = '+' + (parseInt(om[1], 10) + parseInt(m[1], 10)) + ' EXP';
+    const b = V.textBox({ x: o.x, y: o.y, size: o.size, txt: merged });
+    b.y0 -= V.driftOf(o.vy);
+    const live = V.liveBoxes(bi);
+    const obs = V.screenObstacles();
+    for (let i = 0; i < obs.length; i++) live.push(obs[i]);
+    for (let i = 0; i < live.length; i++) if (overlaps(b, live[i])) return false;
+    o.txt = merged; o.t = 0;
+    return true;
+  }
   function hookText() {
     if (G._v222txt) return; G._v222txt = 1;
     const origAdd = G.addText;
@@ -34574,21 +34723,19 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
           /* 전체 상한 36 은 엔진 addText 풀링(v15)이 그대로 처리 — 여기서는 겹침 배치와 데미지 상한만 다룬다 */
           const sz = size || 10;
           /* 데미지 동시 표시 상한(8)은 v22.0 훅(G.addText 래퍼)이 담당 — 여기서는 겹침 배치만 다룬다 */
-          /* 겹치지 않는 빈 슬롯 찾기 (EXP 합산 텍스트는 v22.0 훅이 기존 팝업에 합치므로 그대로 둔다) */
-          const isExpMerge = txt.indexOf('RANK') < 0 && /^\+\d+/.test(txt) && txt.indexOf('EXP') >= 0 && G.texts.some(o => o && o.color === '#9fe8a8' && o.t < 0.65 && /^\+\d+/.test(String(o.txt || '')));
-          if (!isExpMerge) {
-            let slot = V.findFreeSlot(x, y, sz, txt);
-            /* 빈 슬롯이 없으면 가장 오래된 데미지 숫자를 비워 자리를 만든다 */
-            if (slot && slot.full) {
-              let oldIdx = -1;
-              for (let i = 0; i < G.texts.length; i++) {
-                const o = G.texts[i];
-                if (o && isDmgText(String(o.txt || '')) && (o.color === '#fff1d0' || o.color === '#ffd45c')) { oldIdx = i; break; }
-              }
-              if (oldIdx >= 0) { G.texts.splice(oldIdx, 1); slot = V.findFreeSlot(x, y, sz, txt); }
+          /* v22.4: EXP 합산 시도(안전할 때만) — 실패하면 일반 텍스트처럼 빈 자리 배치 */
+          if (txt.indexOf('EXP') >= 0 && /^\+/.test(txt) && tryExpMerge(txt)) return;
+          let slot = V.findFreeSlot(x, y, sz, txt, vy);
+          /* 빈 슬롯이 없으면 가장 오래된 데미지 숫자를 비워 자리를 만든다 */
+          if (slot && slot.full) {
+            let oldIdx = -1;
+            for (let i = 0; i < G.texts.length; i++) {
+              const o = G.texts[i];
+              if (o && isDmgText(String(o.txt || '')) && (o.color === '#fff1d0' || o.color === '#ffd45c')) { oldIdx = i; break; }
             }
-            if (slot && slot.moved) { x = slot.x; y = slot.y; }
+            if (oldIdx >= 0) { G.texts.splice(oldIdx, 1); slot = V.findFreeSlot(x, y, sz, txt, vy); }
           }
+          if (slot && slot.moved) { x = slot.x; y = slot.y; }
         }
       } catch (e) { }
       return origAdd.call(G, x, y, txt, color, size, vy);
