@@ -8869,7 +8869,10 @@ window.Z = window.Z || {};
     if (mag > 0.18) {
       mvx = inp.mx; mvy = inp.my;
       const l = Math.hypot(mvx, mvy); mvx /= l; mvy /= l;
-      p.faceX = mvx >= 0 ? 1 : -1;
+      /* v22.7: 수직 이동에서 미세한 mvx로 좌우가 즉시 뒤집히지 않게 히스테리시스 */
+      if (Math.abs(mvx) > 0.35) p.faceX = mvx >= 0 ? 1 : -1;
+      else if (!p.faceX) p.faceX = 1;
+      p.moveX = mvx; p.moveY = mvy;
       p.aim = Math.atan2(mvy, mvx);
     }
     const spd = st.speed * st.moveSlow * (p.state === 'attack' ? 0.3 : 1);
@@ -8879,8 +8882,11 @@ window.Z = window.Z || {};
       G.moveH(p, mvx * step, mvy * step);
       p.walkT += dt;
       /* v21.1: 실제 이동 거리로 보행 위상 전진 — 접지된 발이 지면과 같은 속도로 밀려 미끄러지지 않는다 */
-      p.walkDist = (p.walkDist || 0) + Math.hypot(p.x - px0, p.y - py0);
-      p.walkBlend = Math.min(1, (p.walkBlend || 0) + dt * 9);
+      const movedDist = Math.hypot(p.x - px0, p.y - py0);
+      p.walkDist = (p.walkDist || 0) + movedDist;
+      /* v22.7: 벽·NPC에 막혀 실제로 못 움직이면 보행 자세를 풀어 제자리 걸음을 막는다 */
+      if (movedDist > step * 0.2) p.walkBlend = Math.min(1, (p.walkBlend || 0) + dt * 9);
+      else p.walkBlend = Math.max(0, (p.walkBlend || 0) - dt * 8);
     } else {
       p.walkT = 0;
       p.walkBlend = Math.max(0, (p.walkBlend || 0) - dt * 8);
@@ -10720,6 +10726,11 @@ window.Z = window.Z || {};
         list.push({ y: pr.y + 0.6, o: pr, k: 'prop' });
       }
     }
+    /* v22.7: 마을 차원문 아치도 발밑(설치 지점 gy+9) Y로 정렬 — 캐릭터가 포탈 앞(아래)이면 캐릭터가 위에 그려진다 */
+    if (G.zone === 'village' && G.map && G.map.data && G.map.data._v22 && G.map.data._v22.gate) {
+      const gt = G.map.data._v22.gate;
+      list.push({ y: gt.y + 9, o: gt, k: 'gate' });
+    }
     list.push({ y: G.p.y, o: G.p, k: 'player' });
     list.sort((a, b) => a.y - b.y);
 
@@ -10751,6 +10762,7 @@ window.Z = window.Z || {};
       else if (it.k === 's') drawSummon(g, it.o, t);
       else if (it.k === 'n') drawNpc(g, it.o, t);
       else if (it.k === 'p') drawPortal(g, it.o, t);
+      else if (it.k === 'gate') { if (Z.V22W && Z.V22W.drawGate) Z.V22W.drawGate(g, t); }
       else if (it.k === 'f') drawFairy(g, it.o, t);
       else if (it.k === 'r') drawRemote(g, it.o, t);
       else if (it.k === 'prop') drawProp(g, it.o, t);
@@ -13636,34 +13648,42 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
         const ac = Math.abs(c);
         /* 스윙 중인 다리를 살짝 들어 올려(무릎 굽힘) 발이 땅을 긁지 않게
            legL 은 cos<0 에서 앞으로(φ_L = -swing·sin), legR 은 cos>0 에서 앞으로(φ_R = +swing·sin) */
-        const liftL = Math.max(0, -c) * wcfg.lift;
-        const liftR = Math.max(0, c) * wcfg.lift;
-        root.dy = lerp(root.dy, (1 - ac) * 1.45 + 0.1, wb);
-        root.rot = lerp(root.rot, 0.05, wb);              /* v22.5: 일정한 전진 기울기(좌우 흔들림 제거) */
+        /* v22.7: 이동 방향 반영 — 수직 이동에서 다리가 좌우로 크게 스윙하면 옆으로 누워 걷는 것처럼 보인다.
+           수평 성분이 작을수록 다리 스윙을 줄이고 발 들어올림·상하 bob으로 걸음을 표현한다. */
+        const mdx = p.moveX != null ? p.moveX : (p.faceX < 0 ? -1 : 1);
+        const mdy = p.moveY != null ? p.moveY : 0;
+        const horiz = clamp(Math.abs(mdx), 0, 1), vert = clamp(Math.abs(mdy), 0, 1);
+        const swingK = 0.32 + 0.68 * horiz;
+        const liftK = 1 + 0.85 * vert;
+        const liftL = Math.max(0, -c) * wcfg.lift * liftK;
+        const liftR = Math.max(0, c) * wcfg.lift * liftK;
+        root.dy = lerp(root.dy, (1 - ac) * (1.15 + 0.65 * vert) + 0.1, wb);
+        root.rot = lerp(root.rot, 0.05 * horiz + s * 0.018, wb);  /* 전진 기울기는 수평 이동에서만, 좌우 무게 이동 소량 */
         root.sx = lerp(root.sx, 1, wb);
         root.sy = lerp(root.sy, 1, wb);
         /* 다리: 원화 벌어짐(splay)을 상쇄해 수직으로 세우고, 좌우 번갈아 앞뒤 스윙 */
         /* v22.4: 걷는 동안 다리 윗부분을 스커트/골반 안쪽으로 살짝 넣어(턱) 절단 틈이 보이지 않게 */
-        parts.legL = { rot: (wcfg.splayL + s * wcfg.swing) * wb, dx: wcfg.dxL * wb, dy: -(liftL + 1.1) * wb, sy: 1 + 0.02 * wb - liftL * 0.035 * wb };
-        parts.legR = { rot: (wcfg.splayR - s * wcfg.swing) * wb, dx: wcfg.dxR * wb, dy: -(liftR + 1.1) * wb, sy: 1 + 0.02 * wb - liftR * 0.035 * wb };
+        parts.legL = { rot: (wcfg.splayL + s * wcfg.swing * swingK) * wb, dx: wcfg.dxL * wb, dy: -(liftL + 1.1) * wb, sy: 1 + 0.02 * wb - liftL * 0.035 * wb };
+        parts.legR = { rot: (wcfg.splayR - s * wcfg.swing * swingK) * wb, dx: wcfg.dxR * wb, dy: -(liftR + 1.1) * wb, sy: 1 + 0.02 * wb - liftR * 0.035 * wb };
         if (wcfg.legSprite) {
           /* 블레이더: 직립 전용 다리 스프라이트에 스윙 각을 그대로 적용 */
           walkLeg = {
             wb: wbRaw,
             legs: [
-              { x: wcfg.pelvisX - wcfg.hipSep, y: wcfg.hipY, rot: s * wcfg.swing, dy: -liftL, sy: 1 - liftL * 0.035 },
-              { x: wcfg.pelvisX + wcfg.hipSep, y: wcfg.hipY, rot: -s * wcfg.swing, dy: -liftR, sy: 1 - liftR * 0.035 }
+              { x: wcfg.pelvisX - wcfg.hipSep, y: wcfg.hipY, rot: s * wcfg.swing * swingK, dy: -liftL, sy: 1 - liftL * 0.035 },
+              { x: wcfg.pelvisX + wcfg.hipSep, y: wcfg.hipY, rot: -s * wcfg.swing * swingK, dy: -liftR, sy: 1 - liftR * 0.035 }
             ]
           };
         }
         /* v22.5: 몸통·머리 회전 흔들림 제거(상대 중심 흔들림 ≤ 0.5px) — 상하 bob(최대 0.45px)만 유지 */
-        parts.torso = { rot: lerp(parts.torso.rot, 0, wb) };
-        parts.head = { dy: lerp(parts.head.dy, -ac * 0.45, wb), rot: lerp(parts.head.rot, 0, wb) };
+        parts.torso = { rot: lerp(parts.torso.rot, s * 0.035 * swingK, wb) };
+        parts.head = { dy: lerp(parts.head.dy, -ac * 0.45, wb), rot: lerp(parts.head.rot, -s * 0.02 * swingK, wb) };
         /* v22.5: 팔(무기 포함) 스윙 제거 — 파츠 컷에 중복된 장갑·검 조각이 어깨로 튀어올라 '겹침'으로 보이던 문제 제거.
            걷기 스윙은 다리·몸통·머리·망토만, 같은 변환 행렬 안에서 한다. */
-        parts[wa] = { rot: lerp(parts[wa].rot, -s * 0.03, wb), dy: ac * 0.32 * wb };
-        parts[oa] = { rot: lerp(parts[oa].rot, s * 0.028, wb) };
-        parts.cape = { rot: lerp(parts.cape.rot, 0.18 + Math.sin(wph - 0.7) * 0.14, wb), sy: parts.cape.sy };
+        /* v22.7: 팔을 다리와 반대로 소량 스윙 — 상체가 굳은 채 다리만 움직이는 부자연스러움 해소 */
+        parts[wa] = { rot: lerp(parts[wa].rot, -s * 0.13 * swingK, wb), dy: ac * 0.32 * wb };
+        parts[oa] = { rot: lerp(parts[oa].rot, s * 0.13 * swingK, wb) };
+        parts.cape = { rot: lerp(parts.cape.rot, 0.18 * horiz + mdy * 0.08 + Math.sin(wph - 0.7) * 0.12, wb), sy: parts.cape.sy };
       }
     }
     if (p.transform) {
@@ -15928,6 +15948,11 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
         list.push({ y: pr.y + 0.6, o: pr, k: 'prop' });
       }
     }
+    /* v22.7: 마을 차원문 아치도 발밑(설치 지점 gy+9) Y로 정렬 — 캐릭터가 포탈 앞(아래)이면 캐릭터가 위에 그려진다 */
+    if (G.zone === 'village' && G.map && G.map.data && G.map.data._v22 && G.map.data._v22.gate) {
+      const gt = G.map.data._v22.gate;
+      list.push({ y: gt.y + 9, o: gt, k: 'gate' });
+    }
     list.push({ y: G.p.y, o: G.p, k: 'player' });
     /* v22: 동료 동행 엔티티 + 태그 교대 배우 */
     if (Z.V22 && Z.V22.listEntities) Z.V22.listEntities(list);
@@ -15954,6 +15979,7 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
       else if (it.k === 's') drawSummon(g, it.o, t);
       else if (it.k === 'n') drawNpc(g, it.o, t);
       else if (it.k === 'p') drawPortal(g, it.o, t);
+      else if (it.k === 'gate') { if (Z.V22W && Z.V22W.drawGate) Z.V22W.drawGate(g, t); }
       else if (it.k === 'f') drawFairy(g, it.o, t);
       else if (it.k === 'r') drawRemote(g, it.o, t);
       else if (it.k === 'prop') {
@@ -32262,7 +32288,14 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
       }
       g.restore();
     }
-    /* 마을 북문 룬 석조 차원문 — v22.4 생성 스프라이트(portal_rune.png) + 살아있는 소용돌이 */
+  };
+
+  /* 마을 북문 룬 석조 차원문 — v22.7: 엔티티 Y-소트 안에서 호출된다(항상 최상단 아님) */
+  W.drawGate = function (g, t) {
+    const G = Z.Game;
+    if (!G || !G.map || !G.map.data) return;
+    const m = G.map;
+    const zone = G.zone;
     if (zone === 'village' && m.data._v22 && m.data._v22.gate) {
       const gx = m.data._v22.gate.x, gy = m.data._v22.gate.y;
       if (Math.abs(gx - G.cam.x) < 420 && Math.abs(gy - G.cam.y) < 320) {
@@ -35728,7 +35761,7 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
     const p = G.p;
     if (p) { /* 방향 전환 시 걸음 블렌드를 눌러 발 쓸림 완화 (walkDist 위상은 기존 유지) */
       const s = p.faceX < 0 ? -1 : 1;
-      if (J._faceSign != null && s !== J._faceSign && p.walkBlend != null) p.walkBlend = Math.min(p.walkBlend, 0.45);
+      /* v22.7: 방향 전환 시 walkBlend를 급락시키면 다리가 와이드 스탠스로 벌어져 자세가 깨진다 — 유지 */
       J._faceSign = s;
     }
     for (let i = J.waves.length - 1; i >= 0; i--) {
