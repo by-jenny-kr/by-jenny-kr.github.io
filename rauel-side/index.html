@@ -8,7 +8,7 @@
 #wrap{position:fixed;inset:0}#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hud{position:absolute;pointer-events:none;text-shadow:0 2px 6px #000}
 #plate{top:calc(10px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));background:linear-gradient(135deg,rgba(13,18,38,.88),rgba(30,24,54,.82));border:1px solid #d9b45c88;border-radius:14px;padding:8px 12px 9px;min-width:230px;backdrop-filter:blur(4px)}
-#plate b{font-size:15px;letter-spacing:2px}#plate .lv{color:#f0d089;font-size:12px;margin-left:6px}
+#plate{padding-left:64px}#portrait{position:absolute;left:8px;top:8px;width:48px;height:48px;border-radius:50%;border:2px solid #d9b45c;background:radial-gradient(circle at 50% 32%,#f2c9a4 0 26%,#1e222a 27% 52%,#2a3a6e 53%);box-shadow:0 2px 8px #000}#plate b{font-size:15px;letter-spacing:2px}#plate .lv{color:#f0d089;font-size:12px;margin-left:6px}
 .bar{height:11px;border-radius:6px;background:#000a;border:1px solid #fff3;margin-top:5px;overflow:hidden;position:relative}
 .bar i{display:block;height:100%;border-radius:6px;transition:width .18s ease-out}
 #hpf{background:linear-gradient(90deg,#c22a3c,#ff5a6e)}#spf{background:linear-gradient(90deg,#2f6fd0,#6aa7ff)}#expf{background:linear-gradient(90deg,#b98a2e,#f0d089)}
@@ -36,20 +36,21 @@
 #title p{color:#cfd6ff;font-size:14px;line-height:1.7}
 #start{pointer-events:auto;margin-top:14px;font-size:19px;font-weight:900;letter-spacing:3px;color:#2a1c00;background:linear-gradient(180deg,#ffe9a8,#d9b45c);border:0;border-radius:28px;padding:14px 44px;box-shadow:0 6px 24px #d9b45c66}
 #start:active{transform:scale(.96)}
+@media(orientation:portrait){#wrap{width:100dvh;height:100dvw;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center}}
 @media(pointer:fine){.btns{opacity:.55}}
 </style></head><body><div id="wrap">
 <canvas id="cv"></canvas>
-<div class="hud" id="plate"><b>RAUEL</b><span class="lv" id="lv">LV.1</span>
+<div class="hud" id="plate"><div id="portrait"></div><b>RAUEL</b><span class="lv" id="lv">LV.1</span>
 <div class="bar"><i id="hpf"></i><span id="hpt"></span></div>
 <div class="bar"><i id="spf"></i><span id="spt"></span></div>
 <div class="bar" style="height:6px"><i id="expf"></i></div>
 <div id="gold">◆ 0 &nbsp; ● 0 G</div></div>
 <div class="hud" id="quest">숲 유적을 돌파해 차원문에 도달하라</div>
-<div class="hud" id="map"><canvas id="mm" width="150" height="44"></canvas></div>
+<div class="hud" id="map"><canvas id="mm" width="150" height="44"></canvas><div style="text-align:center;font-size:11px;letter-spacing:2px;color:#ffe9a8">숲 유적</div></div>
 <div class="hud" id="combo"><div class="n">0</div><div class="t">COMBO</div></div>
 <div class="hud" id="bossbar"><div class="nm">고대 골렘 그라곤</div><div class="bar"><i id="bossf"></i></div></div>
 <div class="hud" id="banner"><div class="big"></div><div class="sub"></div></div>
-<div class="btns" id="bl"><div class="tb" data-k="left">◀</div><div class="tb" data-k="right">▶</div><div class="tb" data-k="down">▼<small>사다리</small></div></div>
+<div class="hud" id="joy" style="left:calc(18px + env(safe-area-inset-left));bottom:calc(86px + env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;border:2px solid #d9b45c55;background:radial-gradient(circle,#ffffff14 0 34%,#0d122688 35%);opacity:.8"><div style="position:absolute;left:50%;top:50%;width:38px;height:38px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#cfd6ff,#5a6aa8);border:2px solid #d9b45caa"></div></div><div class="btns" id="bl"><div class="tb" data-k="left">◀</div><div class="tb" data-k="right">▶</div><div class="tb" data-k="down">▼<small>사다리</small></div></div>
 <div class="btns" id="br"><div class="tb" data-k="skill">✦<small>스킬</small></div><div class="tb" data-k="dash">≫<small>대시</small></div><div class="tb" data-k="jump">▲<small>점프</small></div><div class="tb big" data-k="atk">⚔</div></div>
 <div id="title"><h1>라우엘</h1><p>칠흑의 서약 · 횡스크롤 v23<br>이동 ←→ · 점프 Z/스페이스(2단) · 공격 X · 대시 C · 스킬 A S D F<br>사다리 ↑↓ · 플랫폼에서 ↓+점프 하향</p><button id="start">모험 시작</button></div>
 </div>
@@ -58,8 +59,8 @@
 /* 라우엘 v23 횡스크롤 — 고정 타임스텝 60Hz + 렌더 보간 */
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
-function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;}
-addEventListener('resize',resize);resize();
+function resize(){DPR=Math.min(2,devicePixelRatio||1);const pt=innerHeight>innerWidth;W=pt?innerHeight:innerWidth;H=pt?innerWidth:innerHeight;cv.width=W*DPR;cv.height=H*DPR;}
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,60));resize();
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const VIEW_H=540; // 월드 가시 높이 기준
 function scale(){return H/VIEW_H;}
@@ -264,6 +265,19 @@ function drawBG(cx){const vw=W/scale();
   ctx.fillStyle='#5a4632';ctx.fillRect(x-5*s,VIEW_H-150*s,10*s,90*s);
   ctx.fillStyle=i%5?'#3f7d4e':'#e8a7c3';for(const[ox,oy,r]of[[0,-168,52],[-38,-140,38],[38,-140,38],[0,-128,44]]){
    ctx.beginPath();ctx.arc(x+ox*s,VIEW_H+oy*s,r*s,0,7);ctx.fill();}}
+ // 빛내림
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ for(let i=0;i<5;i++){const x=((i*520-cx*.3)%(vw+500)+vw+500)%(vw+500)-250;
+  const lg=ctx.createLinearGradient(x,0,x+180,VIEW_H);lg.addColorStop(0,'rgba(255,244,190,.20)');lg.addColorStop(1,'rgba(255,244,190,0)');
+  ctx.fillStyle=lg;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+90,0);ctx.lineTo(x+300,VIEW_H);ctx.lineTo(x+120,VIEW_H);ctx.closePath();ctx.fill();}
+ ctx.restore();
+ // 돌기둥+덩굴 (전경 패럴랙스)
+ for(let i=0;i<7;i++){const x=((i*760-cx*.85)%(vw+500)+vw+500)%(vw+500)-250,h=240+(i%3)*60,y0=VIEW_H-h;
+  ctx.fillStyle='#8b95a2';ctx.fillRect(x,y0,44,h);ctx.fillStyle='#a7b0ba';ctx.fillRect(x-6,y0-14,56,18);ctx.fillRect(x-6,VIEW_H-16,56,16);
+  ctx.fillStyle='#0002';for(let yy=y0+26;yy<VIEW_H-20;yy+=34)ctx.fillRect(x+4,yy,36,4);
+  ctx.strokeStyle='#3f7d4e';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x+6,y0);
+  for(let yy=0;yy<h-30;yy+=26)ctx.lineTo(x+6+Math.sin(yy*.09+i)*12,y0+yy);ctx.stroke();
+  ctx.fillStyle='#57a05e';for(let yy=14;yy<h-30;yy+=30){ctx.beginPath();ctx.ellipse(x+10+Math.sin(yy*.09+i)*12,y0+yy,9,5,.6,0,7);ctx.fill();}}
 }
 function drawPlat(p,cx){const[x,y,w,t]=p,sx=x-cx;if(sx+w<-60||sx>W/scale()+60)return;
  if(t==='g'){const g=ctx.createLinearGradient(0,y,0,y+90);g.addColorStop(0,'#8a6b48');g.addColorStop(1,'#5d4630');
