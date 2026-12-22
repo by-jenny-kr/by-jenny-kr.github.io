@@ -3129,6 +3129,11 @@ body.v22-boss-on #v16Combo{ top:calc(50px + var(--safe-t)) !important; }
 .v22-custom .v22-c-right .v22-hairs,
 .v22-custom .v22-c-right .v22-c-row{ display:none !important; }
 
+/* v23.0b: 생성 화면 — 숨긴 외형 선택의 잔여 문구 제거 + 고정 외형 안내 */
+#v22OptName{ display:none !important; }
+.v22-c-foot{ display:flex; align-items:center; gap:10px; }
+.v22-c-foot::before{ content:'직업 시트 외형 고정 — 시작 무기를 바꾸면 외형·스킬 세트가 실시간 전환됩니다'; margin-right:auto; font:600 10px/1.3 Pretendard,sans-serif; color:#bfb6d8; letter-spacing:.1px; }
+
 </style>
 <!-- v22.3: 외부 에셋 서버 설정 — 인라인 <style> 직후에 실행되어 CSS url() 을 배포 경로로 먼저 치환한다 -->
 <script>/* assetbase.js */
@@ -6030,7 +6035,12 @@ window.Z = window.Z || {};
     'v23_skill_slayer_0', 'v23_skill_slayer_1', 'v23_skill_slayer_2',
     'v23_skill_blader_0', 'v23_skill_blader_1', 'v23_skill_blader_2',
     'v23_skill_ranger_0', 'v23_skill_ranger_1', 'v23_skill_ranger_2',
-    'v23_skill_druid_0', 'v23_skill_druid_1', 'v23_skill_druid_2'
+    'v23_skill_druid_0', 'v23_skill_druid_1', 'v23_skill_druid_2',
+    /* v23.0b 필드 스프라이트: 측면(시트 측면도)·후면(생성 뒷모습) */
+    'v23_field_slayer_side', 'v23_field_slayer_back',
+    'v23_field_blader_side', 'v23_field_blader_back',
+    'v23_field_ranger_side', 'v23_field_ranger_back',
+    'v23_field_druid_side', 'v23_field_druid_back'
   ];
   const MAPS = [];
   /* v4 지형 머티리얼 — 파일 수 제한(80) 때문에 5×2 아틀라스 한 장에 담는다 */
@@ -11917,7 +11927,7 @@ window.Z = window.Z || {};
     const side = cut.side === 'right' ? 'R' : 'L';
     const el = $('csPortrait' + side), img = $('csImg' + side);
     if (el && img) {
-      const rel = 'assets/' + cut.img + '.jpg';
+      const rel = cut.img.indexOf('v23_') === 0 ? 'assets/' + cut.img + '.png' : 'assets/' + cut.img + '.jpg';
       if (Z.Assets && Z.Assets.bindImage) Z.Assets.bindImage(img, rel);
       else img.src = rel;
       el.classList.add('show');
@@ -36682,6 +36692,37 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
   /* ══════════════════════════════════════════════════════════
      drawHero — v12.drawHero 진입 훅
      ══════════════════════════════════════════════════════════ */
+  /* ══════════════════════════════════════════════════════════
+     v23.0b 필드 스프라이트 — 시트 아트 그대로(정면=시트 전신 · 측면=시트 측면도 · 후면=생성 뒷모습)
+     단일 drawImage 1회 + 코드 애니메이션(호흡·보행 바운드/스쿼시·공격 런지·피격 넉백·대시 기울기)
+     ══════════════════════════════════════════════════════════ */
+  V.spriteNameFor = function (cls, view) {
+    return view === 'side' ? ('v23_field_' + cls + '_side')
+      : view === 'back' ? ('v23_field_' + cls + '_back')
+        : ('v23_card_' + cls);
+  };
+  V.spriteFlip = function (S) { return S.view === 'side' && S.face > 0; };   /* 측면 원화는 왼쪽을 향함 → 오른쪽 이동 시 좌우 반전 */
+  function sprOf(cls, view) {
+    const name = V.spriteNameFor(cls, view);
+    return (Z.Art && Z.Art.get) ? Z.Art.get(name) : null;
+  }
+  function drawSlashTrail(g, p, S, a) {
+    if (!S.atk || S.atk.trail <= 0.05) return;
+    const k = S.atk.trail, f = S.face || 1;
+    g.save();
+    g.translate(p.x + f * 2, p.y - 24);
+    g.scale(f, 1);
+    g.globalCompositeOperation = 'lighter';
+    g.lineCap = 'round';
+    /* 검광: 진행 방향으로 스치는 얇은 초승달 (캐릭터보다 크지 않게) */
+    g.globalAlpha = 0.42 * k; g.strokeStyle = a.glow; g.lineWidth = 3.6;
+    g.beginPath(); g.arc(-2, 0, 20, -1.15, 0.75); g.stroke();
+    g.globalAlpha = 0.18 * k; g.lineWidth = 8.5; g.stroke();
+    g.globalAlpha = 0.5 * k; g.strokeStyle = '#fff6dc'; g.lineWidth = 1.3;
+    g.beginPath(); g.arc(-2, 0, 20, -1.05, 0.65); g.stroke();
+    g.restore();
+  }
+
   V.drawHero = function (g, t) {
     const p = G.p; if (!p) return false;
     if (Z.V22 && Z.V22.skipHero && Z.V22.skipHero(p)) return true;
@@ -36726,15 +36767,38 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
       g.restore();
     }
     /* 공격 궤적 */
-    drawTrail(g, S, a, S.cls);
+    drawSlashTrail(g, p, S, a);
 
-    /* 본체 */
-    g.save();
-    g.globalAlpha = alpha;
-    g.translate(p.x, p.y + 0.5);
-    g.scale(S.face * sc, sc);
-    drawFigure(g, S);
-    g.restore();
+    /* 본체 — 시트 아트 스프라이트 1장 (단일 레이어) */
+    const img = sprOf(S.cls, S.view);
+    if (img && img.naturalWidth) {
+      const Hh = 56 * (p.transform ? 1.16 : 1);
+      const Wh = Hh * (img.naturalWidth / img.naturalHeight);
+      const flip = V.spriteFlip(S);
+      const wb = S.wb, step = Math.sin(S.ph), stepC = Math.cos(S.ph);
+      const br = Math.sin(t * 2.3 + (S.seed || 0));
+      const sideK = S.view === 'side' ? S.face : 1;
+      const dy = S.atk.dy + (wb > 0.01 ? -Math.abs(step) * 1.7 * wb : 0) - br * 0.45;
+      const dx = S.atk.dx * S.face;
+      const rot = S.rot + S.atk.lean * sideK + (wb > 0.01 ? (S.view === 'side' ? 0.055 * S.face : 0) + step * 0.035 * wb * sideK : 0);
+      const sx = S.atk.sx * (1 + (wb > 0.01 ? Math.abs(stepC) * 0.035 * wb : br * 0.012));
+      const sy = S.atk.sy * (1 - (wb > 0.01 ? Math.abs(stepC) * 0.03 * wb : br * 0.014));
+      g.save();
+      g.globalAlpha = alpha;
+      g.translate(p.x + dx, p.y + 0.5 + dy);
+      g.rotate(rot);
+      g.scale((flip ? -1 : 1) * sx, sy);
+      g.drawImage(img, -Wh / 2, -Hh, Wh, Hh);
+      g.restore();
+      /* 피격 순간 붉은 틴트 오버레이(반투명) */
+      if (S.flash) {
+        g.save(); g.globalAlpha = S.flash * 0.35; g.globalCompositeOperation = 'source-atop';
+        g.restore();
+      }
+    } else {
+      /* 폴백: 벡터 피규어 */
+      g.save(); g.globalAlpha = alpha; g.translate(p.x, p.y + 0.5); g.scale(S.face * sc, sc); drawFigure(g, S); g.restore();
+    }
 
     /* 피격 플래시(붉은 기) */
     if (S.flash) {
@@ -37036,6 +37100,21 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
       V._prevHooked = 1;
       Z.V22.drawPreview = function (cv, cls, look) {
         if (V.drawPreview(cv, cls, look)) return;
+      };
+    }
+    /* 스토리 대화 초상도 플레이 중인 직업의 시트 상반신으로 동기화 */
+    if (Z.Art && Z.Art.CUT && !V._cutSyncHooked) {
+      V._cutSyncHooked = 1;
+      const origPF = Z.Art.portraitFor;
+      Z.Art.portraitFor = function (who) {
+        try {
+          const rec = Z.Art.CUT[who];
+          if (rec && rec.hero && G && G.p && G.p.cls) {
+            const img = Z.Art.get('v23_portrait_' + G.p.cls);
+            if (img && img.naturalWidth) return { img: 'v23_portrait_' + G.p.cls, side: rec.side };
+          }
+        } catch (e) { }
+        return origPF ? origPF.apply(this, arguments) : null;
       };
     }
     if (Z.V22_2 && Z.V22_2.cutinPortrait && !V._cutHooked) {
