@@ -35522,5 +35522,248 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
 })(window.Z = window.Z || {});
 
 </script>
+<script>
+/* juice_patch.js — 게임 주스/프로시저럴/피벗/최적화/좌표/NPC 호감도 (2026-12-22)
+   기존 구현(히트스톱·카메라 펀치·스쿼시·선입력·walkDist 보행 위상·anim 랜덤 오프셋·
+   Y-소트·separate 브로드페이즈·크리티컬 숫자 확대)은 중복 구현하지 않고 래핑으로만 보강한다. */
+(function (Z) {
+  'use strict';
+  if (!Z || !Z.Game || Z.Juice) return;
+  const G = Z.Game;
+  const J = Z.Juice = { waves: [], slowT: 0, slowCd: 0, emaMs: 16, lastPitch: {}, frame: 0 };
+
+  /* ── 피벗/로컬 좌표 규칙 (E·G) ── */
+  J.PIVOT = { character: 'foot-center', weapon: 'grip', door: 'hinge', portal: 'base-center' };
+  J.footY = function (e) { return e ? e.y : 0; }; /* Y-소트 기준 = 발밑 Y (기존 sort a.y-b.y와 동일) */
+  J.localToWorld = function (p, lx, ly) {
+    const s = (p && p.faceX < 0) ? -1 : 1; /* 좌우 반전 부호는 여기서만 처리 */
+    return { x: p.x + lx * s, y: p.y + ly };
+  };
+  J.muzzle = function (p, dist) { /* 투사체 발사점: 로컬 → 월드 변환 */
+    const a = p.aim || 0;
+    return { x: p.x + Math.cos(a) * (dist || 12), y: p.y - 9 + Math.sin(a) * (dist || 12) };
+  };
+
+  /* ── 쇼크웨이브 (B1): 센 공격·마지막 한 방에만, 동시 최대 2개 ── */
+  J.shockwave = function (x, y, color, big) {
+    if (J.emaMs > 24) return; /* fps 저하 시 자동 OFF */
+    J.waves.push({ x: x, y: y, color: color || '#ffe9b8', t: 0, dur: big ? 0.26 : 0.2, r: big ? 110 : 70 });
+    while (J.waves.length > 2) J.waves.shift();
+  };
+
+  /* ── 마지막 한 방 슬로모션 (B2): 보스/엘리트 처치만, 쿨다운 3초 ── */
+  const origKill = G.killEnemy;
+  if (origKill) G.killEnemy = function (e) {
+    const worthy = e && (e.boss || e.elite) && !e.dead;
+    const r = origKill.apply(G, arguments);
+    if (worthy && J.slowCd <= 0) {
+      J.slowT = 0.5; J.slowCd = 3; /* 0.35s@0.25배 + 0.15s 복원 */
+      J.shockwave(e.x, e.y - 10, '#ffd45c', true);
+    }
+    return r;
+  };
+
+  /* ── 타격 보강 (B4 흰 번쩍 차등 · B5 넉백 차등 · B1 쇼크웨이브 트리거) ── */
+  const origDmg = G.damageEnemy;
+  if (origDmg) G.damageEnemy = function (e, mult, opt) {
+    opt = opt || {};
+    const basic = (opt.knock == null || opt.knock <= 34);
+    if (e && basic) { /* 기본 타격만 차등, 스킬 넉백(60~150)은 설계값 유지 */
+      opt = Object.assign({}, opt, { knock: e.boss ? 0 : (e.elite ? 14 : 30) });
+    }
+    const before = G.texts ? G.texts.length : 0;
+    const r = origDmg.call(G, e, mult, opt);
+    if (e && r > 0) {
+      let crit = false;
+      if (G.texts) for (let i = G.texts.length - 1; i >= Math.max(0, before - 1); i--) {
+        const t = G.texts[i];
+        if (t && /^\d+$/.test(String(t.txt))) { crit = (t.size || 10) >= 13; break; }
+      }
+      e.hitFlash = crit ? 0.09 : 0.06; /* 흰 번쩍 0.05~0.1초 범위 */
+      if ((opt.knock || 0) >= 60 || mult >= 2.2) J.shockwave(e.x, e.y - 8, opt.color, mult >= 3);
+    }
+    return r;
+  };
+
+  /* ── 효과음 피치 랜덤 (B3): 합성은 detune, 파일 폴백은 playbackRate ── */
+  function patchCtx(ctx) {
+    if (!ctx || ctx._juicePatched) return;
+    ctx._juicePatched = true;
+    const co = ctx.createOscillator.bind(ctx);
+    ctx.createOscillator = function () {
+      const o = co();
+      if (J._pitch && o.detune) { try { o.detune.value = 1200 * Math.log2(J._pitch); } catch (e) { } }
+      return o;
+    };
+    if (ctx.createBufferSource) {
+      const cb = ctx.createBufferSource.bind(ctx);
+      ctx.createBufferSource = function () {
+        const b = cb();
+        if (J._pitch && b.playbackRate) { try { b.playbackRate.value = J._pitch; } catch (e) { } }
+        return b;
+      };
+    }
+  }
+  if (Z.Audio && Z.Audio.sfx) {
+    const origSfx = Z.Audio.sfx;
+    Z.Audio.sfx = function (name) {
+      let rate = 1;
+      if (name === 'hit' || name === 'swing') {
+        rate = 0.92 + Math.random() * 0.16;
+        if (Math.abs(rate - (J.lastPitch[name] || 1)) < 0.03) rate += rate < 1 ? -0.04 : 0.04;
+      } else if (name === 'crit') rate = 1.12;
+      J.lastPitch[name] = rate;
+      J._pitch = rate;
+      patchCtx(Z.Audio.ctx);
+      if (Z.Audio.pool) for (const k in Z.Audio.pool) (Z.Audio.pool[k] || []).forEach(a => { try { a.playbackRate = rate; } catch (e) { } });
+      const r = origSfx.apply(Z.Audio, arguments);
+      J._pitch = 1;
+      return r;
+    };
+  }
+
+  /* ── 공간 그리드 분리 (F1): 몹 60+일 때만, 그 외 기존 브로드페이즈 유지 ── */
+  const origSeparate = G.separate;
+  if (origSeparate) G.separate = function (e, dt) {
+    const list = G.enemies || [];
+    if (list.length <= 60) return origSeparate.call(G, e, dt);
+    if (J._gridFrame !== G.frame) {
+      J._gridFrame = G.frame; J._grid = {};
+      for (const o of list) {
+        if (o.dead) continue;
+        const key = Math.floor(o.x / 130) + ',' + Math.floor(o.y / 130);
+        (J._grid[key] = J._grid[key] || []).push(o);
+      }
+    }
+    const cx = Math.floor(e.x / 130), cy = Math.floor(e.y / 130);
+    for (let gx = cx - 1; gx <= cx + 1; gx++) for (let gy = cy - 1; gy <= cy + 1; gy++) {
+      const cell = J._grid[gx + ',' + gy]; if (!cell) continue;
+      for (const o of cell) {
+        if (o === e || o.dead) continue;
+        const ex = e.x - o.x, ey = e.y - o.y;
+        const wx = ((e.m && e.m.r) || 10) + ((o.m && o.m.r) || 10) + 1.4;
+        if (Math.abs(ex) < wx && Math.abs(ey) < wx) G.moveE(e, (ex >= 0 ? 1 : -1) * (wx - Math.abs(ex)) * 0.55, 0);
+      }
+    }
+  };
+
+  /* ── 타임 슬라이싱 (F2): 몹 40+일 때 AI를 4조로 나눠 갱신, 보스·근접 몹은 매 프레임 ── */
+  const origAI = G.updateEnemyAI;
+  if (origAI) G.updateEnemyAI = function (e, dt) {
+    const n = (G.enemies || []).length;
+    const near = G.p && Math.hypot(e.x - G.p.x, e.y - G.p.y) < 150;
+    if (n <= 40 || e.boss || near) return origAI.call(G, e, dt);
+    if (e._juiceIdx == null) e._juiceIdx = (J._aiSeq = (J._aiSeq || 0) + 1) % 4;
+    e._juiceDt = (e._juiceDt || 0) + dt;
+    if ((G.frame % 4) !== e._juiceIdx) return;
+    const acc = e._juiceDt; e._juiceDt = 0;
+    return origAI.call(G, e, acc);
+  };
+
+  /* ── NPC 호감도: 기억하는 관계 (H) ── */
+  const PREF = { shop: ['coin', 'gem'], forge: ['stone', 'ore'], quest: ['scroll'], inn: ['herb'] };
+  J.affinityOf = function (p, id) {
+    p.affinity = p.affinity || {};
+    return p.affinity[id] || (p.affinity[id] = { pts: 0, flags: {}, lastGift: '', lastTalk: '' });
+  };
+  J.affinityStage = function (pts) { return pts >= 80 ? 4 : pts >= 50 ? 3 : pts >= 25 ? 2 : pts >= 10 ? 1 : 0; };
+  J.shopDiscount = function () { /* 단계2부터 할인 — 상점 가격 훅이 없어 API로 제공 */
+    const p = G.p; if (!p || !p.affinity || !p.affinity.shop) return 1;
+    const st = J.affinityStage(p.affinity.shop.pts);
+    return st >= 4 ? 0.85 : st >= 3 ? 0.9 : st >= 2 ? 0.95 : 1;
+  };
+  J.gift = function (npcId, item) { /* 선물 하루 1회, 취향 보조 */
+    const p = G.p; if (!p) return false;
+    const a = J.affinityOf(p, npcId);
+    const today = new Date().toISOString().slice(0, 10);
+    if (a.lastGift === today) return false;
+    a.lastGift = today;
+    const pref = PREF[npcId] || [];
+    a.pts = Math.max(0, a.pts + (pref.indexOf(item) >= 0 ? 8 : 3));
+    a.flags['gift_' + item] = (a.flags['gift_' + item] || 0) + 1;
+    if (G.saveSoon) G.saveSoon();
+    return true;
+  };
+  J.remember = function (npcId, flag, pts) { /* 도와준 일 기억 */
+    const p = G.p; if (!p) return;
+    const a = J.affinityOf(p, npcId);
+    if (a.flags[flag]) return;
+    a.flags[flag] = 1; a.pts += (pts || 10);
+    if (G.saveSoon) G.saveSoon();
+  };
+  const origInteract = G.interact;
+  if (origInteract) G.interact = function () {
+    const it = G.nearInteractable ? G.nearInteractable() : null;
+    if (it && it.kind === 'npc' && G.p) {
+      const a = J.affinityOf(G.p, it.obj.id);
+      const today = new Date().toISOString().slice(0, 10);
+      if (a.lastTalk !== today) { a.lastTalk = today; a.pts += 2; if (G.saveSoon) G.saveSoon(); }
+    }
+    return origInteract.apply(G, arguments);
+  };
+  /* 세이브 마이그레이션: 구 세이브에 affinity 없으면 {} 기본값 */
+  const origSerialize = G.serialize;
+  if (origSerialize) G.serialize = function () {
+    const d = origSerialize.apply(G, arguments);
+    if (d && d.p) d.p.affinity = (G.p && G.p.affinity) || {};
+    return d;
+  };
+  const origApply = G.applySaveData;
+  if (origApply) G.applySaveData = function (d) {
+    const r = origApply.apply(G, arguments);
+    if (r && G.p) G.p.affinity = (d && d.p && d.p.affinity && typeof d.p.affinity === 'object') ? d.p.affinity : {};
+    return r;
+  };
+
+  /* ── 업데이트 래핑: 슬로모션 곡선 + fps EMA + 방향 전환 보행 완화 (C2) ── */
+  const origUpdate = G.update;
+  if (origUpdate) G.update = function (dt) {
+    const t0 = (typeof performance !== 'undefined') ? performance.now() : 0;
+    let scale = 1;
+    if (J.slowCd > 0) J.slowCd -= dt;
+    if (J.slowT > 0) {
+      J.slowT -= dt;
+      scale = J.slowT > 0.15 ? 0.25 : 0.25 + 0.75 * (1 - Math.max(0, J.slowT) / 0.15);
+    }
+    const p = G.p;
+    if (p) { /* 방향 전환 시 걸음 블렌드를 눌러 발 쓸림 완화 (walkDist 위상은 기존 유지) */
+      const s = p.faceX < 0 ? -1 : 1;
+      if (J._faceSign != null && s !== J._faceSign && p.walkBlend != null) p.walkBlend = Math.min(p.walkBlend, 0.45);
+      J._faceSign = s;
+    }
+    for (let i = J.waves.length - 1; i >= 0; i--) {
+      J.waves[i].t += dt;
+      if (J.waves[i].t > J.waves[i].dur) J.waves.splice(i, 1);
+    }
+    const r = origUpdate.call(G, dt * scale); /* 입력 버퍼는 orig 내부에서 그대로 처리 */
+    if (t0) J.emaMs = J.emaMs * 0.95 + (performance.now() - t0 + dt * 1000 * 0.2) * 0.05;
+    return r;
+  };
+
+  /* ── 쇼크웨이브 렌더: 기존 draw 뒤 화면 좌표로 링 2겹 ── */
+  if (Z.Render && Z.Render.draw) {
+    const origDraw = Z.Render.draw;
+    Z.Render.draw = function (g, W, H, scale, dpr) {
+      const r = origDraw.apply(Z.Render, arguments);
+      if (J.waves.length && G.worldToScreen) {
+        const s = dpr || 1, sc = scale || 1;
+        g.save(); g.setTransform(s, 0, 0, s, 0, 0);
+        g.globalCompositeOperation = 'lighter';
+        for (const w of J.waves) {
+          const k = w.t / w.dur, e = 1 - k;
+          const c = G.worldToScreen(w.x, w.y);
+          const R = w.r * sc * (0.25 + k * 0.95);
+          g.globalAlpha = e * 0.55; g.strokeStyle = w.color; g.lineWidth = 3 * e + 0.6;
+          g.beginPath(); g.ellipse(c.x, c.y, R, R * 0.55, 0, 0, Math.PI * 2); g.stroke();
+          g.globalAlpha = e * 0.8; g.strokeStyle = '#ffffff'; g.lineWidth = 1.4 * e + 0.4;
+          g.beginPath(); g.ellipse(c.x, c.y, R * 0.78, R * 0.43, 0, 0, Math.PI * 2); g.stroke();
+        }
+        g.restore();
+      }
+      return r;
+    };
+  }
+})(window.Z = window.Z || {});
+</script>
 </body>
 </html>
