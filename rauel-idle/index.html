@@ -928,7 +928,7 @@ b{font-weight:800;}
 (function () {
   'use strict';
   const RL = window.RL = window.RL || {};
-  RL.VERSION = '24.12';
+  RL.VERSION = '24.13';
 
   /* ── 등급 ── */
   RL.RARITY = {
@@ -2417,8 +2417,8 @@ b{font-weight:800;}
 </script>
 <script>/* battle.js */
 /* ══════════════════════════════════════════════════════════════
-   라우엘 IDLE v24.12 — 실시간 자동 전투 (Canvas 2D · 2.5 스케일)
-   · v24.12: 적 애니메이션 페이즈(animPhase·walkPhase) · run3 반대 발·전경 숙임 · 각성 강공 톤 통일 · 적 hit 경직·기사 windup 차별화 · 림 4u
+   라우엘 IDLE v24.13 — 실시간 자동 전투 (Canvas 2D · 2.5 스케일)
+   · v24.13: run3 체급 정규화(run1 동일 머리·몸통) · 스테이지/모드 전환 시 지난 토스트 폐기(공용 토스트 큐) · 적 대기 2프레임 자세 차이 확대 · idle2 앵커 정렬
    · v24.11: 칠흑의 분노 각성 전용 외형(2포즈) · 알파 실루엣 아웃라인 림 · 적 windup/hit 프레임 · 5-9 숫자 밀도
    · v24.10: 칠흑의 분노(각성) 게이지·변신 · 피격 림 플래시 · 디펜스 아군 안전 여백 · 5-9 숫자 밀도 완화
    · 스프라이트 VFX(슬래시/폭발/서리/마법진/번개/충격파) + 잔상 + 히트스톱(무게별)
@@ -2473,8 +2473,8 @@ b{font-weight:800;}
   const HERO_FR = {
     slayer: {
       unit: 660,
-      idle1: { k: 'slayer', ax: 178 }, idle2: { k: 'slayer_idle2', ax: 232 },
-      run: [{ k: 'slayer_run1', ax: 555 }, { k: 'slayer_run2', ax: 448 }, { k: 'slayer_run3', ax: 580 }, { k: 'slayer_run4', ax: 473 }],
+      idle1: { k: 'slayer', ax: 178 }, idle2: { k: 'slayer_idle2', ax: 180 },
+      run: [{ k: 'slayer_run1', ax: 555 }, { k: 'slayer_run2', ax: 448 }, { k: 'slayer_run3', ax: 559 }, { k: 'slayer_run4', ax: 473 }],
       windup: { k: 'slayer_windup', ax: 250 }, strike: { k: 'slayer_atk', ax: 325 }, impact: { k: 'slayer_impact', ax: 343 },
       follow: { k: 'slayer_follow', ax: 300 }, hit: { k: 'slayer_hit', ax: 277 },
       /* v24.11 각성(칠흑의 분노) 전용 외형 — 기본 전투 포즈 / 강공 베기 포즈 */
@@ -2483,7 +2483,7 @@ b{font-weight:800;}
   };
   const MOB_FR = {
     hound: {
-      unit: 400, base: { k: 'hound', ax: 230 }, idleAlt: { k: 'hound_idle2', ax: 197 }, walkInt: 0.115,
+      unit: 400, base: { k: 'hound', ax: 230 }, idleAlt: { k: 'hound_idle2', ax: 254 }, walkInt: 0.115,
       walk: [{ k: 'hound_run1', ax: 260 }, { k: 'hound_run2', ax: 200 }, { k: 'hound_run3', ax: 253 }],
       windup: { k: 'hound_windup', ax: 251 },
       atk: [{ k: 'hound_run1', ax: 260 }, { k: 'hound_bite', ax: 225 }], hit: { k: 'hound_hit', ax: 234 }, death: { k: 'hound_death', ax: 230 }, deathDur: 0.44
@@ -3991,7 +3991,7 @@ b{font-weight:800;}
     if (S.mode === 'story') {
       if (!S.waveActive) {
         S.waveWait -= dt;
-        if (S.waveWait <= 0) { S.stage = G.state.story.stage; spawnWaveStory(); }
+        if (S.waveWait <= 0) { S.stage = G.state.story.stage; spawnWaveStory(); if (B.hooks.onStageEnter) B.hooks.onStageEnter(S.stage); }
       } else if (!S.enemies.some(function (e) { return !e.dead; })) {
         S.waveActive = false; S.waveWait = 1.0;
         const st = G.state;
@@ -5049,19 +5049,58 @@ b{font-weight:800;}
   U.ui = { gachaCat: 'character', gachaShowRates: false, codexTab: 'characters', invFilter: 'all', heroPickHero: null, heroPicker: null, confirmReset: false, codexShowReward: false };
 
   /* ───────────── 토스트 / 모달 ───────────── */
-  U.toast = function (msg, color) {
+  /* ── v24.13 토스트 공용 큐 — 배너·컷신·대사창이 떠 있는 동안은 대기열에 넣고, 스테이지·모드가 바뀌면 지난 스테이지/모드 토스트는 표시 중·대기 중 모두 폐기 ── */
+  const toastQ = []; let toastCur = null; let toastTimer = null;
+  function hideToastNow() {
+    clearTimeout(toastTimer); toastTimer = null;
+    const w = $('toastWrap'); if (w) w.innerHTML = '';
+    toastCur = null;
+  }
+  /* v24.13: meta.kind==='stage' 토스트는 스테이지가 바뀌거나 다른 모드로 가면 stale */
+  function toastStale(t) {
+    const m = t.meta; if (!m || m.kind !== 'stage' || !B || !B.S) return false;
+    if (m.stage != null && B.S.stage !== m.stage) return true;
+    if (m.mode && B.S.mode !== m.mode) return true;
+    return false;
+  }
+  function pumpToast() {
+    if (toastCur) return;
+    if (bannerCur || cutState || storyState) return;   /* 배너·컷신·대사창이 끝나면 이어서 표시 */
     const w = $('toastWrap'); if (!w) return;
-    /* v24.7: 궁극기·연계기 컷인이 떠 있는 동안에는 토스트를 미룸. v24.12b: 배너(보스·레벨업·분노·컷인·컷신) 중에는 전부 뒤로 미뤄 한 화면 동시 표시 방지 */
-    if (typeof bannerCur !== 'undefined' && bannerCur) {
-      clearTimeout(U._toastDefer);
-      U._toastDefer = setTimeout(function retryToast() { if (bannerCur) U._toastDefer = setTimeout(retryToast, 250); else U.toast(msg, color); }, 250);
+    while (toastQ.length) {
+      const t = toastQ.shift();
+      if (toastStale(t)) continue;   /* 지난 스테이지·모드 토스트는 표시하지 않고 버림 */
+      w.innerHTML = '';
+      const el = document.createElement('div'); el.className = 'toast'; el.textContent = t.msg;
+      if (t.color) el.style.borderColor = t.color;
+      w.appendChild(el);
+      toastCur = t;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { if (toastCur === t) { hideToastNow(); pumpToast(); } }, 2000);
       return;
     }
-    w.innerHTML = '';   /* 한 번에 하나만 — 이전 토스트 교체 */
-    const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
-    if (color) el.style.borderColor = color;
-    w.appendChild(el);
-    setTimeout(function () { try { if (el.parentNode === w) w.removeChild(el); } catch (e) { } }, 2000);
+  }
+  U.toast = function (msg, color, meta) {
+    toastQ.push({ msg: msg, color: color, meta: meta || null });
+    if (toastQ.length > 4) toastQ.shift();
+    if (toastCur) hideToastNow();   /* 표시 중이면 최신 토스트로 교체(기존 동작 유지) */
+    pumpToast();
+  };
+  function dropToasts(pred) {
+    for (let i = toastQ.length - 1; i >= 0; i--) if (pred(toastQ[i])) toastQ.splice(i, 1);
+    if (toastCur && pred(toastCur)) { hideToastNow(); pumpToast(); }
+  }
+  /* v24.13: 스테이지·모드가 바뀌면 지난 스테이지 토스트를 표시 중·대기 중 모두 즉시 폐기 */
+  function dropStageToasts(curStage, curMode) {
+    dropToasts(function (t) {
+      const m = t.meta; if (!m || m.kind !== 'stage') return false;
+      if (curStage != null && m.stage != null && m.stage !== curStage) return true;
+      if (curMode && m.mode && m.mode !== curMode) return true;
+      return false;
+    });
+  }
+  U.toastInfo = function () {
+    return { cur: toastCur ? { msg: toastCur.msg, meta: toastCur.meta || null } : null, q: toastQ.map(function (t) { return { msg: t.msg, meta: t.meta || null }; }) };
   };
   U.modal = function (html) { const m = $('modal'); $('modalCard').innerHTML = html; m.classList.remove('hidden'); };
   U.closeModal = function () { $('modal').classList.add('hidden'); };
@@ -5325,7 +5364,7 @@ b{font-weight:800;}
     if (bannerCur) return;
     /* v24.12: 컷신·대사창이 떠 있는 동안에는 배너가 차례를 기다린다(숨김 대신 대기) */
     if (cutState || storyState) return;
-    const it = bannerQ.shift(); if (!it) return;
+    const it = bannerQ.shift(); if (!it) { pumpToast(); return; }
     /* v24.12b: 스테이지가 이미 바뀌었으면 지난 보스 배너는 표시하지 않고 버린다 */
     if (it.type === 'boss' && it.o && it.o.stage != null && B && B.S && B.S.stage !== it.o.stage) { pumpBannerQueue(); return; }
     bannerCur = it;
@@ -5336,7 +5375,7 @@ b{font-weight:800;}
     else if (it.type === 'tower') showTowerRewardNow(it.r);
     else if (it.type === 'cutscene') { startCutscene(it.o); return; }   /* 종료(closeCutscene) 후 다음 항목으로 */
     clearTimeout(bannerTimer);
-    bannerTimer = setTimeout(function () { if (bannerCur === it) { bannerCur = null; pumpBannerQueue(); } }, it.dur);
+    bannerTimer = setTimeout(function () { if (bannerCur === it) { bannerCur = null; pumpBannerQueue(); pumpToast(); } }, it.dur);
   }
   function enqueueBanner(it) {
     if (it.type === 'cutin') {
@@ -5377,7 +5416,7 @@ b{font-weight:800;}
 
   /* ── 스토리 다이얼로그 ── */
   const storyQueue = []; let pendingToast = null; let storyEndPending = false;   /* storyState는 배너 큐 게이트용으로 상단 선언(v24.12) */
-  function flushToast() { if (pendingToast && !storyState) { const p = pendingToast; pendingToast = null; U.toast(p.msg, p.color); } }
+  function flushToast() { if (pendingToast && !storyState) { const p = pendingToast; pendingToast = null; if (!toastStale(p)) U.toast(p.msg, p.color, p.meta); } }
   function renderStoryLine() {
     if (!storyState) return;
     const lines = storyState.lines, i = storyState.idx, l = lines[i];
@@ -5420,7 +5459,7 @@ b{font-weight:800;}
     U._paused = false;
     A.sfx('ui');
     if (cb) { try { cb(skipped); } catch (e) { } }
-    setTimeout(function () { pumpStory(); if (!storyState) flushToast(); if (!storyState && cutPending) { const p = cutPending; cutPending = null; enqueueCutscene(p); } else pumpBannerQueue(); }, 180);
+    setTimeout(function () { pumpStory(); if (!storyState) flushToast(); if (!storyState && cutPending) { const p = cutPending; cutPending = null; enqueueCutscene(p); } else pumpBannerQueue(); pumpToast(); }, 180);
   }
   function maybeStoryIntro() {
     if (B.S.mode !== 'story') return;
@@ -5471,7 +5510,7 @@ b{font-weight:800;}
     /* v24.12: 큐에서 이 컷신 항목 해제 → 다음 배너/컷신을 순차 표시 */
     if (bannerCur && bannerCur.type === 'cutscene') bannerCur = null;
     if (cutPending) { const p = cutPending; cutPending = null; bannerQ.unshift({ type: 'cutscene', o: p }); }
-    pumpBannerQueue();
+    pumpBannerQueue(); pumpToast();
   }
   function startCutscene(o) { cutState = o; A.sfx('cutscene'); renderCutLine(); }
   U.playCutscene = function (ch, kind, cb, opts) {
@@ -6503,14 +6542,18 @@ b{font-weight:800;}
 
     /* 배틀 초기화 */
     B.init($('arena'));
+    /* v24.13: 새 스테이지 웨이브 진입 시 지난 스테이지 토스트 즉시 폐기(표시 중·대기 중) */
+    B.hooks.onStageEnter = function (stage) { dropStageToasts(stage, B.S.mode); if (pendingToast && toastStale(pendingToast)) pendingToast = null; };
     B.hooks.onStageClear = function (stage) {
       dropQueuedBanners(['boss']);   /* v24.12b: 스테이지가 넘어가면 지난 보스 배너는 버림 */
       const ch = Math.min(RL.CHAPTERS.length, Math.floor((stage - 1) / 10) + 1); const sg = ((stage - 1) % 10) + 1;
       const msg = '스테이지 ' + ch + '-' + sg + ' 클리어!' + (sg === 5 || sg === 10 ? ' 보스 격파 보상 획득!' : ' 다음 스테이지로');
       const col = (sg === 5 || sg === 10) ? '#ff9dc2' : '#ffcf6b';
+      /* v24.13: 스테이지 클리어 토스트에 stage·mode 태그 — 스테이지/모드가 바뀌면 지난 토스트는 폐기 */
+      const tmeta = { kind: 'stage', stage: stage, mode: 'story' };
       /* 스토리 대사창이 떠 있거나 예약되어 있으면 토스트는 대사가 끝난 뒤로 */
-      if (B.S.mode === 'story' && (storyState || storyQueue.length || storyEndPending)) pendingToast = { msg: msg, color: col };
-      else U.toast(msg, col);
+      if (B.S.mode === 'story' && (storyState || storyQueue.length || storyEndPending)) pendingToast = { msg: msg, color: col, meta: tmeta };
+      else U.toast(msg, col, tmeta);
       updateHUD();
       /* 다음 스테이지가 새 챕터의 시작이면 챕터 프롤로그 오픈 */
       const next = stage + 1;
@@ -6587,6 +6630,9 @@ b{font-weight:800;}
       const curStage = B.S && B.S.stage;
       if (bannerCur && bannerCur.type === 'boss' && bannerCur.o && bannerCur.o.stage != null && bannerCur.o.stage !== curStage) { hideBannerEls(null); bannerCur = null; clearTimeout(bannerTimer); pumpBannerQueue(); }
       for (let bi = bannerQ.length - 1; bi >= 0; bi--) { const q = bannerQ[bi]; if (q.type === 'boss' && q.o && q.o.stage != null && q.o.stage !== curStage) bannerQ.splice(bi, 1); }
+      /* v24.13: 모드가 바뀌면 지난 스테이지/모드 토스트도 표시 중·대기 중 모두 폐기 */
+      dropStageToasts(curStage, m);
+      if (pendingToast && toastStale(pendingToast)) pendingToast = null;
       if (m === 'story') maybeStoryIntro();
     };
 
