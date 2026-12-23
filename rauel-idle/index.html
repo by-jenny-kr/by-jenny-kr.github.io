@@ -214,24 +214,25 @@ b{font-weight:800;}
 @keyframes cardReady{from{transform:translateY(0);} to{transform:translateY(-4px);}}
 
 /* ───────────── 도전 탑 보상 카드 / 보스 배너 ───────────── */
-#towerReward{position:absolute; z-index:60; left:50%; top:38%; transform:translate(-50%,-50%); width:min(250px, 74vw); padding:12px 14px; border-radius:16px; text-align:center;
+#towerReward{position:absolute; z-index:60; left:50%; top:max(38%, calc(var(--toast-top, calc(var(--hud-h) + var(--safe-t) + 90px)) + 56px)); transform:translate(-50%,-50%); width:min(250px, 74vw); padding:12px 14px; border-radius:16px; text-align:center;
   background:linear-gradient(180deg, rgba(34,26,70,.97), rgba(10,10,26,.98)); border:1.5px solid var(--gold); box-shadow:0 0 30px rgba(255,207,107,.45), 0 16px 40px rgba(0,0,0,.6); pointer-events:none; animation:trPop .35s cubic-bezier(.2,.9,.3,1.3) both;}
 #towerReward .tr-k{font-size:10px; letter-spacing:2.5px; font-weight:900; color:var(--gold);}
 #towerReward .tr-t{font-size:17px; font-weight:900; margin:2px 0 4px;}
 #towerReward .tr-r{display:flex; justify-content:center; gap:10px; font-size:12px; font-weight:800; color:#ffe7ad;}
 #towerReward .tr-lucky{display:inline-block; margin-top:5px; font-size:10.5px; font-weight:900; color:#1b1305; background:linear-gradient(180deg,#ffb8ea,#ff6fc0); padding:2px 9px; border-radius:999px;}
 @keyframes trPop{from{opacity:0; transform:translate(-50%,-50%) scale(.7) rotate(-4deg);} to{opacity:1; transform:translate(-50%,-50%) scale(1);}}
-#stageBanner{position:absolute; left:0; right:0; top:27%; display:flex; flex-direction:column; align-items:center; gap:2px; padding:14px 0; text-align:center;
+/* v24.14: 연출(보스 배너·LEVEL UP·분노 배너·컷신)은 HP바 하단(--toast-top = worldBars bottom+6px) 아래 안전 영역에만 표시 — 가로·데스크톱에서 HP바를 덮지 않는다 */
+#stageBanner{position:absolute; left:0; right:0; top:max(27%, var(--toast-top, calc(var(--hud-h) + var(--safe-t) + 90px))); display:flex; flex-direction:column; align-items:center; gap:2px; padding:14px 0; text-align:center;
   background:linear-gradient(90deg, transparent, rgba(30,4,10,.88) 18%, rgba(40,6,14,.92) 50%, rgba(30,4,10,.88) 82%, transparent); border-top:1px solid rgba(255,111,140,.55); border-bottom:1px solid rgba(255,111,140,.55);}
 #stageBanner.show{animation:sbIn 1.9s ease-out both;}
 /* v24.7 LEVEL UP 배너 (배너 직렬 큐 — 컷인·보스 배너와 동시 표시 금지) */
-#levelBanner{position:absolute; left:50%; top:30%; transform:translate(-50%,-50%); display:flex; align-items:center; gap:8px; padding:8px 22px 9px; border-radius:999px;
+#levelBanner{position:absolute; left:50%; top:max(30%, calc(var(--toast-top, calc(var(--hud-h) + var(--safe-t) + 90px)) + 24px)); transform:translate(-50%,-50%); display:flex; align-items:center; gap:8px; padding:8px 22px 9px; border-radius:999px;
   background:linear-gradient(180deg, rgba(44,32,8,.94), rgba(22,15,4,.95)); border:1.5px solid var(--gold); box-shadow:0 0 28px rgba(255,207,107,.6), 0 10px 24px rgba(0,0,0,.55); white-space:nowrap;}
 #levelBanner .lb-k{font-size:13px; font-weight:900; letter-spacing:2.5px; color:var(--gold2); text-shadow:0 0 14px rgba(255,207,107,.8);}
 #levelBanner .lb-lv{font-size:19px; font-weight:900; color:#fff;}
 #levelBanner.show{animation:lbIn .9s ease-out both;}
 /* v24.12b: 「칠흑의 분노!」 배너 — 배너 큐로 이동(캔버스 텍스트 제거) */
-#rageBanner{position:absolute; left:50%; top:41%; transform:translate(-50%,-50%); pointer-events:none;}
+#rageBanner{position:absolute; left:50%; top:max(41%, calc(var(--toast-top, calc(var(--hud-h) + var(--safe-t) + 90px)) + 32px)); transform:translate(-50%,-50%); pointer-events:none;}
 #rageBanner b{display:block; font-size:clamp(26px,6.6vw,42px); font-weight:900; letter-spacing:2px; color:#ff6a5a; text-shadow:0 0 24px rgba(255,60,40,.9), 0 3px 10px #000; white-space:nowrap;}
 #rageBanner.show{animation:rageBan 1.1s ease-out both;}
 @keyframes rageBan{0%{opacity:0; transform:translate(-50%,-50%) scale(1.45);} 16%{opacity:1; transform:translate(-50%,-50%) scale(1);} 78%{opacity:1;} 100%{opacity:0; transform:translate(-50%,-56%) scale(.96);}}
@@ -736,7 +737,7 @@ b{font-weight:800;}
 
 
 /* ══════════════ v24.11 — 스토리 컷신(논블로킹) · 각성 외형 ══════════════ */
-#cutscene{position:absolute; z-index:104; left:50%; transform:translateX(-50%); top:calc(var(--hud-h) + var(--safe-t) + 128px); width:min(430px, 94%); pointer-events:none;}
+#cutscene{position:absolute; z-index:104; left:50%; transform:translateX(-50%); top:max(calc(var(--hud-h) + var(--safe-t) + 128px), var(--toast-top, calc(var(--hud-h) + var(--safe-t) + 90px))); width:min(430px, 94%); pointer-events:none;}
 #cutscene.hidden{display:none;}
 .cs-panel{position:relative; display:flex; align-items:stretch; gap:10px; padding:8px 10px 9px 8px; border-radius:14px; overflow:hidden;
   background:linear-gradient(120deg, rgba(6,8,18,.94), rgba(16,10,26,.86) 55%, rgba(24,10,18,.92));
@@ -772,8 +773,11 @@ b{font-weight:800;}
 @keyframes csBlink{0%,100%{opacity:1;} 50%{opacity:.35;}}
 
 @media (orientation: landscape) and (max-height: 520px){
-  #cutscene{top:calc(var(--hud-h) + var(--safe-t) + 6px); width:min(380px, 52%);}
-  #rageBanner{top:50%;}
+  #cutscene{top:max(calc(var(--hud-h) + var(--safe-t) + 6px), var(--toast-top, calc(var(--hud-h) + var(--safe-t) + 90px))); width:min(380px, 52%);}
+  #rageBanner{top:max(50%, calc(var(--toast-top, calc(var(--hud-h) + var(--safe-t) + 90px)) + 32px));}
+  /* v24.14: 가로 스킬 컷인도 HP바 아래부터 — 상단 HP바를 가리지 않고 스킬 도크(291px) 위에 머문다 */
+  #cutin{align-items:flex-start; padding-top:calc(var(--toast-top, calc(var(--hud-h) + var(--safe-t) + 90px)) + 4px);}
+  #cutin .cutin-inner{height:min(104px, 30vw);}
   .cs-portrait{width:58px; height:72px;}
   .cs-text{font-size:11px; min-height:30px; line-height:1.4;}
   .cs-head b{font-size:11.5px;}
@@ -928,7 +932,7 @@ b{font-weight:800;}
 (function () {
   'use strict';
   const RL = window.RL = window.RL || {};
-  RL.VERSION = '24.13';
+  RL.VERSION = '24.14';
 
   /* ── 등급 ── */
   RL.RARITY = {
@@ -2417,7 +2421,8 @@ b{font-weight:800;}
 </script>
 <script>/* battle.js */
 /* ══════════════════════════════════════════════════════════════
-   라우엘 IDLE v24.13 — 실시간 자동 전투 (Canvas 2D · 2.5 스케일)
+   라우엘 IDLE v24.14 — 실시간 자동 전투 (Canvas 2D · 2.5 스케일)
+   · v24.14: 기사 대기 중간 프레임(mob_knight_idle_mid) 핑퐁 교대(base→mid→idle2→mid→base) · run3 반대 팔 흔들기(검 팔 앞·빈손 뒤, 체급 유지) · 가로·데스크톱 연출을 HP바 아래 안전 영역으로
    · v24.13: run3 체급 정규화(run1 동일 머리·몸통) · 스테이지/모드 전환 시 지난 토스트 폐기(공용 토스트 큐) · 적 대기 2프레임 자세 차이 확대 · idle2 앵커 정렬
    · v24.11: 칠흑의 분노 각성 전용 외형(2포즈) · 알파 실루엣 아웃라인 림 · 적 windup/hit 프레임 · 5-9 숫자 밀도
    · v24.10: 칠흑의 분노(각성) 게이지·변신 · 피격 림 플래시 · 디펜스 아군 안전 여백 · 5-9 숫자 밀도 완화
@@ -2446,6 +2451,8 @@ b{font-weight:800;}
     slayer_windup: 'assets/hero_slayer_windup.png', slayer_impact: 'assets/hero_slayer_impact.png', slayer_follow: 'assets/hero_slayer_follow.png', slayer_hit: 'assets/hero_slayer_hit.png',
     /* v24.12b: 적 대기 2번째 프레임(호흡·자세 변화) — 개체마다 다른 시점에 교대 */
     knight_idle2: 'assets/mob_knight_idle2.png', hound_idle2: 'assets/mob_hound_idle2.png',
+    /* v24.14: 기사 대기 중간 프레임 — base(검 내림)와 idle2(검 치켜듦) 사이 검 높이 */
+    knight_idle_mid: 'assets/mob_knight_idle_mid.png',
     /* v24.11: 칠흑의 분노 각성 전용 외형 — 기본 전투 포즈 + 강공 베기 포즈 */
     slayer_awk: 'assets/hero_slayer_awakened.png', slayer_awk_atk: 'assets/hero_slayer_awakened_atk.png',
     hound_run1: 'assets/mob_hound_run1.png', hound_run2: 'assets/mob_hound_run2.png', hound_run3: 'assets/mob_hound_run3.png', hound_bite: 'assets/mob_hound_bite.png', hound_hit: 'assets/mob_hound_hit.png', hound_windup: 'assets/mob_hound_windup.png', hound_death: 'assets/mob_hound_death.png',
@@ -2474,7 +2481,7 @@ b{font-weight:800;}
     slayer: {
       unit: 660,
       idle1: { k: 'slayer', ax: 178 }, idle2: { k: 'slayer_idle2', ax: 180 },
-      run: [{ k: 'slayer_run1', ax: 555 }, { k: 'slayer_run2', ax: 448 }, { k: 'slayer_run3', ax: 559 }, { k: 'slayer_run4', ax: 473 }],
+      run: [{ k: 'slayer_run1', ax: 555 }, { k: 'slayer_run2', ax: 448 }, { k: 'slayer_run3', ax: 517 }, { k: 'slayer_run4', ax: 473 }],
       windup: { k: 'slayer_windup', ax: 250 }, strike: { k: 'slayer_atk', ax: 325 }, impact: { k: 'slayer_impact', ax: 343 },
       follow: { k: 'slayer_follow', ax: 300 }, hit: { k: 'slayer_hit', ax: 277 },
       /* v24.11 각성(칠흑의 분노) 전용 외형 — 기본 전투 포즈 / 강공 베기 포즈 */
@@ -2489,7 +2496,7 @@ b{font-weight:800;}
       atk: [{ k: 'hound_run1', ax: 260 }, { k: 'hound_bite', ax: 225 }], hit: { k: 'hound_hit', ax: 234 }, death: { k: 'hound_death', ax: 230 }, deathDur: 0.44
     },
     knight: {
-      unit: 470, base: { k: 'knight', ax: 190 }, idleAlt: { k: 'knight_idle2', ax: 188 }, walkInt: 0.235,
+      unit: 470, base: { k: 'knight', ax: 190 }, idleAlt: { k: 'knight_idle2', ax: 188 }, idleMid: { k: 'knight_idle_mid', ax: 188 }, walkInt: 0.235,
       walk: [{ k: 'knight', ax: 190 }, { k: 'knight_walk2', ax: 190 }, { k: 'knight_walk3', ax: 188 }],
       windup: { k: 'knight_windup', ax: 280 },
       atk: [{ k: 'knight_attack', ax: 135 }, { k: 'knight_attack2', ax: 180 }], hit: { k: 'knight_hit', ax: 189 }, death: { k: 'knight_death', ax: 170 }, deathDur: 0.5
@@ -2503,7 +2510,7 @@ b{font-weight:800;}
   function buildWhites() {
     ['knight', 'hound', 'guardian', 'lucifer', 'slayer', 'sorceress', 'assassin', 'ranger', 'valkyrie', 'slayer_atk', 'sorceress_atk',
       'slayer_idle2', 'slayer_run1', 'slayer_run2', 'slayer_run3', 'slayer_run4', 'slayer_windup', 'slayer_impact', 'slayer_follow', 'slayer_hit',
-      'slayer_awk', 'slayer_awk_atk', 'hound_windup', 'knight_windup', 'knight_idle2', 'hound_idle2',
+      'slayer_awk', 'slayer_awk_atk', 'hound_windup', 'knight_windup', 'knight_idle2', 'knight_idle_mid', 'hound_idle2',
       'hound_run1', 'hound_run2', 'hound_run3', 'hound_bite', 'hound_hit', 'hound_death', 'knight_walk2', 'knight_walk3', 'knight_attack', 'knight_attack2', 'knight_hit', 'knight_death'].forEach(function (k) {
       const im = IMG[k]; if (!im || !im.naturalWidth) return;
       try {
@@ -4732,6 +4739,25 @@ b{font-weight:800;}
     ctx.fillText(label, lx, ly); ctx.restore();
   }
 
+  /* ── v24.14 적 대기 프레임 핑퐁 — 기사는 base(검 내림)→mid(검 허리 높이)→idle2(검 치켜듦)→mid→base 로
+     검을 부드럽게 올렸다 내린다(중간 프레임 없이 교대하던 검 순간이동 인상 제거). 사냥개 등 다른 적은 기존 2프레임 교대 유지. ── */
+  const IDLE_CYCLE = 4.4;   /* 초 — base 32% · mid 14% · idle2 40% · mid 14% */
+  function idleFrameFor(MF, t, ph) {
+    if (!MF.idleAlt) return MF.base;
+    if (MF.idleMid) {
+      let cyc = (t / IDLE_CYCLE + ph / (Math.PI * 2)) % 1; if (cyc < 0) cyc += 1;
+      if (cyc < 0.32) return MF.base;
+      if (cyc < 0.46) return MF.idleMid;
+      if (cyc < 0.86) return MF.idleAlt;
+      return MF.idleMid;
+    }
+    return Math.sin(t * 1.15 + ph * 2.2) > 0.25 ? MF.idleAlt : MF.base;   /* v24.12b: 개체별 시점 차로 대기 프레임 2장 교대(호흡) */
+  }
+  function isIdleKey(MF, k) {
+    return k === MF.base.k || (MF.idleAlt && k === MF.idleAlt.k) || (MF.idleMid && k === MF.idleMid.k);
+  }
+  B.idleFrameFor = idleFrameFor;
+
   function drawEnemy(e, t) {
     const MF = MOB_FR[e.kind];
     /* 원근 스케일: 뒤쪽(y 작음) 적은 작게, 앞쪽은 크게 → 공중부양처럼 보이지 않게. 보스는 1.0(2.3~2.7배 기준 유지) */
@@ -4782,10 +4808,11 @@ b{font-weight:800;}
         else fr = MF.atk[Math.min(MF.atk.length - 1, Math.floor(ak * MF.atk.length))];
       }
       else if (e.moving) fr = MF.walk[Math.floor(((e.walkT || 0) + (e.walkPhase || 0) * MF.walkInt * MF.walk.length) / MF.walkInt) % MF.walk.length];
-      else fr = (MF.idleAlt && Math.sin(t * 1.15 + ph * 2.2) > 0.25) ? MF.idleAlt : MF.base;   /* v24.12b: 개체별 시점 차로 대기 프레임 2장 교대(호흡) */
-      /* v24.8 프레임 크로스페이드 — 전환 직후 0.06s 이전 프레임 겹침 */
+      else fr = idleFrameFor(MF, t, ph);   /* v24.14: 기사는 base→mid→idle2→mid→base 핑퐁, 사냥개는 기존 2프레임 교대 */
+      /* v24.8 프레임 크로스페이드 — 전환 직후 이전 프레임 겹침(v24.14: 대기 프레임끼리 교대는 0.14s로 늘려 더 부드럽게) */
       if (e._frK !== fr.k) { if (e._frK) { e._prevFr = e._fr; e._frAt = S.t; } e._fr = fr; e._frK = fr.k; }
       const frAge = S.t - (e._frAt == null ? -9 : e._frAt);
+      const xfDur = (isIdleKey(MF, fr.k) && e._prevFr && isIdleKey(MF, e._prevFr.k)) ? 0.14 : 0.05;
       const sp = img(fr.k);
       if (sp && sp.complete && sp.naturalWidth) {
         const u = h / MF.unit;
@@ -4801,10 +4828,10 @@ b{font-weight:800;}
         const rec = e.hitT > 0.025 ? Math.sin(clamp(e.hitT / 0.12, 0, 1) * Math.PI) : 0;
         if (rec > 0.01) { ctx.translate(4 * rec, 0); ctx.rotate(0.09 * rec); }
         ctx.scale(scx * (1 + 0.015 * Math.abs(stride) + 0.012 * breath), scy * (1 - 0.012 * Math.abs(stride) - 0.010 * breath));
-        if (frAge < 0.05 && e._prevFr && e._prevFr.k !== fr.k) {
+        if (frAge < xfDur && e._prevFr && e._prevFr.k !== fr.k) {
           const psp = img(e._prevFr.k);
           if (psp && psp.complete && psp.naturalWidth) {
-            ctx.globalAlpha = (1 - frAge / 0.05) * 0.30;
+            ctx.globalAlpha = (1 - frAge / xfDur) * 0.30;
             ctx.drawImage(psp, -e._prevFr.ax * u, -psp.naturalHeight * u + bobY, psp.naturalWidth * u, psp.naturalHeight * u);
             ctx.globalAlpha = 1;
           }
@@ -5368,6 +5395,7 @@ b{font-weight:800;}
     /* v24.12b: 스테이지가 이미 바뀌었으면 지난 보스 배너는 표시하지 않고 버린다 */
     if (it.type === 'boss' && it.o && it.o.stage != null && B && B.S && B.S.stage !== it.o.stage) { pumpBannerQueue(); return; }
     bannerCur = it;
+    syncFxTop();   /* v24.14: HP바가 길어진 직후에도 연출 위치를 HP바 아래로 먼저 맞춘다 */
     if (it.type === 'cutin') showCutinNow(it.sk, it.hero);
     else if (it.type === 'boss') showStageBannerNow(it.o);
     else if (it.type === 'level') showLevelBannerNow(it.lv);
@@ -5512,7 +5540,7 @@ b{font-weight:800;}
     if (cutPending) { const p = cutPending; cutPending = null; bannerQ.unshift({ type: 'cutscene', o: p }); }
     pumpBannerQueue(); pumpToast();
   }
-  function startCutscene(o) { cutState = o; A.sfx('cutscene'); renderCutLine(); }
+  function startCutscene(o) { cutState = o; syncFxTop(); A.sfx('cutscene'); renderCutLine(); }
   U.playCutscene = function (ch, kind, cb, opts) {
     const s = RL.STORY[ch - 1]; if (!s) return;
     const lines = s[kind] || []; if (!lines.length) { if (cb) { try { cb(); } catch (e) { } } return; }
@@ -5614,12 +5642,14 @@ b{font-weight:800;}
     updateDefSlots(snap);
     updateRaidMeter(snap);
     updatePvpDuel(snap);
-    /* 토스트는 항상 월드 바 바로 아래로 */
-    const wbEl = $('worldBars');
-    if (wbEl) {
-      const bt = Math.round(wbEl.getBoundingClientRect().bottom + 6);
-      if (toastTop !== bt) { toastTop = bt; $('app').style.setProperty('--toast-top', bt + 'px'); }
-    }
+    /* 토스트·연출은 항상 월드 바(HP바) 바로 아래로 */
+    syncFxTop();
+  }
+  /* v24.14: HP바(worldBars) 하단 → --toast-top. 보스바·레이드바 등이 떠서 HP바가 길어져도 연출이 HP바를 덮지 않게 한다 */
+  function syncFxTop() {
+    const wbEl = $('worldBars'); if (!wbEl) return;
+    const bt = Math.round(wbEl.getBoundingClientRect().bottom + 6);
+    if (toastTop !== bt) { toastTop = bt; $('app').style.setProperty('--toast-top', bt + 'px'); }
   }
 
   /* ───────────── 시트 공통 ───────────── */
