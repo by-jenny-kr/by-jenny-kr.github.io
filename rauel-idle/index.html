@@ -444,10 +444,12 @@ b{font-weight:800;}
 @keyframes beamSpin{from{transform:translate(-50%,-50%) rotate(0deg);} to{transform:translate(-50%,-50%) rotate(360deg);}}
 #reveal .rev-title{position:relative; z-index:2; font-size:12px; letter-spacing:4px; color:var(--gold); font-weight:900; margin-bottom:10px;}
 #reveal .rev-grid{position:relative; z-index:2; display:flex; flex-wrap:wrap; justify-content:center; gap:8px; width:min(500px, 94vw); max-height:56vh;}
-#reveal .rev-grid.ten{display:grid; grid-template-columns:repeat(4, 1fr); gap:7px; width:min(430px, 94vw);}
+/* v24.12: 10연 카드 — gap 7→6·비율 86/116(높이 -2px)·max-height 해제로 9·10번째 카드까지 항상 10장 한눈에(버튼 10px 유지) */
+#reveal .rev-grid.ten{display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; width:min(430px, 94vw); max-height:none;}
+#reveal .rev-grid.ten .gcard:nth-child(9){grid-column:2;}
 #reveal .gcard{width:86px; height:118px; border-radius:11px; position:relative; overflow:hidden; flex:none;
   background:#10162e center/cover no-repeat; border:1.5px solid var(--rc,#9aa4b8); box-shadow:0 0 14px var(--rg, transparent); opacity:0; transform:translateY(14px) rotateY(90deg); animation:cardIn .42s ease-out forwards;}
-#reveal .rev-grid.ten .gcard{width:auto; height:auto; aspect-ratio:86/118;}
+#reveal .rev-grid.ten .gcard{width:auto; height:auto; aspect-ratio:86/116;}
 #reveal .gcard .gc-art{position:absolute; inset:0; background:center/cover no-repeat;}
 #reveal .gcard .gc-shade{position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.88));}
 #reveal .gcard .gc-rarity{position:absolute; top:4px; left:4px; font-size:9px; font-weight:900; padding:1px 5px; border-radius:5px; background:rgba(4,6,14,.8); color:var(--rc,#fff); border:1px solid var(--rc,#fff);}
@@ -738,8 +740,8 @@ b{font-weight:800;}
 #cutscene.boss .cs-panel{border-color:rgba(255,110,120,.78); box-shadow:0 12px 30px rgba(0,0,0,.62), 0 0 28px rgba(255,70,80,.3);}
 #cutscene.final .cs-panel{border-color:rgba(255,180,90,.9); box-shadow:0 12px 32px rgba(0,0,0,.66), 0 0 36px rgba(255,90,60,.42);}
 .cs-panel::before{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(255,207,107,.12), transparent 42%); pointer-events:none;}
-.cs-portrait{position:relative; z-index:1; width:68px; height:88px; flex:none; border-radius:10px; overflow:hidden; border:1px solid rgba(255,207,107,.55); background:#0a0e22; box-shadow:0 0 14px rgba(255,190,90,.28);}
-.cs-portrait img{width:100%; height:100%; object-fit:cover; object-position:50% 16%; display:block;}
+.cs-portrait{position:relative; z-index:1; width:86px; height:106px; flex:none; border-radius:10px; overflow:hidden; border:1px solid rgba(255,207,107,.55); background:#0a0e22; box-shadow:0 0 14px rgba(255,190,90,.28);}
+.cs-portrait img{width:100%; height:100%; object-fit:cover; object-position:50% 20%; display:block;}
 .cs-portrait::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, transparent 52%, rgba(6,8,18,.9));}
 .cs-body{position:relative; z-index:1; flex:1; min-width:0; display:flex; flex-direction:column;}
 .cs-kicker{display:flex; align-items:center; gap:5px; font-size:9px; font-weight:900; letter-spacing:1.5px; color:#ffcf6b; white-space:nowrap; overflow:hidden;}
@@ -766,18 +768,20 @@ b{font-weight:800;}
 
 @media (orientation: landscape) and (max-height: 520px){
   #cutscene{top:calc(var(--hud-h) + var(--safe-t) + 6px); width:min(380px, 52%);}
-  .cs-portrait{width:50px; height:64px;}
+  .cs-portrait{width:58px; height:72px;}
   .cs-text{font-size:11px; min-height:30px; line-height:1.4;}
   .cs-head b{font-size:11.5px;}
   .cs-kicker{font-size:8px;}
   #csNext, #csSkip{height:22px; font-size:9.5px; padding:0 7px;}
-  #reveal .rev-grid.ten{grid-template-columns:repeat(5, 1fr); width:min(460px, 70vw);}
-  #reveal .rev-grid.ten .gcard .gc-equip{height:18px; font-size:8px;}
-  #reveal .rev-grid.ten .gcard.has-ie .gc-name{bottom:23px; font-size:8.5px;}
+  #reveal .rev-grid.ten{grid-template-columns:repeat(5, 1fr); width:min(460px, 70vw); max-height:none;}
+  #reveal .rev-grid.ten .gcard:nth-child(9){grid-column:auto;}
+  /* v24.12: 가로 10연 즉시 장착 버튼 8px→9.5px/21px */
+  #reveal .rev-grid.ten .gcard .gc-equip{height:21px; font-size:9.5px; bottom:3px; letter-spacing:-.35px;}
+  #reveal .rev-grid.ten .gcard .gc-equip em{font-size:9.5px; letter-spacing:-.3px;}
+  #reveal .rev-grid.ten .gcard.has-ie .gc-name{bottom:26px; font-size:9px;}
 }
 
-/* v24.11c: 컷신 표시 중에는 궁극기 컷인·보스 배너·LEVEL UP·탑 보상 배너를 잠시 숨겨 겹침 0 (논블로킹 유지) */
-#app.cut-on #cutin, #app.cut-on #stageBanner, #app.cut-on #levelBanner, #app.cut-on #towerReward{display:none !important;}
+/* v24.12: 컷신도 배너 공용 큐(cutscene 항목)로 순차 표시 — 기존 display:none 숨김 규칙 제거(겹침 0 + 정보 유실 0) */
 
 </style>
 </head>
@@ -918,7 +922,7 @@ b{font-weight:800;}
 (function () {
   'use strict';
   const RL = window.RL = window.RL || {};
-  RL.VERSION = '24.11';
+  RL.VERSION = '24.12';
 
   /* ── 등급 ── */
   RL.RARITY = {
@@ -1027,7 +1031,7 @@ b{font-weight:800;}
   /* ── 장비 ── */
   RL.ITEMS = {
     /* 무기 */
-    n_iron:      { id: 'n_iron',      name: '녹슨 철검',      slot: 'weapon', rarity: 'N',   atk: 10,  crit: 0,    cdmg: 0,    icon: 'sword' },
+    n_iron:      { id: 'n_iron',      name: '녹슨 철검',      slot: 'weapon', rarity: 'N',   atk: 10,  crit: 0,    cdmg: 0,    icon: 'rusty' },
     r_steel:     { id: 'r_steel',     name: '강철 장검',      slot: 'weapon', rarity: 'R',   atk: 32,  crit: 0.015, cdmg: 0.05, icon: 'sword' },
     r_oak_bow:   { id: 'r_oak_bow',   name: '참나무 장궁',    slot: 'weapon', rarity: 'R',   atk: 36,  crit: 0.02,  cdmg: 0.04, icon: 'bow' },
     sr_dawn:     { id: 'sr_dawn',     name: '여명의 대검',    slot: 'weapon', rarity: 'SR',  atk: 92,  crit: 0.04,  cdmg: 0.16, icon: 'sword' },
@@ -1174,11 +1178,12 @@ b{font-weight:800;}
 
   /* ── 스토리 (챕터 프롤로그·엔딩 다이얼로그) ── */
   RL.STORY_CHARS = {
-    slayer:    { name: '라우엘', title: '칠흑의 서약자', img: 'assets/card_slayer.jpg',    color: '#ff8258' },
-    phelia:    { name: '펠리아', title: '별의 길잡이',   img: 'assets/phelia.jpg',          color: '#9fe8ff' },
-    sorceress: { name: '세라',   title: '별을 잇는 마도사', img: 'assets/card_sorceress.jpg', color: '#8a86ff' },
-    lucifer:   { name: '루시퍼', title: '마왕',          img: 'assets/card_lucifer.jpg',    color: '#ff5a7a' },
-    guardian:  { name: '고대 수호자', title: '제단의 파수꾼', img: 'assets/card_guardian.jpg', color: '#7de3ff' }
+    /* v24.12: 컷신 초상화는 얼굴·상반신 클로즈업(cut) — 대화창 img(전신 카드)와 분리 */
+    slayer:    { name: '라우엘', title: '칠흑의 서약자', img: 'assets/card_slayer.jpg',    cut: 'assets/cut_slayer.jpg',    color: '#ff8258' },
+    phelia:    { name: '펠리아', title: '별의 길잡이',   img: 'assets/phelia.jpg',          cut: 'assets/phelia.jpg',        color: '#9fe8ff' },
+    sorceress: { name: '세라',   title: '별을 잇는 마도사', img: 'assets/card_sorceress.jpg', cut: 'assets/cut_sorceress.jpg', color: '#8a86ff' },
+    lucifer:   { name: '루시퍼', title: '마왕',          img: 'assets/card_lucifer.jpg',    cut: 'assets/cut_lucifer.jpg',   color: '#ff5a7a' },
+    guardian:  { name: '고대 수호자', title: '제단의 파수꾼', img: 'assets/card_guardian.jpg', cut: 'assets/cut_guardian.jpg',  color: '#7de3ff' }
   };
   /* ── v24.11: 챕터 시작(intro) · 보스 진입(boss=중간 보스, final=챕터 마왕) 컷신 2~3줄 ── */
   RL.STORY = [
@@ -1295,6 +1300,8 @@ b{font-weight:800;}
     daggers: 1, poison: 1, shadow: 1, arrow: 1, arrows: 1, boom: 1, rain: 1,
     shield: 1, crit: 1, coin: 1, heart: 1, gem: 1, stone: 1, scroll: 1, crown: 1,
     sword: 1, staff: 1, dagger: 1, bow: 1, armor: 1, robe: 1, horn: 1, ticket: 1,
+    /* v24.12: 녹슨 철검 전용 아이콘(푸른 검 → 낡고 녹슨 철검) */
+    rusty: 1,
     /* v24.10 4×4 그리드 시트 신규 장비 아이콘 16종 */
     eq_01: 1, eq_02: 1, eq_03: 1, eq_04: 1, eq_05: 1, eq_06: 1, eq_07: 1, eq_08: 1,
     eq_09: 1, eq_10: 1, eq_11: 1, eq_12: 1, eq_13: 1, eq_14: 1, eq_15: 1, eq_16: 1
@@ -2404,7 +2411,8 @@ b{font-weight:800;}
 </script>
 <script>/* battle.js */
 /* ══════════════════════════════════════════════════════════════
-   라우엘 IDLE v24.11 — 실시간 자동 전투 (Canvas 2D · 2.5 스케일)
+   라우엘 IDLE v24.12 — 실시간 자동 전투 (Canvas 2D · 2.5 스케일)
+   · v24.12: 적 애니메이션 페이즈(animPhase·walkPhase) · run3 반대 발·전경 숙임 · 각성 강공 톤 통일 · 적 hit 경직·기사 windup 차별화 · 림 4u
    · v24.11: 칠흑의 분노 각성 전용 외형(2포즈) · 알파 실루엣 아웃라인 림 · 적 windup/hit 프레임 · 5-9 숫자 밀도
    · v24.10: 칠흑의 분노(각성) 게이지·변신 · 피격 림 플래시 · 디펜스 아군 안전 여백 · 5-9 숫자 밀도 완화
    · 스프라이트 VFX(슬래시/폭발/서리/마법진/번개/충격파) + 잔상 + 히트스톱(무게별)
@@ -2458,11 +2466,11 @@ b{font-weight:800;}
     slayer: {
       unit: 660,
       idle1: { k: 'slayer', ax: 178 }, idle2: { k: 'slayer_idle2', ax: 232 },
-      run: [{ k: 'slayer_run1', ax: 555 }, { k: 'slayer_run2', ax: 448 }, { k: 'slayer_run3', ax: 558 }, { k: 'slayer_run4', ax: 473 }],
+      run: [{ k: 'slayer_run1', ax: 555 }, { k: 'slayer_run2', ax: 448 }, { k: 'slayer_run3', ax: 624 }, { k: 'slayer_run4', ax: 473 }],
       windup: { k: 'slayer_windup', ax: 250 }, strike: { k: 'slayer_atk', ax: 325 }, impact: { k: 'slayer_impact', ax: 343 },
       follow: { k: 'slayer_follow', ax: 300 }, hit: { k: 'slayer_hit', ax: 277 },
       /* v24.11 각성(칠흑의 분노) 전용 외형 — 기본 전투 포즈 / 강공 베기 포즈 */
-      awk: { base: { k: 'slayer_awk', ax: 176 }, atk: { k: 'slayer_awk_atk', ax: 311 } }
+      awk: { base: { k: 'slayer_awk', ax: 176 }, atk: { k: 'slayer_awk_atk', ax: 472 } }
     }
   };
   const MOB_FR = {
@@ -2470,13 +2478,13 @@ b{font-weight:800;}
       unit: 400, base: { k: 'hound', ax: 230 }, walkInt: 0.115,
       walk: [{ k: 'hound_run1', ax: 260 }, { k: 'hound_run2', ax: 200 }, { k: 'hound_run3', ax: 253 }],
       windup: { k: 'hound_windup', ax: 251 },
-      atk: [{ k: 'hound_run1', ax: 260 }, { k: 'hound_bite', ax: 225 }], hit: { k: 'hound_hit', ax: 221 }, death: { k: 'hound_death', ax: 230 }, deathDur: 0.44
+      atk: [{ k: 'hound_run1', ax: 260 }, { k: 'hound_bite', ax: 225 }], hit: { k: 'hound_hit', ax: 234 }, death: { k: 'hound_death', ax: 230 }, deathDur: 0.44
     },
     knight: {
       unit: 470, base: { k: 'knight', ax: 190 }, walkInt: 0.235,
       walk: [{ k: 'knight', ax: 190 }, { k: 'knight_walk2', ax: 190 }, { k: 'knight_walk3', ax: 188 }],
-      windup: { k: 'knight_windup', ax: 144 },
-      atk: [{ k: 'knight_attack', ax: 135 }, { k: 'knight_attack2', ax: 180 }], hit: { k: 'knight_hit', ax: 207 }, death: { k: 'knight_death', ax: 170 }, deathDur: 0.5
+      windup: { k: 'knight_windup', ax: 280 },
+      atk: [{ k: 'knight_attack', ax: 135 }, { k: 'knight_attack2', ax: 180 }], hit: { k: 'knight_hit', ax: 189 }, death: { k: 'knight_death', ax: 170 }, deathDur: 0.5
     }
   };
 
@@ -2510,7 +2518,7 @@ b{font-weight:800;}
   /* ── v24.11 알파 실루엣 아웃라인 림 — 스프라이트의 실제 알파 가장자리만 10px(≈화면 1.6px) 두께로 뽑아
      날렵한 적색/금색 외곽선을 만든다(타원 고리 0). 필요할 때 한 번만 빌드해 캐시. ── */
   const OUTLINE = {};
-  const OUTLINE_R = 7;
+  const OUTLINE_R = 4;   /* v24.12: 7u→4u — 클로드 권장(외곽선 림 두께 절반, 날렵하게) */
   function getOutline(k, color) {
     const key = k + '|' + color;
     if (OUTLINE[key] !== undefined) return OUTLINE[key];
@@ -2665,6 +2673,7 @@ b{font-weight:800;}
 
   B.setMode = function (mode, opts) {
     opts = opts || {};
+    const prevMode = S.mode;   /* v24.12: PvP 티켓 없음으로 시작 실패 시 복귀용 */
     S.mode = mode;
     S.enemies.length = 0; S.projectiles.length = 0; S.particles.length = 0; S.texts.length = 0;
     S.fx.length = 0; S.pickups.length = 0; S.trail.length = 0; S.tmrs.length = 0;
@@ -2685,7 +2694,10 @@ b{font-weight:800;}
       S.defense.allies = buildPartyAllies();
     } else if (mode === 'pvp') {
       S.bg = 'bg_castle'; S.pvp.result = null; S.pvp.active = false;
-      if (opts.rival) B.startPvp(opts.rival);
+      if (opts.rival) {
+        /* v24.12: 티켓 0일 때 rival=null인 빈 PvP 상태로 남아 rival.hero 판독이 None이 되던 문제 — 시작 실패 시 이전 모드로 복귀 */
+        if (!B.startPvp(opts.rival)) { B.setMode(prevMode && prevMode !== 'pvp' ? prevMode : 'story'); return; }
+      }
     } else if (mode === 'raid') {
       S.bg = 'bg_abyss'; B.startRaid();
     } else if (mode === 'tower') {
@@ -2925,7 +2937,9 @@ b{font-weight:800;}
     const e = {
       kind: kind, m: m, x: opts.x == null ? fld.xR : opts.x, y: opts.y == null ? H * 0.80 : opts.y,
       hp: hp, maxHp: hp, atk: base.atk * (opts.atkScale || 1), r: 0, boss: !!opts.boss,
-      cd: rnd(0.8, 1.8), lunge: 0, flash: 0, hitT: 0, kx: 0, dead: false, bob: Math.random() * 6, target: opts.target || 'hero', lane: opts.lane == null ? null : opts.lane,
+      cd: rnd(0.8, 1.8), lunge: 0, lungeDur: 0.22 + Math.random() * 0.05, windupAt: 0.38 + Math.random() * 0.14, flash: 0, hitT: 0, kx: 0, dead: false, bob: Math.random() * 6, target: opts.target || 'hero', lane: opts.lane == null ? null : opts.lane,
+      /* v24.12 전투 동작 다양화 — 개체마다 idle·walk·attack 애니메이션 페이즈 지연(동시에 같은 포즈 0) */
+      animPhase: Math.random() * Math.PI * 2, walkPhase: Math.random(), sizeVar: 0.94 + Math.random() * 0.12,
       speed: opts.speed || (S.mode === 'defense' ? 26 : 0), gold: base.gold * (opts.goldMul || 1), name: opts.name || m.name
     };
     e.r = 22;
@@ -3334,7 +3348,7 @@ b{font-weight:800;}
   B.startPvp = function (rival) {
     const st = G.state;
     const info = G.pvpInfo();
-    if (info.tickets <= 0) { if (B.hooks.onPvpEnd) B.hooks.onPvpEnd({ ok: false, why: 'ticket' }); return; }
+    if (info.tickets <= 0) { if (B.hooks.onPvpEnd) B.hooks.onPvpEnd({ ok: false, why: 'ticket' }); return false; }
     st.pvp.tickets -= 1;
     S.enemies.length = 0; S.boss = null;
     refreshHeroStats(false);
@@ -3352,6 +3366,7 @@ b{font-weight:800;}
     if (RL.Audio) RL.Audio.setTrack('boss');
     addFx('vfx_magic_circle', W * 0.5, H * 0.62, { size: Math.min(W * 0.7, 460), s0: 0.5, s1: 1.2, max: 0.7, under: true });
     G.save();
+    return true;
   };
   function pickRivalCard() {
     const r = S.pvp.rival; if (!r) return null;
@@ -4043,10 +4058,10 @@ b{font-weight:800;}
         e.cd -= dt;
         if (e.cd <= 0 && S.hero.down <= 0 && (S.mode !== 'pvp')) {
           e.cd = e.m.atkCd + rnd(-0.2, 0.4);
-          e.lunge = 0.24;
+          e.lunge = e.lungeDur || 0.24;
           const dmg = Math.max(1, e.atk * (1 - S.hero.def / (S.hero.def + 320)) * 1.6);
-          /* 공격 모션(무기를 치켜들기) → 0.11s 뒤 타격(예고–타격 리듬) */
-          later(0.11, function () {
+          /* 공격 모션(무기를 치켜들기) → 예고 구간이 끝나는 시점에 타격(개체별 windupAt·lungeDur로 페이즈 지연) */
+          later((e.lungeDur || 0.24) * (e.windupAt || 0.46), function () {
             if (e.dead || S.hero.down > 0) return;
             if (S.mode === 'pvp') return;
             heroTakeHit(dmg);
@@ -4698,7 +4713,10 @@ b{font-weight:800;}
   function drawEnemy(e, t) {
     const MF = MOB_FR[e.kind];
     /* 원근 스케일: 뒤쪽(y 작음) 적은 작게, 앞쪽은 크게 → 공중부양처럼 보이지 않게. 보스는 1.0(2.3~2.7배 기준 유지) */
-    const ps = e.boss ? 1 : clamp(0.84 + (e.y / H - 0.74) * 1.45, 0.84, 1.08);
+    const ps = (e.boss ? 1 : clamp(0.84 + (e.y / H - 0.74) * 1.45, 0.84, 1.08)) * (e.sizeVar || 1);
+    const ph = e.animPhase || 0;          /* v24.12: 개체별 애니메이션 페이즈 */
+    const ld = e.lungeDur || 0.24;        /* v24.12: 개체별 공격 돌진 길이(0.22~0.27s) */
+    const wat = e.windupAt || 0.46;       /* v24.12: 개체별 windup 전환 비율(0.38~0.52) */
     const h = drawHeight(e) * ps;
     ctx.save();
     const ex = e.x + (e.kx || 0);
@@ -4722,8 +4740,12 @@ b{font-weight:800;}
       g.addColorStop(0, e.kind === 'lucifer' ? 'rgba(255,70,60,.26)' : 'rgba(100,220,255,.22)'); g.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, e.y - h * 0.45, h * 0.72, 0, Math.PI * 2); ctx.fill();
     }
-    const lunge = e.lunge > 0 ? -Math.sin((0.24 - e.lunge) / 0.24 * Math.PI) * (e.boss ? 20 : 15) : 0;
-    const bob = Math.sin(t * 3 + e.bob) * (e.boss ? 3.2 : 1.8);
+    const lunge = e.lunge > 0 ? -Math.sin((ld - e.lunge) / ld * Math.PI) * (e.boss ? 20 : 15) : 0;
+    const bob = Math.sin(t * 2.6 + ph) * (e.boss ? 3.2 : 1.8);
+    /* v24.12: 정지(idle) 시 개체별로 다른 박자의 미세한 좌우 시프트·기울기·호흡 — 5-9 기사 줄이 같은 포즈가 되지 않게 */
+    const idling = !e.moving && !(e.lunge > 0) && !(e.hitT > 0.025);
+    const sway = idling ? Math.sin(t * 1.35 + ph * 1.7) : 0;
+    const breath = idling ? Math.sin(t * 2.15 + ph) : 0;
     /* 스쿼시 & 스트레치 — v24.7: 더 빠르고 작은 미세 반동 */
     let scx = 1, scy = 1;
     if (e.hitT > 0) { const k = Math.sin((e.hitT / 0.12) * Math.PI); scx = 1 + 0.07 * k; scy = 1 - 0.06 * k; }
@@ -4732,12 +4754,12 @@ b{font-weight:800;}
       let fr;
       if (e.hitT > 0.025) fr = MF.hit;
       else if (e.lunge > 0) {
-        const ak = clamp(1 - e.lunge / 0.24, 0, 0.999);
-        /* v24.11 공격 예고(windup) 전용 프레임 → 타격 프레임. 0.11s 예고–타격 리듬 */
-        if (MF.windup && ak < 0.46) fr = MF.windup;
+        const ak = clamp(1 - e.lunge / ld, 0, 0.999);
+        /* v24.11 공격 예고(windup) 전용 프레임 → 타격 프레임. v24.12: 개체별 windupAt·ld로 예고 시작·타격 시점이 어긋남 */
+        if (MF.windup && ak < wat) fr = MF.windup;
         else fr = MF.atk[Math.min(MF.atk.length - 1, Math.floor(ak * MF.atk.length))];
       }
-      else if (e.moving) fr = MF.walk[Math.floor((e.walkT || 0) / MF.walkInt) % MF.walk.length];
+      else if (e.moving) fr = MF.walk[Math.floor(((e.walkT || 0) + (e.walkPhase || 0) * MF.walkInt * MF.walk.length) / MF.walkInt) % MF.walk.length];
       else fr = MF.base;
       /* v24.8 프레임 크로스페이드 — 전환 직후 0.06s 이전 프레임 겹침 */
       if (e._frK !== fr.k) { if (e._frK) { e._prevFr = e._fr; e._frAt = S.t; } e._fr = fr; e._frK = fr.k; }
@@ -4746,15 +4768,17 @@ b{font-weight:800;}
       if (sp && sp.complete && sp.naturalWidth) {
         const u = h / MF.unit;
         const sw = sp.naturalWidth * u, sh = sp.naturalHeight * u;
-        const stride = e.moving ? Math.sin(((e.walkT || 0) / MF.walkInt) * Math.PI * 2) : 0;
-        const bobY = e.moving ? -Math.abs(Math.sin(((e.walkT || 0) / MF.walkInt) * Math.PI)) * 1.8 : bob * 0.5;
+        const wcyc = ((e.walkT || 0) + (e.walkPhase || 0) * MF.walkInt * MF.walk.length) / MF.walkInt;   /* v24.12: 개체별 보행 위상 */
+        const stride = e.moving ? Math.sin(wcyc * Math.PI * 2) : 0;
+        const bobY = e.moving ? -Math.abs(Math.sin(wcyc * Math.PI)) * 1.8 : bob * 0.5;
         ctx.save();
-        ctx.translate(ex + lunge, e.y);
+        ctx.translate(ex + lunge + sway * 1.7, e.y);
         if (e.moving) ctx.rotate(stride * 0.022);
+        else if (sway) ctx.rotate(sway * 0.018);
         /* v24.11 피격 움츠림 — 뒤로 꺾이며 기우는 반동 */
         const rec = e.hitT > 0.025 ? Math.sin(clamp(e.hitT / 0.12, 0, 1) * Math.PI) : 0;
         if (rec > 0.01) { ctx.translate(4 * rec, 0); ctx.rotate(0.09 * rec); }
-        ctx.scale(scx * (1 + 0.015 * Math.abs(stride)), scy * (1 - 0.012 * Math.abs(stride)));
+        ctx.scale(scx * (1 + 0.015 * Math.abs(stride) + 0.012 * breath), scy * (1 - 0.012 * Math.abs(stride) - 0.010 * breath));
         if (frAge < 0.05 && e._prevFr && e._prevFr.k !== fr.k) {
           const psp = img(e._prevFr.k);
           if (psp && psp.complete && psp.naturalWidth) {
@@ -5247,36 +5271,52 @@ b{font-weight:800;}
     }
   }
 
-  /* ── v24.7 배너 직렬 큐 — 보스 배너 / 궁극기·연계기 컷인 / LEVEL UP / 탑 보상이 한 화면에 겹치지 않게 순차 표시 ── */
+  /* ── v24.7 배너 직렬 큐 — 보스 배너 / 궁극기·연계기 컷인 / LEVEL UP / 탑 보상이 한 화면에 겹치지 않게 순차 표시
+     v24.12: 컷신도 같은 큐의 'cutscene' 항목으로 넣어 단순 숨김 대신 순차 표시 — 겹침 0 + 정보 유실 0 ── */
   const bannerQ = []; let bannerCur = null; let bannerTimer = null;
+  /* v24.12: 큐 게이트(pumpBannerQueue)와 컷신이 함께 쓰도록 상단 선언 */
+  let cutState = null, cutPending = null, cutTimer = null;
+  let storyState = null;
   function hideBannerEls(except) {
     const sb = $('stageBanner'); if (sb && except !== 'boss') { sb.classList.add('hidden'); sb.classList.remove('show'); }
     const lb = $('levelBanner'); if (lb && except !== 'level') { lb.classList.add('hidden'); lb.classList.remove('show'); }
     const tr = $('towerReward'); if (tr && except !== 'tower') tr.classList.add('hidden');
     const ci = $('cutin'); if (ci && except !== 'cutin') ci.classList.add('hidden');
   }
-  function clearBannerQueue() {
+  function clearBannerQueue(keepCut) {
+    /* v24.12: 대사창이 열릴 때도 대기 중인 컷신은 버리지 않고 cutPending으로 보존(정보 유실 0) */
+    if (keepCut) {
+      for (let i = bannerQ.length - 1; i >= 0; i--) {
+        if (bannerQ[i].type === 'cutscene') { if (!cutPending) cutPending = bannerQ[i].o; bannerQ.splice(i, 1); }
+      }
+      if (bannerCur && bannerCur.type === 'cutscene') { if (!cutPending) cutPending = bannerCur.o; bannerCur = null; clearTimeout(cutTimer); }
+    }
     bannerQ.length = 0; bannerCur = null; clearTimeout(bannerTimer); hideBannerEls(null);
   }
   function pumpBannerQueue() {
     if (bannerCur) return;
+    /* v24.12: 컷신·대사창이 떠 있는 동안에는 배너가 차례를 기다린다(숨김 대신 대기) */
+    if (cutState || storyState) return;
     const it = bannerQ.shift(); if (!it) return;
     bannerCur = it;
     if (it.type === 'cutin') showCutinNow(it.sk, it.hero);
     else if (it.type === 'boss') showStageBannerNow(it.o);
     else if (it.type === 'level') showLevelBannerNow(it.lv);
     else if (it.type === 'tower') showTowerRewardNow(it.r);
+    else if (it.type === 'cutscene') { startCutscene(it.o); return; }   /* 종료(closeCutscene) 후 다음 항목으로 */
     clearTimeout(bannerTimer);
     bannerTimer = setTimeout(function () { if (bannerCur === it) { bannerCur = null; pumpBannerQueue(); } }, it.dur);
   }
   function enqueueBanner(it) {
     if (it.type === 'cutin') {
-      /* 컷인은 최우선 즉시 — 진행 중 배너는 접고 컷인 뒤에 다시 */
+      /* 컷인은 최우선 즉시 — 진행 중 일반 배너는 접고 컷인 뒤에 다시. 단 컷신이 떠 있으면 컷신 뒤로 대기 */
+      if (bannerCur && bannerCur.type === 'cutscene') { bannerQ.unshift(it); pumpBannerQueue(); return; }
       if (bannerCur) { hideBannerEls('cutin'); bannerQ.unshift(bannerCur); bannerCur = null; }
       bannerQ.unshift(it);
     } else bannerQ.push(it);
     pumpBannerQueue();
   }
+  function enqueueCutscene(o) { bannerQ.unshift({ type: 'cutscene', o: o }); pumpBannerQueue(); }
   function showStageBannerNow(o) {
     const el = $('stageBanner'); if (!el) return;
     el.querySelector('.sb-kicker').textContent = o.kicker || 'BOSS STAGE';
@@ -5300,7 +5340,7 @@ b{font-weight:800;}
   }
 
   /* ── 스토리 다이얼로그 ── */
-  let storyState = null; const storyQueue = []; let pendingToast = null; let storyEndPending = false;
+  const storyQueue = []; let pendingToast = null; let storyEndPending = false;   /* storyState는 배너 큐 게이트용으로 상단 선언(v24.12) */
   function flushToast() { if (pendingToast && !storyState) { const p = pendingToast; pendingToast = null; U.toast(p.msg, p.color); } }
   function renderStoryLine() {
     if (!storyState) return;
@@ -5315,11 +5355,11 @@ b{font-weight:800;}
   U.openStory = function (ch, kind, cb) {
     const s = RL.STORY[ch - 1]; if (!s) return;
     const lines = s[kind] || []; if (!lines.length) { if (cb) cb(); return; }
-    if (cutState) closeCutscene(true);
     storyState = { lines: lines, idx: 0, cb: cb || null, ch: ch, kind: kind };
     $('storyDlg').classList.remove('hidden');
-    /* 대사창이 열리면 배너·토스트는 가린다(장면 순서: 배너→전투→격파→대사→보상) */
-    clearBannerQueue();
+    /* v24.12: 대사창이 먼저 열리면 큐 게이트가 배너를 멈춤 → 컷신 종료·배너 정리, 대기 중 컷신은 cutPending에 보존 */
+    if (cutState) closeCutscene(true);
+    clearBannerQueue(true);
     U._paused = true;
     renderStoryLine();
   };
@@ -5344,7 +5384,7 @@ b{font-weight:800;}
     U._paused = false;
     A.sfx('ui');
     if (cb) { try { cb(skipped); } catch (e) { } }
-    setTimeout(function () { pumpStory(); if (!storyState) flushToast(); if (!storyState && cutPending) { const p = cutPending; cutPending = null; startCutscene(p); } }, 180);
+    setTimeout(function () { pumpStory(); if (!storyState) flushToast(); if (!storyState && cutPending) { const p = cutPending; cutPending = null; enqueueCutscene(p); } else pumpBannerQueue(); }, 180);
   }
   function maybeStoryIntro() {
     if (B.S.mode !== 'story') return;
@@ -5357,15 +5397,15 @@ b{font-weight:800;}
     }
   }
 
-  /* ── v24.11 스토리 챕터 컷신 — 초상화 + 핵심 대사 2~3줄, 논블로킹(전투 계속)·스킵·클릭 진행 ── */
-  let cutState = null, cutPending = null, cutTimer = null;
+  /* ── v24.11 스토리 챕터 컷신 — 초상화 + 핵심 대사 2~3줄, 논블로킹(전투 계속)·스킵·클릭 진행 ──
+     v24.12: 컷신은 배너 공용 큐(bannerQ)의 'cutscene' 항목으로 순차 표시. 초상화는 얼굴·상반신 클로즈업(c.cut) */
   const CUT_LINE_MS = 3200;
   function renderCutLine() {
     if (!cutState) return;
     const l = cutState.lines[cutState.idx];
     const c = RL.STORY_CHARS[l.who] || RL.STORY_CHARS.slayer;
     const cs = $('cutscene');
-    $('csImg').src = c.img; $('csName').textContent = c.name; $('csName').style.color = c.color;
+    $('csImg').src = c.cut || c.img; $('csName').textContent = c.name; $('csName').style.color = c.color;
     $('csRole').textContent = c.title;
     $('csText').textContent = l.text;
     $('csText').style.animation = 'none'; void $('csText').offsetWidth; $('csText').style.animation = '';
@@ -5392,7 +5432,10 @@ b{font-weight:800;}
     $('cutscene').classList.add('hidden');
     $('app').classList.remove('cut-on');
     if (cb) { try { cb(skipped); } catch (e) { } }
-    if (cutPending) { const p = cutPending; cutPending = null; startCutscene(p); }
+    /* v24.12: 큐에서 이 컷신 항목 해제 → 다음 배너/컷신을 순차 표시 */
+    if (bannerCur && bannerCur.type === 'cutscene') bannerCur = null;
+    if (cutPending) { const p = cutPending; cutPending = null; bannerQ.unshift({ type: 'cutscene', o: p }); }
+    pumpBannerQueue();
   }
   function startCutscene(o) { cutState = o; A.sfx('cutscene'); renderCutLine(); }
   U.playCutscene = function (ch, kind, cb, opts) {
@@ -5401,8 +5444,8 @@ b{font-weight:800;}
     const o = { ch: ch, kind: kind, lines: lines, idx: 0, cb: cb || null, opts: opts || {} };
     /* 막는 대사창(엔딩)이 떠 있으면 닫힌 뒤에 컷신을 재생 */
     if (storyState) { cutPending = o; return; }
-    if (cutState) closeCutscene(true);
-    startCutscene(o);
+    /* v24.12: 단순 숨김 대신 배너·컷신 공용 큐에 넣어 현재 배너가 끝나면 순차 표시(겹침 0) */
+    enqueueCutscene(o);
   };
   U.cutInfo = function () {
     return cutState ? { active: true, ch: cutState.ch, kind: cutState.kind, idx: cutState.idx, n: cutState.lines.length, text: cutState.lines[cutState.idx].text, who: cutState.lines[cutState.idx].who } : { active: false };
