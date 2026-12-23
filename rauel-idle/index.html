@@ -2695,10 +2695,16 @@ b{font-weight:800;}
     slot.lv += 1;
     let lucky = false;
     if (slot.lv < slot.max && Math.random() < 0.18) { slot.lv += 1; lucky = true; }
-    const x = W * (0.14 + i * 0.10), y = H * 0.58;
-    addFx('vfx_shockwave', x, y, { size: 180, s0: 0.3, s1: 1.2, max: 0.4 });
-    addFx('vfx_magic_circle', x, y + 40, { size: 130, s0: 0.5, s1: 1.1, max: 0.5, under: true });
-    addText(x, y - 40, slot.name + ' Lv.' + slot.lv + (lucky ? ' LUCKY!' : ''), lucky ? '#ff9de0' : '#ffe38a', lucky ? 18 : 15, true);
+    /* FX·텍스트는 해당 슬롯 버튼 바로 위에 배치 (서로 겹침 0) */
+    let sx = W * (0.10 + i * 0.105), syText = H * 0.62;
+    try {
+      const el = document.querySelector('#defSlots [data-slot="' + i + '"]');
+      if (el) { const r = el.getBoundingClientRect(); sx = r.left + r.width / 2; syText = r.top - 14; }
+    } catch (e) { }
+    const y = syText - 34;
+    addFx('vfx_shockwave', sx, y, { size: 150, s0: 0.3, s1: 1.2, max: 0.4 });
+    addFx('vfx_magic_circle', sx, y + 30, { size: 110, s0: 0.5, s1: 1.1, max: 0.5, under: true });
+    addText(sx, syText, ['포탑', '깃발', '폭열탄'][i] + ' Lv.' + slot.lv + (lucky ? ' LUCKY!' : ''), lucky ? '#ff9de0' : '#ffe38a', lucky ? 14 : 13, true);
     if (RL.Audio) RL.Audio.sfx(lucky ? 'legendary' : 'upgrade');
     G.save();
     return { ok: true, lv: slot.lv, lucky: lucky, cost: cost };
