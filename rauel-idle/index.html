@@ -5313,6 +5313,8 @@ b{font-weight:800;}
     /* v24.12: 컷신·대사창이 떠 있는 동안에는 배너가 차례를 기다린다(숨김 대신 대기) */
     if (cutState || storyState) return;
     const it = bannerQ.shift(); if (!it) return;
+    /* v24.12b: 스테이지가 이미 바뀌었으면 지난 보스 배너는 표시하지 않고 버린다 */
+    if (it.type === 'boss' && it.o && it.o.stage != null && B && B.S && B.S.stage !== it.o.stage) { pumpBannerQueue(); return; }
     bannerCur = it;
     if (it.type === 'cutin') showCutinNow(it.sk, it.hero);
     else if (it.type === 'boss') showStageBannerNow(it.o);
@@ -6512,7 +6514,7 @@ b{font-weight:800;}
     B.hooks.onBossEnter = function (d) {
       dropQueuedBanners(['boss']);   /* v24.12b: 중복 보스 배너 정리 */
       const kicker = d.sg === 10 ? 'FINAL BOSS · 마왕' : 'BOSS STAGE';
-      enqueueBanner({ type: 'boss', o: { kicker: kicker, title: 'STAGE ' + d.ch + '-' + d.sg, sub: d.name + ' 등장!' }, dur: 1900 });
+      enqueueBanner({ type: 'boss', o: { stage: d.stage, kicker: kicker, title: 'STAGE ' + d.ch + '-' + d.sg, sub: d.name + ' 등장!' }, dur: 1900 });
       /* v24.11: 챕터 보스 진입 시 논블로킹 극적 컷신 — 챕터당 1회(중간 보스 sg5 / 마왕 sg10) */
       const st = G.state.story;
       if (d.sg === 5 && !st.cutBoss[d.ch]) {
@@ -6568,6 +6570,10 @@ b{font-weight:800;}
       $('app').classList.toggle('pvp-mode', m === 'pvp');
       $('app').classList.toggle('defense-mode', m === 'defense');
       defSig = ''; raidSig = ''; duelSig = ''; duelCardsSig = ''; chainUi = { p: -1, ready: null };
+      /* v24.12b: 모드·스테이지가 바뀔 때 지난 스테이지의 보스 배너는 지금 띄워진 것도, 대기 중인 것도 버린다 */
+      const curStage = B.S && B.S.stage;
+      if (bannerCur && bannerCur.type === 'boss' && bannerCur.o && bannerCur.o.stage != null && bannerCur.o.stage !== curStage) { hideBannerEls(null); bannerCur = null; clearTimeout(bannerTimer); pumpBannerQueue(); }
+      for (let bi = bannerQ.length - 1; bi >= 0; bi--) { const q = bannerQ[bi]; if (q.type === 'boss' && q.o && q.o.stage != null && q.o.stage !== curStage) bannerQ.splice(bi, 1); }
       if (m === 'story') maybeStoryIntro();
     };
 
