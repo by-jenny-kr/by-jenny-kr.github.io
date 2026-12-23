@@ -2795,17 +2795,30 @@ b{font-weight:800;}
   }
   function textOverlap(x, y, w, size, vy, vx) {
     let n = 0;
-    const t = 0.12;
-    const nx = x + (vx || 0) * t, ny = y + (vy == null ? -47 : vy) * t;
+    /* v24.12b: 현재·0.12s 뒤에 더해 0.35s 뒤(감속 궤적 근사)까지 검사 — 치명타 다수·각성 고속전에서 나중에 서로 지나치며 겹치던 숫자 일시 겹침 보강 */
+    const vy0 = vy == null ? -47 : vy;
+    const t2 = 0.35, dy2 = vy0 * t2 * 0.577, dx2 = (vx || 0) * t2 * 0.424;
     for (let i = S.texts.length - 1; i >= 0; i--) {
       const o = S.texts[i];
       if (o.life > o.max * 0.85) continue;
       const ow = o.w || 40;
       const th = Math.max(size, o.size) * 0.98 + 1.5;
       const tw = (ow + w) * 0.5 + 2.5;
-      const ox = o.x + (o.vx || 0) * t, oy = o.y + (o.vy || 0) * t;
-      if (Math.abs(ox - nx) < tw && Math.abs(oy - ny) < th) { n++; continue; }
-      if (Math.abs(o.x - x) < tw && Math.abs(o.y - y) < th) n++;
+      let hit = false;
+      /* 현재 */
+      if (Math.abs(o.x - x) < tw && Math.abs(o.y - y) < th) hit = true;
+      if (!hit) {
+        const t = 0.12;
+        const nx = x + (vx || 0) * t, ny = y + vy0 * t;
+        const ox = o.x + (o.vx || 0) * t, oy = o.y + (o.vy == null ? -47 : o.vy) * t;
+        if (Math.abs(ox - nx) < tw && Math.abs(oy - ny) < th) hit = true;
+      }
+      if (!hit) {
+        const nx = x + dx2, ny = y + dy2;
+        const ox = o.x + (o.vx || 0) * t2 * 0.424, oy = o.y + (o.vy == null ? -47 : o.vy) * t2 * 0.577;
+        if (Math.abs(ox - nx) < tw && Math.abs(oy - ny) < th) hit = true;
+      }
+      if (hit) n++;
     }
     return n;
   }
