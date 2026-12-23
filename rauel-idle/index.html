@@ -444,7 +444,7 @@ b{font-weight:800;}
 @keyframes beamSpin{from{transform:translate(-50%,-50%) rotate(0deg);} to{transform:translate(-50%,-50%) rotate(360deg);}}
 #reveal .rev-title{position:relative; z-index:2; font-size:12px; letter-spacing:4px; color:var(--gold); font-weight:900; margin-bottom:10px;}
 #reveal .rev-grid{position:relative; z-index:2; display:flex; flex-wrap:wrap; justify-content:center; gap:8px; width:min(500px, 94vw); max-height:56vh;}
-#reveal .rev-grid.ten{display:grid; grid-template-columns:repeat(5, 1fr); gap:7px; width:min(430px, 94vw);}
+#reveal .rev-grid.ten{display:grid; grid-template-columns:repeat(4, 1fr); gap:7px; width:min(430px, 94vw);}
 #reveal .gcard{width:86px; height:118px; border-radius:11px; position:relative; overflow:hidden; flex:none;
   background:#10162e center/cover no-repeat; border:1.5px solid var(--rc,#9aa4b8); box-shadow:0 0 14px var(--rg, transparent); opacity:0; transform:translateY(14px) rotateY(90deg); animation:cardIn .42s ease-out forwards;}
 #reveal .rev-grid.ten .gcard{width:auto; height:auto; aspect-ratio:86/118;}
@@ -709,8 +709,11 @@ b{font-weight:800;}
 #reveal .gcard .gc-equip.done{background:linear-gradient(180deg,#9bffd0,#2fd27a); box-shadow:none;}
 #reveal .gcard.has-ie .gc-name{bottom:26px;}
 #reveal .gcard.has-ie .gc-sub{display:none;}
-#reveal .rev-grid.ten .gcard .gc-equip{height:16px; font-size:7px; bottom:3px;}
-#reveal .rev-grid.ten .gcard.has-ie .gc-name{bottom:20px; font-size:8.5px;}
+/* v24.11: 10연 4열 그리드 → [즉시 장착 +N] 10px·24px 높이로 확대(가독성) */
+#reveal .rev-grid.ten .gcard .gc-equip{height:24px; font-size:10px; bottom:4px; left:4px; right:4px; border-radius:8px; letter-spacing:-.2px;}
+#reveal .rev-grid.ten .gcard .gc-equip em{font-size:10.5px;}
+#reveal .rev-grid.ten .gcard.has-ie .gc-name{bottom:31px; font-size:9.5px;}
+#reveal .rev-grid.ten .gcard.has-ie .gc-rarity{font-size:9px;}
 
 .coupon-box{display:flex; gap:7px; margin-top:8px;}
 .coupon-box input{flex:1; min-width:0; height:40px; border-radius:11px; border:1px solid rgba(255,207,107,.5); background:rgba(6,9,20,.85); color:#fff;
@@ -722,6 +725,55 @@ b{font-weight:800;}
   #rageBtn .rb-ico{width:20px; height:20px; margin-top:-5px;}
   #rageBtn b{bottom:4px; font-size:8px;}
   #rageBadge{left:auto; right:calc(10px + var(--safe-r)); top:calc(var(--hud-h) + var(--safe-t) + 116px); bottom:auto;}
+}
+
+
+/* ══════════════ v24.11 — 스토리 컷신(논블로킹) · 각성 외형 ══════════════ */
+#cutscene{position:absolute; z-index:104; left:50%; transform:translateX(-50%); top:calc(var(--hud-h) + var(--safe-t) + 128px); width:min(430px, 94%); pointer-events:none;}
+#cutscene.hidden{display:none;}
+.cs-panel{position:relative; display:flex; align-items:stretch; gap:10px; padding:8px 10px 9px 8px; border-radius:14px; overflow:hidden;
+  background:linear-gradient(120deg, rgba(6,8,18,.94), rgba(16,10,26,.86) 55%, rgba(24,10,18,.92));
+  border:1px solid rgba(255,207,107,.62); box-shadow:0 12px 30px rgba(0,0,0,.55), 0 0 22px rgba(255,170,80,.18);
+  animation:csIn .38s cubic-bezier(.2,.9,.3,1) both;}
+#cutscene.boss .cs-panel{border-color:rgba(255,110,120,.78); box-shadow:0 12px 30px rgba(0,0,0,.62), 0 0 28px rgba(255,70,80,.3);}
+#cutscene.final .cs-panel{border-color:rgba(255,180,90,.9); box-shadow:0 12px 32px rgba(0,0,0,.66), 0 0 36px rgba(255,90,60,.42);}
+.cs-panel::before{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(255,207,107,.12), transparent 42%); pointer-events:none;}
+.cs-portrait{position:relative; z-index:1; width:68px; height:88px; flex:none; border-radius:10px; overflow:hidden; border:1px solid rgba(255,207,107,.55); background:#0a0e22; box-shadow:0 0 14px rgba(255,190,90,.28);}
+.cs-portrait img{width:100%; height:100%; object-fit:cover; object-position:50% 16%; display:block;}
+.cs-portrait::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, transparent 52%, rgba(6,8,18,.9));}
+.cs-body{position:relative; z-index:1; flex:1; min-width:0; display:flex; flex-direction:column;}
+.cs-kicker{display:flex; align-items:center; gap:5px; font-size:9px; font-weight:900; letter-spacing:1.5px; color:#ffcf6b; white-space:nowrap; overflow:hidden;}
+.cs-kicker i{flex:none; width:6px; height:6px; border-radius:50%; background:#ff6b6b; box-shadow:0 0 8px #ff6b6b; animation:csBlink 1s ease-in-out infinite;}
+.cs-kicker .cs-title{margin-left:auto; font-size:9.5px; font-weight:800; color:#c9d2ee; letter-spacing:.2px; overflow:hidden; text-overflow:ellipsis;}
+.cs-head{display:flex; align-items:baseline; gap:5px; margin-top:4px;}
+.cs-head b{font-size:13px; font-weight:900; letter-spacing:.2px;}
+.cs-head em{font-style:normal; font-size:9.5px; color:#8d97b8; font-weight:700; white-space:nowrap;}
+.cs-text{margin-top:3px; font-size:13px; line-height:1.5; font-weight:700; color:#f1f4ff; word-break:keep-all; min-height:39px; text-shadow:0 1px 2px rgba(0,0,0,.7); animation:csText .26s ease-out both;}
+.cs-foot{display:flex; align-items:center; gap:6px; margin-top:4px;}
+.cs-dots{display:flex; gap:3px; flex:1;}
+.cs-dots i{width:15px; height:3px; border-radius:2px; background:rgba(255,255,255,.18);}
+.cs-dots i.on{background:#ffcf6b; box-shadow:0 0 6px #ffcf6b;}
+.cs-dots i.done{background:rgba(255,207,107,.5);}
+#csNext, #csSkip{pointer-events:auto; height:26px; padding:0 9px; border-radius:8px; font-size:10.5px; font-weight:900; cursor:pointer;}
+#csNext{background:linear-gradient(180deg,#ffe7ad,#e2b158); border:1px solid #ffe7ad; color:#241704;}
+#csSkip{background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.18); color:#c7d0ea;}
+.cs-prog{position:absolute; left:0; right:0; bottom:0; height:2px; background:rgba(255,255,255,.08); z-index:2;}
+.cs-prog i{display:block; height:100%; width:100%; transform-origin:left center; background:linear-gradient(90deg,#ffcf6b,#ff7a5c);}
+@keyframes csFill{from{transform:scaleX(0);} to{transform:scaleX(1);}}
+@keyframes csIn{from{opacity:0; transform:translateY(-8px) scale(.98);} to{opacity:1; transform:none;}}
+@keyframes csText{from{opacity:0; transform:translateY(3px);} to{opacity:1; transform:none;}}
+@keyframes csBlink{0%,100%{opacity:1;} 50%{opacity:.35;}}
+
+@media (orientation: landscape) and (max-height: 520px){
+  #cutscene{top:calc(var(--hud-h) + var(--safe-t) + 6px); width:min(380px, 52%);}
+  .cs-portrait{width:50px; height:64px;}
+  .cs-text{font-size:11px; min-height:30px; line-height:1.4;}
+  .cs-head b{font-size:11.5px;}
+  .cs-kicker{font-size:8px;}
+  #csNext, #csSkip{height:22px; font-size:9.5px; padding:0 7px;}
+  #reveal .rev-grid.ten{grid-template-columns:repeat(5, 1fr); width:min(460px, 70vw);}
+  #reveal .rev-grid.ten .gcard .gc-equip{height:18px; font-size:8px;}
+  #reveal .rev-grid.ten .gcard.has-ie .gc-name{bottom:23px; font-size:8.5px;}
 }
 
 </style>
@@ -832,6 +884,23 @@ b{font-weight:800;}
     </div>
   </div>
 
+  <div id="cutscene" class="hidden" aria-live="polite">
+    <div class="cs-panel">
+      <div class="cs-portrait"><img id="csImg" alt=""></div>
+      <div class="cs-body">
+        <div class="cs-kicker"><i></i><span id="csKicker"></span><span class="cs-title" id="csTitle"></span></div>
+        <div class="cs-head"><b id="csName"></b><em id="csRole"></em></div>
+        <div class="cs-text" id="csText"></div>
+        <div class="cs-foot">
+          <div class="cs-dots" id="csDots"></div>
+          <button id="csSkip" type="button">스킵</button>
+          <button id="csNext" type="button">다음 ▸</button>
+        </div>
+      </div>
+      <div class="cs-prog"><i id="csProgFill"></i></div>
+    </div>
+  </div>
+
   <div id="boot">
     <div class="boot-crest"></div>
     <div class="boot-logo">RAUEL</div>
@@ -846,7 +915,7 @@ b{font-weight:800;}
 (function () {
   'use strict';
   const RL = window.RL = window.RL || {};
-  RL.VERSION = '24.10';
+  RL.VERSION = '24.11';
 
   /* ── 등급 ── */
   RL.RARITY = {
@@ -1105,8 +1174,10 @@ b{font-weight:800;}
     slayer:    { name: '라우엘', title: '칠흑의 서약자', img: 'assets/card_slayer.jpg',    color: '#ff8258' },
     phelia:    { name: '펠리아', title: '별의 길잡이',   img: 'assets/phelia.jpg',          color: '#9fe8ff' },
     sorceress: { name: '세라',   title: '별을 잇는 마도사', img: 'assets/card_sorceress.jpg', color: '#8a86ff' },
-    lucifer:   { name: '루시퍼', title: '마왕',          img: 'assets/card_lucifer.jpg',    color: '#ff5a7a' }
+    lucifer:   { name: '루시퍼', title: '마왕',          img: 'assets/card_lucifer.jpg',    color: '#ff5a7a' },
+    guardian:  { name: '고대 수호자', title: '제단의 파수꾼', img: 'assets/card_guardian.jpg', color: '#7de3ff' }
   };
+  /* ── v24.11: 챕터 시작(intro) · 보스 진입(boss=중간 보스, final=챕터 마왕) 컷신 2~3줄 ── */
   RL.STORY = [
     { ch: 1, name: '새벽이 꺼진 성채', sub: '달빛 아래 잠든 옛 왕도',
       synopsis: '해가 뜨지 않는 왕도. 라우엘은 꺼진 새벽의 불씨를 검에 새기고 성채의 문을 연다.',
@@ -1114,6 +1185,15 @@ b{font-weight:800;}
         { who: 'phelia', text: '라우엘, 저 성채의 시계탑이 멈춘 뒤로 해가 한 번도 뜨지 않았어.' },
         { who: 'slayer', text: '멈춘 건 해가 아니라 이 왕도의 심장이군. 검으로 다시 뛰게 하면 되지.' },
         { who: 'phelia', text: '조심해. 망각의 기사들이 아직 새벽을 기억하는 자를 찾아다녀.' }
+      ],
+      boss: [
+        { who: 'guardian', text: '…새벽을 잊지 못한 자여. 이 문은 지나갈 수 없다.' },
+        { who: 'slayer', text: '잊었으면 다시 떠올리게 하지. 비켜라, 파수꾼.' }
+      ],
+      final: [
+        { who: 'lucifer', text: '꺼진 새벽을 주워 다시 붙일 셈이냐, 서약자여.' },
+        { who: 'slayer', text: '빛은 사라진 게 아니었다. 네가 가린 것뿐이다.' },
+        { who: 'phelia', text: '다음은 잿빛 회랑… 루시퍼의 그림자가 거기서도 보여.' }
       ],
       end: [
         { who: 'lucifer', text: '꺼진 새벽을 주워 다시 붙일 셈이냐, 서약자여.' },
@@ -1127,6 +1207,15 @@ b{font-weight:800;}
         { who: 'slayer', text: '세라, 셋이 힘을 합치는 건 처음이군. 뒤는 맡기지.' },
         { who: 'phelia', text: '잿빛 회랑 끝에 서리 성문이 이어져 있어. 준비됐어?' }
       ],
+      boss: [
+        { who: 'guardian', text: '불탄 회랑의 재가… 아직도 망자들의 이름을 기억한다.' },
+        { who: 'sorceress', text: '별의 문이 닫히기 전에 지나가야 해요. 라우엘, 막아주세요!' }
+      ],
+      final: [
+        { who: 'lucifer', text: '별이 꺼지는 소리를 들었느냐. 그것은 네 가슴이 타는 소리다.' },
+        { who: 'slayer', text: '그 소리는 네가 삼킨 빛이 울부짖는 소리지.' },
+        { who: 'sorceress', text: '봉인의 균열이 보여요… 다음은 서리 성문입니다.' }
+      ],
       end: [
         { who: 'sorceress', text: '봉인의 균열을 봤어요… 루시퍼는 여기서 잠깐 숨을 돌린 것뿐.' },
         { who: 'slayer', text: '숨을 돌리든 말든, 우리는 멈추지 않는다.' },
@@ -1138,6 +1227,15 @@ b{font-weight:800;}
         { who: 'phelia', text: '이 얼음은 그냥 얼음이 아니야. 시간이 얼어붙어 있어.' },
         { who: 'slayer', text: '그렇다면 내가 깨뜨린다.' },
         { who: 'sorceress', text: '함께 해요. 얼어붙은 봉인을 풀면 마왕의 힘이 약해집니다.' }
+      ],
+      boss: [
+        { who: 'guardian', text: '얼어붙은 서약이여… 깨지면 무엇도 남지 않는다.' },
+        { who: 'slayer', text: '깨질 수 있는 서약이라면, 처음부터 거짓이었다.' }
+      ],
+      final: [
+        { who: 'lucifer', text: '봉인 하나쯤 풀린다고 내가 흔들릴 것 같더냐.' },
+        { who: 'sorceress', text: '흔들려요. 별들이 이미 당신의 이름을 지우기 시작했어요.' },
+        { who: 'phelia', text: '용암 지하로 가는 길이 열렸어! 불길 속에서도 라우엘을 믿어.' }
       ],
       end: [
         { who: 'lucifer', text: '봉인 하나쯤 풀린다고 내가 흔들릴 것 같더냐.' },
@@ -1151,6 +1249,15 @@ b{font-weight:800;}
         { who: 'phelia', text: '제단이 라우엘의 검에 반응하고 있어! 조심, 수호자가 깨어났어!' },
         { who: 'sorceress', text: '제 힘을 검에 빌려드릴게요. 한 번에 끊어내요.' }
       ],
+      boss: [
+        { who: 'guardian', text: '태초의 불씨가… 네 검에도 깃들었구나.' },
+        { who: 'sorceress', text: '수호자의 심장이 제단에 묶여 있어요. 한 번에 끊어내요!' }
+      ],
+      final: [
+        { who: 'lucifer', text: '태초의 불씨를 다시 꺼 주마. 내 옥좌까지 오지도 못할 것이다.' },
+        { who: 'slayer', text: '그 옥좌는 내가 가서 부순다.' },
+        { who: 'phelia', text: '칠흑의 옥좌… 드디어 마지막이야. 모두, 갑시다.' }
+      ],
       end: [
         { who: 'lucifer', text: '태초의 불씨를 다시 꺼 주마. 내 옥좌까지 오지도 못할 것이다.' },
         { who: 'slayer', text: '그 옥좌는 내가 가서 부순다.' },
@@ -1161,8 +1268,16 @@ b{font-weight:800;}
       intro: [
         { who: 'lucifer', text: '왔느냐, 서약자여. 새벽을 되찾아 무엇에 쓰려는가.' },
         { who: 'slayer', text: '이 땅에서 다시 해가 뜨게. 그뿐이다.' },
-        { who: 'phelia', text: '라우엘! 꺼진 새벽의 불씨가 네 검에서 타오르고 있어!' },
-        { who: 'sorceress', text: '별들이 모두 여기 모였어요. 지금입니다!' }
+        { who: 'phelia', text: '라우엘! 꺼진 새벽의 불씨가 네 검에서 타오르고 있어!' }
+      ],
+      boss: [
+        { who: 'guardian', text: '옥좌의 문을 지키는 마지막 파수꾼… 내 뼈가 부서져도 물러서지 않는다.' },
+        { who: 'slayer', text: '그 뼈는 내가 부순다. 쓰러져라.' }
+      ],
+      final: [
+        { who: 'lucifer', text: '여기까지 왔느냐. 새벽이 뜨는 순간, 너의 서약은 끝난다.' },
+        { who: 'slayer', text: '그 끝은 내가 정한다. 이 검에 걸린 약속, 지금 지킨다.' },
+        { who: 'phelia', text: '별들이 모두 여기 모였어! 지금이야, 라우엘!' }
       ],
       end: [
         { who: 'lucifer', text: '새벽이… 뜨는가… 서약자여, 그 빛이 오래가리라.' },
@@ -1466,6 +1581,8 @@ b{font-weight:800;}
     chainReady: function () { [880, 1175, 1568].forEach(function (f, i) { tone(P(f, 0.02), 0.16, 'triangle', 0.07, null, i * 0.06, 0.4); }); },
     /* v24.10 칠흑의 분노 각성 — 저음 임팩트 + 하강 굉음 + 흑염 스윕 */
     rage: function () { sub(38, 0.95, 0.4); sub(55, 0.55, 0.26, 0.05); noise(0.55, 0.22, 260, 0, 0.65, 'lowpass', 0.7); noise(0.3, 0.16, 1700, 0.05, 0.5, 'bandpass', 1.1); [196, 146.8, 110, 82.4].forEach(function (f, i) { tone(f, 0.5, 'sawtooth', 0.085, f * 0.55, 0.06 + i * 0.09, 0.5); }); tone(880, 0.35, 'triangle', 0.05, 220, 0.1, 0.45); },
+    /* v24.11 스토리 컷신 — 낮은 울림 + 은은한 화음 */
+    cutscene: function () { sub(48, 0.65, 0.3); noise(0.5, 0.12, 1400, 0, 0.3, 'bandpass', 0.9); [196, 293.7, 392].forEach(function (f, i) { tone(f, 0.42, 'triangle', 0.06, null, 0.02 + i * 0.05, 0.4); }); },
     levelup: function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(P(f, 0.02), 0.2, 'triangle', 0.075, null, i * 0.08, 0.3); }); },
     upgrade: function () { [440, 554, 659].forEach(function (f, i) { tone(P(f, 0.03), 0.14, 'triangle', 0.07, null, i * 0.06, 0.15); }); },
     gacha: function () { noise(0.5, 0.12, 2800, 0, 0.4); [392, 523, 659].forEach(function (f, i) { tone(P(f, 0.02), 0.26, 'sine', 0.075, null, i * 0.07, 0.3); }); },
@@ -1523,7 +1640,7 @@ b{font-weight:800;}
       codexClaimed: {},
       gacha: { pity: { character: 0, weapon: 0, armor: 0, skin: 0, stone: 0 }, pulls: { character: 0, weapon: 0, armor: 0, skin: 0, stone: 0 } },
       attendance: { lastDate: null, day: 0, total: 0 },
-      story: { stage: 1, seen: {}, cleared: {} }, defense: { best: 0 }, pvp: { rating: 1000, tickets: 5, lastTicket: Date.now(), wins: 0, losses: 0, log: [] },
+      story: { stage: 1, seen: {}, cleared: {}, cutBoss: {}, cutFinal: {} }, defense: { best: 0 }, pvp: { rating: 1000, tickets: 5, lastTicket: Date.now(), wins: 0, losses: 0, log: [] },
       raid: { clears: 0, bestContrib: 0 }, tower: { floor: 1, best: 0, claimed: {} },
       settings: { muted: false, bgm: 0.55, sfx: 0.85, speed: 1 },
       coupons: {}, weaponTickets: 0,
@@ -1561,6 +1678,8 @@ b{font-weight:800;}
     for (const k in base) if (st[k] == null) st[k] = base[k];
     if (st.story && !st.story.seen) st.story.seen = {};
     if (st.story && !st.story.cleared) st.story.cleared = {};
+    if (st.story && !st.story.cutBoss) st.story.cutBoss = {};
+    if (st.story && !st.story.cutFinal) st.story.cutFinal = {};
     for (const k in base.statsLv) if (st.statsLv[k] == null) st.statsLv[k] = 0;
     for (const k in base.passivesLv) if (st.passivesLv[k] == null) st.passivesLv[k] = 0;
     for (const id in RL.SKILLS) {
@@ -2282,7 +2401,8 @@ b{font-weight:800;}
 </script>
 <script>/* battle.js */
 /* ══════════════════════════════════════════════════════════════
-   라우엘 IDLE v24.10 — 실시간 자동 전투 (Canvas 2D · 2.5 스케일)
+   라우엘 IDLE v24.11 — 실시간 자동 전투 (Canvas 2D · 2.5 스케일)
+   · v24.11: 칠흑의 분노 각성 전용 외형(2포즈) · 알파 실루엣 아웃라인 림 · 적 windup/hit 프레임 · 5-9 숫자 밀도
    · v24.10: 칠흑의 분노(각성) 게이지·변신 · 피격 림 플래시 · 디펜스 아군 안전 여백 · 5-9 숫자 밀도 완화
    · 스프라이트 VFX(슬래시/폭발/서리/마법진/번개/충격파) + 잔상 + 히트스톱(무게별)
    · 공격 포즈 스프라이트(라우엘/세라), 스쿼시&스트레치, 화이트 실루엣 플래시
@@ -2307,8 +2427,10 @@ b{font-weight:800;}
     slayer_atk: 'assets/hero_slayer_atk.png', sorceress_atk: 'assets/hero_sorceress_atk.png',
     slayer_idle2: 'assets/hero_slayer_idle2.png', slayer_run1: 'assets/hero_slayer_run1.png', slayer_run2: 'assets/hero_slayer_run2.png', slayer_run3: 'assets/hero_slayer_run3.png', slayer_run4: 'assets/hero_slayer_run4.png',
     slayer_windup: 'assets/hero_slayer_windup.png', slayer_impact: 'assets/hero_slayer_impact.png', slayer_follow: 'assets/hero_slayer_follow.png', slayer_hit: 'assets/hero_slayer_hit.png',
-    hound_run1: 'assets/mob_hound_run1.png', hound_run2: 'assets/mob_hound_run2.png', hound_run3: 'assets/mob_hound_run3.png', hound_bite: 'assets/mob_hound_bite.png', hound_hit: 'assets/mob_hound_hit.png', hound_death: 'assets/mob_hound_death.png',
-    knight_walk2: 'assets/mob_knight_walk2.png', knight_walk3: 'assets/mob_knight_walk3.png', knight_attack: 'assets/mob_knight_attack.png', knight_attack2: 'assets/mob_knight_attack2.png', knight_hit: 'assets/mob_knight_hit.png', knight_death: 'assets/mob_knight_death.png',
+    /* v24.11: 칠흑의 분노 각성 전용 외형 — 기본 전투 포즈 + 강공 베기 포즈 */
+    slayer_awk: 'assets/hero_slayer_awakened.png', slayer_awk_atk: 'assets/hero_slayer_awakened_atk.png',
+    hound_run1: 'assets/mob_hound_run1.png', hound_run2: 'assets/mob_hound_run2.png', hound_run3: 'assets/mob_hound_run3.png', hound_bite: 'assets/mob_hound_bite.png', hound_hit: 'assets/mob_hound_hit.png', hound_windup: 'assets/mob_hound_windup.png', hound_death: 'assets/mob_hound_death.png',
+    knight_walk2: 'assets/mob_knight_walk2.png', knight_walk3: 'assets/mob_knight_walk3.png', knight_attack: 'assets/mob_knight_attack.png', knight_attack2: 'assets/mob_knight_attack2.png', knight_hit: 'assets/mob_knight_hit.png', knight_windup: 'assets/mob_knight_windup.png', knight_death: 'assets/mob_knight_death.png',
     knight: 'assets/mob_knight.png', hound: 'assets/mob_hound.png', guardian: 'assets/boss_guardian.png', lucifer: 'assets/boss_lucifer.png',
     vfx_slash_fire: 'assets/vfx_slash_fire.png', vfx_slash_gold: 'assets/vfx_slash_gold.png', vfx_explosion: 'assets/vfx_explosion.png',
     vfx_frost: 'assets/vfx_frost.png', vfx_magic_circle: 'assets/vfx_magic_circle.png', vfx_lightning: 'assets/vfx_lightning.png',
@@ -2335,19 +2457,23 @@ b{font-weight:800;}
       idle1: { k: 'slayer', ax: 178 }, idle2: { k: 'slayer_idle2', ax: 232 },
       run: [{ k: 'slayer_run1', ax: 555 }, { k: 'slayer_run2', ax: 448 }, { k: 'slayer_run3', ax: 558 }, { k: 'slayer_run4', ax: 473 }],
       windup: { k: 'slayer_windup', ax: 250 }, strike: { k: 'slayer_atk', ax: 325 }, impact: { k: 'slayer_impact', ax: 343 },
-      follow: { k: 'slayer_follow', ax: 300 }, hit: { k: 'slayer_hit', ax: 277 }
+      follow: { k: 'slayer_follow', ax: 300 }, hit: { k: 'slayer_hit', ax: 277 },
+      /* v24.11 각성(칠흑의 분노) 전용 외형 — 기본 전투 포즈 / 강공 베기 포즈 */
+      awk: { base: { k: 'slayer_awk', ax: 176 }, atk: { k: 'slayer_awk_atk', ax: 311 } }
     }
   };
   const MOB_FR = {
     hound: {
       unit: 400, base: { k: 'hound', ax: 230 }, walkInt: 0.115,
       walk: [{ k: 'hound_run1', ax: 260 }, { k: 'hound_run2', ax: 200 }, { k: 'hound_run3', ax: 253 }],
-      atk: [{ k: 'hound_run1', ax: 260 }, { k: 'hound_bite', ax: 225 }], hit: { k: 'hound_hit', ax: 210 }, death: { k: 'hound_death', ax: 230 }, deathDur: 0.44
+      windup: { k: 'hound_windup', ax: 251 },
+      atk: [{ k: 'hound_run1', ax: 260 }, { k: 'hound_bite', ax: 225 }], hit: { k: 'hound_hit', ax: 221 }, death: { k: 'hound_death', ax: 230 }, deathDur: 0.44
     },
     knight: {
       unit: 470, base: { k: 'knight', ax: 190 }, walkInt: 0.235,
       walk: [{ k: 'knight', ax: 190 }, { k: 'knight_walk2', ax: 190 }, { k: 'knight_walk3', ax: 188 }],
-      atk: [{ k: 'knight_attack', ax: 135 }, { k: 'knight_attack2', ax: 180 }], hit: { k: 'knight_hit', ax: 195 }, death: { k: 'knight_death', ax: 170 }, deathDur: 0.5
+      windup: { k: 'knight_windup', ax: 144 },
+      atk: [{ k: 'knight_attack', ax: 135 }, { k: 'knight_attack2', ax: 180 }], hit: { k: 'knight_hit', ax: 207 }, death: { k: 'knight_death', ax: 170 }, deathDur: 0.5
     }
   };
 
@@ -2358,6 +2484,7 @@ b{font-weight:800;}
   function buildWhites() {
     ['knight', 'hound', 'guardian', 'lucifer', 'slayer', 'sorceress', 'assassin', 'ranger', 'valkyrie', 'slayer_atk', 'sorceress_atk',
       'slayer_idle2', 'slayer_run1', 'slayer_run2', 'slayer_run3', 'slayer_run4', 'slayer_windup', 'slayer_impact', 'slayer_follow', 'slayer_hit',
+      'slayer_awk', 'slayer_awk_atk', 'hound_windup', 'knight_windup',
       'hound_run1', 'hound_run2', 'hound_run3', 'hound_bite', 'hound_hit', 'hound_death', 'knight_walk2', 'knight_walk3', 'knight_attack', 'knight_attack2', 'knight_hit', 'knight_death'].forEach(function (k) {
       const im = IMG[k]; if (!im || !im.naturalWidth) return;
       try {
@@ -2375,6 +2502,50 @@ b{font-weight:800;}
         RK[k] = rk;
       } catch (e) { }
     });
+  }
+
+  /* ── v24.11 알파 실루엣 아웃라인 림 — 스프라이트의 실제 알파 가장자리만 10px(≈화면 1.6px) 두께로 뽑아
+     날렵한 적색/금색 외곽선을 만든다(타원 고리 0). 필요할 때 한 번만 빌드해 캐시. ── */
+  const OUTLINE = {};
+  const OUTLINE_R = 10;
+  function getOutline(k, color) {
+    const key = k + '|' + color;
+    if (OUTLINE[key] !== undefined) return OUTLINE[key];
+    const im = IMG[k];
+    if (!im || !im.naturalWidth) { OUTLINE[key] = null; return null; }
+    try {
+      const w = im.naturalWidth, h = im.naturalHeight, R = OUTLINE_R;
+      /* 색 입힌 실루엣 */
+      const sil = document.createElement('canvas'); sil.width = w; sil.height = h;
+      const sx = sil.getContext('2d'); sx.drawImage(im, 0, 0);
+      sx.globalCompositeOperation = 'source-in'; sx.fillStyle = color; sx.fillRect(0, 0, w, h);
+      /* 바깥으로 R 반경 팽창 */
+      const c = document.createElement('canvas'); c.width = w + R * 2; c.height = h + R * 2;
+      const x = c.getContext('2d');
+      const rings = [[R, 18], [R * 0.74, 14], [R * 0.46, 10], [R * 0.2, 6]];
+      for (let ri = 0; ri < rings.length; ri++) {
+        const rr0 = rings[ri][0], n = rings[ri][1];
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2;
+          x.drawImage(sil, R + Math.cos(a) * rr0, R + Math.sin(a) * rr0);
+        }
+      }
+      /* 내부를 원본 알파로 도려내 링(외곽선)만 남김 */
+      x.globalCompositeOperation = 'destination-out';
+      x.drawImage(im, R, R);
+      OUTLINE[key] = c;
+      return c;
+    } catch (e) { OUTLINE[key] = null; return null; }
+  }
+  /* 아웃라인을 스프라이트와 같은 변환 안에 그린다: 좌상단 = 스프라이트 좌상단 - R*u */
+  function drawOutline(k, color, alpha, drawX, topY, u) {
+    if (alpha <= 0.02) return;
+    const ol = getOutline(k, color); if (!ol) return;
+    const R = OUTLINE_R;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, alpha);
+    ctx.drawImage(ol, drawX - R * u, topY - R * u, ol.width * u, ol.height * u);
+    ctx.restore();
   }
 
   let cv = null, ctx = null, W = 0, H = 0, DPR = 1;
@@ -2583,49 +2754,68 @@ b{font-weight:800;}
   /* ── 텍스트/파티클/FX ── */
   /* v24.8 데미지 숫자 전역 슬롯 충돌 회피 — 부채꼴 아크로 흩어져 서로 겹쳐 뭉치지 않는다
      v24.9b: 2.5 체급에 맞춰 부채꼴 반경 확대(×0.80 of v24.8) — 숫자 간 간격 확보 */
-  const TEXT_FAN = [[0, 0], [-22, -8], [22, -8], [-40, -17], [40, -17], [-12, -30], [12, -30], [-54, 3], [54, 3], [0, -41], [-66, -14], [66, -14], [-32, -39], [32, -39], [-83, 8], [83, 8], [-48, -34], [48, -34], [0, -55], [-99, -3], [99, -3], [-77, -28], [77, -28], [-27, -49], [27, -49], [-114, 9], [114, 9], [-94, -19], [94, -19]];
+  /* v24.11 숫자 슬롯 50개로 확장 — 5마리 밀집 전투에서도 겹침 0 목표(상·하·좌우 다층 부채꼴) */
+  const TEXT_FAN = [
+    [0, 0], [-24, -9], [24, -9], [-46, -19], [46, -19], [0, -27],
+    [-14, -36], [14, -36], [-64, 2], [64, 2], [-80, -22], [80, -22],
+    [0, -50], [-34, -46], [34, -46], [-100, 6], [100, 6], [-56, -40], [56, -40],
+    [-120, -12], [120, -12], [-20, -62], [20, -62], [-96, -34], [96, -34],
+    [-140, 2], [140, 2], [-74, -54], [74, -54], [0, -78], [-44, -72], [44, -72],
+    [-150, -26], [150, -26], [-112, -48], [112, -48], [-24, -90], [24, -90],
+    [-126, 16], [126, 16], [-86, 16], [86, 16], [-160, 14], [160, 14],
+    [-52, -86], [52, -86], [0, -104], [-136, -48], [136, -48]
+  ];
   function textWidth(text, size) {
     let w = 0;
     for (let i = 0; i < text.length; i++) { const c = text.charCodeAt(i); w += (c > 0x2E80 ? size : size * 0.58); }
     return w;
   }
-  function textOverlap(x, y, w, size) {
+  function textOverlap(x, y, w, size, vy, vx) {
     let n = 0;
+    const t = 0.12;
+    const nx = x + (vx || 0) * t, ny = y + (vy == null ? -47 : vy) * t;
     for (let i = S.texts.length - 1; i >= 0; i--) {
       const o = S.texts[i];
+      if (o.life > o.max * 0.85) continue;
       const ow = o.w || 40;
-      if (Math.abs(o.x - x) < (ow + w) * 0.5 + 3 && Math.abs(o.y - y) < Math.max(size, o.size) * 1.12 + 2) n++;
+      const th = Math.max(size, o.size) * 0.98 + 1.5;
+      const tw = (ow + w) * 0.5 + 2.5;
+      const ox = o.x + (o.vx || 0) * t, oy = o.y + (o.vy || 0) * t;
+      if (Math.abs(ox - nx) < tw && Math.abs(oy - ny) < th) { n++; continue; }
+      if (Math.abs(o.x - x) < tw && Math.abs(o.y - y) < th) n++;
     }
     return n;
   }
   function addText(x, y, text, color, size, crit, opt) {
     opt = opt || {};
     size = size || 13;
-    /* v24.10: 5마리 밀집 전투에서 숫자 폭주 완화 — 4명 이상 생존 시 폰트 소폭 축소·상한 제한 */
+    /* v24.11: 5마리 밀집 전투에서 숫자 겹침 0 — 5명 이상 생존 시 폰트 11·상한 30개, 4명 이상 38개 */
     if (opt.fan) {
       let aliveN = 0; for (let i = 0; i < S.enemies.length; i++) if (!S.enemies[i].dead) aliveN++;
-      if (aliveN >= 4) { size = crit ? 17 : Math.min(size, 11.5); if (S.texts.length >= 40) return; }
-      if (S.texts.length >= 56) return;
+      const cap = aliveN >= 5 ? 30 : aliveN >= 4 ? 38 : 56;
+      if (aliveN >= 4) size = crit ? 16 : Math.min(size, 11);
+      if (S.texts.length >= cap) return;
     }
     let px = x, py = y, vx = 0;
     const w = textWidth(text, size);
+    const nvy = crit ? -60 : -47;
     if (opt.fan) {
       let pick = null, bestO = 99;
       for (let i = 0; i < TEXT_FAN.length; i++) {
         const o = TEXT_FAN[i];
-        /* 화면 밖으로 잘리지 않게 좌우 여백 안으로 클램프한 뒤 충돌 검사 */
+        /* 화면 밖으로 잘리지 않게 좌우 여백 안으로 클램프한 뒤 충돌 검사(현재 + 0.12s 뒤 위치 모두) */
         const cx = clamp(x + o[0], w * 0.5 + 6, W - w * 0.5 - 6), cy = y + o[1];
-        const n = textOverlap(cx, cy, w, size);
+        const n = textOverlap(cx, cy, w, size, nvy, (cx - x) * 0.85);
         if (n === 0) { pick = [cx - x, cy - y]; break; }
         if (n < bestO) { bestO = n; pick = [cx - x, cy - y]; }
       }
       if (!pick) pick = [0, 0];
-      px = x + pick[0] + rnd(-2, 2); py = y + pick[1] + rnd(-2, 2);
+      px = x + pick[0] + rnd(-0.6, 0.6); py = y + pick[1] + rnd(-0.6, 0.6);
       px = clamp(px, w * 0.5 + 6, W - w * 0.5 - 6);
       vx = (px - x) * 0.85;                      /* 바깥으로 밀린 숫자는 부채꼴 아크를 그리며 흘러간다 */
     } else {
       /* 고정 라벨도 기존 숫자와 겹치면 위로 비켜 올라간다 */
-      for (let k = 0; k < 5 && textOverlap(x, py, w, size); k++) py -= 18;
+      for (let k = 0; k < 8 && textOverlap(x, py, w, size, nvy, 0); k++) py -= 20;
     }
     S.texts.push({ x: px, y: py, text: text, w: w, color: color || '#fff', size: size, life: 0, max: crit ? 0.95 : 0.72, vy: crit ? -60 : -47, vx: vx, crit: !!crit });
     if (S.texts.length > 70) S.texts.shift();
@@ -3812,7 +4002,7 @@ b{font-weight:800;}
     S.shake = Math.max(S.shake, 3);
     if (S.hero.hp <= 0) {
       S.hero.hp = 0; S.hero.down = (S.mode === 'tower') ? 0 : 2.2;
-      addText(hp.x, hp.y - heroHeight() * 1.6, 'DOWN', '#ff6b7d', 20, true);
+      addText(hp.x, hp.y - heroHeight() * 1.6, 'DOWN', '#ff6b7d', 20, true, {fan: true});
       if (S.mode === 'tower') towerLose();
     }
   }
@@ -4209,22 +4399,31 @@ b{font-weight:800;}
     }
     if (her.atkAnim > 0) {
       const k = 1 - her.atkAnim / Math.max(0.01, her.atkDur);
-      if (k < 0.28) return { k: F.windup.k, ax: F.windup.ax, state: 'windup' };
-      if (k < 0.50) return { k: F.strike.k, ax: F.strike.ax, state: 'strike' };
-      if (F.impact && k < 0.76) return { k: F.impact.k, ax: F.impact.ax, state: 'impact' };
-      return { k: F.follow.k, ax: F.follow.ax, state: 'follow' };
+      if (k < 0.28) return awkify(F, { k: F.windup.k, ax: F.windup.ax, state: 'windup' });
+      if (k < 0.50) return awkify(F, { k: F.strike.k, ax: F.strike.ax, state: 'strike' });
+      if (F.impact && k < 0.76) return awkify(F, { k: F.impact.k, ax: F.impact.ax, state: 'impact' });
+      return awkify(F, { k: F.follow.k, ax: F.follow.ax, state: 'follow' });
     }
     if (her.retT > 0 && her.runActive) {
       const fr = F.run[Math.floor(her.runT) % F.run.length];
-      return { k: fr.k, ax: fr.ax, state: 'run' };
+      return awkify(F, { k: fr.k, ax: fr.ax, state: 'run' });
     }
-    if (her.hurt > 0.16) return { k: F.hit.k, ax: F.hit.ax, state: 'hit' };
+    if (her.hurt > 0.16) return awkify(F, { k: F.hit.k, ax: F.hit.ax, state: 'hit' });
     if (her.runActive) {
       const fr = F.run[Math.floor(her.runT) % F.run.length];
-      return { k: fr.k, ax: fr.ax, state: 'run' };
+      return awkify(F, { k: fr.k, ax: fr.ax, state: 'run' });
     }
     const fr = ((t % 2.6) < 1.85) ? F.idle1 : F.idle2;
-    return { k: fr.k, ax: fr.ax, state: 'idle' };
+    return awkify(F, { k: fr.k, ax: fr.ax, state: 'idle' });
+  }
+  /* v24.11 칠흑의 분노(각성) 10초 — 라우엘 외형을 전용 각성 폼으로 교체.
+     기본 전투 포즈(대기·달리기·피격·훅) → slayer_awk / 강공 베기(strike·impact·follow) → slayer_awk_atk */
+  function awkify(F, r) {
+    if (S.rage.active > 0 && F && F.awk) {
+      if (r.state === 'strike' || r.state === 'impact' || r.state === 'follow') return { k: F.awk.atk.k, ax: F.awk.atk.ax, state: r.state, awk: true };
+      return { k: F.awk.base.k, ax: F.awk.base.ax, state: r.state, awk: true };
+    }
+    return r;
   }
   /* 히어로 스프라이트 키 (레거시 경로용) */
   function heroSpriteKey() {
@@ -4398,10 +4597,6 @@ b{font-weight:800;}
       rg.addColorStop(0.55, 'rgba(180,10,30,' + (0.22 * pulse).toFixed(3) + ')');
       rg.addColorStop(1, 'rgba(20,0,6,0)');
       ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(hx, hy - h * 0.45, h * 0.84, 0, Math.PI * 2); ctx.fill();
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      ctx.strokeStyle = 'rgba(255,80,60,' + (0.55 + 0.35 * pulse).toFixed(3) + ')'; ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.ellipse(hx, hy - h * 0.02, h * (0.34 + 0.03 * pulse), h * 0.12, 0, 0, Math.PI * 2); ctx.stroke();
-      ctx.restore();
     }
     if (S.hero.down > 0) {
       ctx.globalAlpha = 0.35; ctx.font = '800 10px Pretendard, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ff9b7a';
@@ -4424,7 +4619,7 @@ b{font-weight:800;}
       const sc = 1 + (S.hero.burst > 0 ? 0.06 * (S.hero.burst / 0.25) : 0);
       ctx.scale(pose.scx * sc, pose.scy * sc);
       /* v24.7 망토 통일 레이어 — 스프라이트 뒤에 항상 같은 망토를 그려 프레임 불일치 제거 */
-      if (useUnit && id === 'slayer') drawSlayerCape(u, t, f.state, pose, f.k);
+      if (useUnit && id === 'slayer' && !f.awk) drawSlayerCape(u, t, f.state, pose, f.k);
       if (frAge < 0.05 && S.hero._prevF && S.hero._prevF.k !== f.k) {
         const pf = S.hero._prevF, psp = img(pf.k);
         if (psp && psp.complete && psp.naturalWidth) {
@@ -4434,29 +4629,15 @@ b{font-weight:800;}
           ctx.globalAlpha = 1;
         }
       }
-      /* v24.10: 피격 '반투명' 인상 제거 — 스프라이트는 불투명 유지, 스프라이트 뒤 외곽선(림)만 번쩍인다 */
-      const rk = RK[f.k];
+      /* v24.11: 실제 알파 실루엣 기반 아웃라인 림 — 피격·플래시는 적색, 각성 중엔 금색으로 번쩍. 타원 고리/충격파 링 없음 */
       const hurtA = S.hero.hurt > 0 ? Math.min(0.95, S.hero.hurt * 3.0) : 0;
       const flA = S.hero.flash > 0 ? Math.min(0.65, S.hero.flash * 1.4) : 0;
       const rageA = S.rage.active > 0 ? 0.55 + 0.35 * Math.sin(t * 9) : 0;
-      const rimA = Math.max(hurtA, flA, rageA);
-      if (rimA > 0.02 && rk) {
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = rimA;
-        ctx.scale(1.07, 1.055);
-        ctx.drawImage(rk, drawX, -sh + pose.dy, sw, sh);
-        ctx.restore();
-      }
-      ctx.drawImage(sp, drawX, -sh + pose.dy, sw, sh);
-      ctx.restore();
-    }
-    /* v24.10: 피격 순간 짧은 충격파 링 — 림과 함께 한국 번짐 없이 피격을 알린다 */
-    if (S.hero.hurt > 0) {
-      const k = clamp(1 - S.hero.hurt / 0.3, 0, 1);
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      ctx.strokeStyle = 'rgba(255,110,90,' + (0.85 * (1 - k)).toFixed(3) + ')'; ctx.lineWidth = 2.4;
-      const rr0 = h * (0.30 + 0.28 * k);
-      ctx.beginPath(); ctx.ellipse(hx + pose.dx, hy - h * 0.45, rr0 * 0.72, rr0, 0, 0, Math.PI * 2); ctx.stroke();
+      const uu = useUnit ? u : (sh / (sp.naturalHeight || 1));
+      const topY = -sh + pose.dy;
+      if (hurtA > 0.02 || flA > 0.02) drawOutline(f.k, '#ff4238', Math.max(hurtA, flA, rageA > 0.02 ? rageA * 0.55 : 0), drawX, topY, uu);
+      if (rageA > 0.02) drawOutline(f.k, '#ffd166', rageA, drawX, topY, uu);
+      ctx.drawImage(sp, drawX, topY, sw, sh);
       ctx.restore();
     }
     ctx.restore();
@@ -4549,7 +4730,9 @@ b{font-weight:800;}
       if (e.hitT > 0.025) fr = MF.hit;
       else if (e.lunge > 0) {
         const ak = clamp(1 - e.lunge / 0.24, 0, 0.999);
-        fr = MF.atk[Math.min(MF.atk.length - 1, Math.floor(ak * MF.atk.length))];
+        /* v24.11 공격 예고(windup) 전용 프레임 → 타격 프레임. 0.11s 예고–타격 리듬 */
+        if (MF.windup && ak < 0.46) fr = MF.windup;
+        else fr = MF.atk[Math.min(MF.atk.length - 1, Math.floor(ak * MF.atk.length))];
       }
       else if (e.moving) fr = MF.walk[Math.floor((e.walkT || 0) / MF.walkInt) % MF.walk.length];
       else fr = MF.base;
@@ -4565,6 +4748,9 @@ b{font-weight:800;}
         ctx.save();
         ctx.translate(ex + lunge, e.y);
         if (e.moving) ctx.rotate(stride * 0.022);
+        /* v24.11 피격 움츠림 — 뒤로 꺾이며 기우는 반동 */
+        const rec = e.hitT > 0.025 ? Math.sin(clamp(e.hitT / 0.12, 0, 1) * Math.PI) : 0;
+        if (rec > 0.01) { ctx.translate(4 * rec, 0); ctx.rotate(0.09 * rec); }
         ctx.scale(scx * (1 + 0.015 * Math.abs(stride)), scy * (1 - 0.012 * Math.abs(stride)));
         if (frAge < 0.05 && e._prevFr && e._prevFr.k !== fr.k) {
           const psp = img(e._prevFr.k);
@@ -4574,6 +4760,9 @@ b{font-weight:800;}
             ctx.globalAlpha = 1;
           }
         }
+        /* v24.11 피격 순간 적색 실루엣 아웃라인 림 */
+        const hitOl = e.hitT > 0.025 ? Math.min(1, e.hitT / 0.085) : 0;
+        if (hitOl > 0.02) drawOutline(fr.k, '#ff4238', hitOl * 0.9, -fr.ax * u, -sh + bobY, u);
         ctx.drawImage(sp, -fr.ax * u, -sh + bobY, sw, sh);
         const wm = HILITE[fr.k] || HILITE[e.kind];
         if (e.flash > 0 && wm) {
@@ -5123,6 +5312,7 @@ b{font-weight:800;}
   U.openStory = function (ch, kind, cb) {
     const s = RL.STORY[ch - 1]; if (!s) return;
     const lines = s[kind] || []; if (!lines.length) { if (cb) cb(); return; }
+    if (cutState) closeCutscene(true);
     storyState = { lines: lines, idx: 0, cb: cb || null, ch: ch, kind: kind };
     $('storyDlg').classList.remove('hidden');
     /* 대사창이 열리면 배너·토스트는 가린다(장면 순서: 배너→전투→격파→대사→보상) */
@@ -5151,7 +5341,7 @@ b{font-weight:800;}
     U._paused = false;
     A.sfx('ui');
     if (cb) { try { cb(skipped); } catch (e) { } }
-    setTimeout(function () { pumpStory(); if (!storyState) flushToast(); }, 180);
+    setTimeout(function () { pumpStory(); if (!storyState) flushToast(); if (!storyState && cutPending) { const p = cutPending; cutPending = null; startCutscene(p); } }, 180);
   }
   function maybeStoryIntro() {
     if (B.S.mode !== 'story') return;
@@ -5159,9 +5349,59 @@ b{font-weight:800;}
     const sg = ((stage - 1) % 10) + 1;
     const ch = Math.min(RL.CHAPTERS.length, Math.floor((stage - 1) / 10) + 1);
     if (sg === 1 && !G.state.story.seen[ch]) {
-      queueStory(ch, 'intro', function () { G.state.story.seen[ch] = 1; G.save(); });
+      /* v24.11: 챕터 시작은 논블로킹 컷신(전투를 멈추지 않음) — 2~3줄 자동 진행·스킵 가능 */
+      U.playCutscene(ch, 'intro', function () { G.state.story.seen[ch] = 1; G.save(); });
     }
   }
+
+  /* ── v24.11 스토리 챕터 컷신 — 초상화 + 핵심 대사 2~3줄, 논블로킹(전투 계속)·스킵·클릭 진행 ── */
+  let cutState = null, cutPending = null, cutTimer = null;
+  const CUT_LINE_MS = 3200;
+  function renderCutLine() {
+    if (!cutState) return;
+    const l = cutState.lines[cutState.idx];
+    const c = RL.STORY_CHARS[l.who] || RL.STORY_CHARS.slayer;
+    const cs = $('cutscene');
+    $('csImg').src = c.img; $('csName').textContent = c.name; $('csName').style.color = c.color;
+    $('csRole').textContent = c.title;
+    $('csText').textContent = l.text;
+    $('csText').style.animation = 'none'; void $('csText').offsetWidth; $('csText').style.animation = '';
+    $('csDots').innerHTML = cutState.lines.map(function (_, i) { return '<i class="' + (i === cutState.idx ? 'on' : i < cutState.idx ? 'done' : '') + '"></i>'; }).join('');
+    $('csKicker').textContent = cutState.opts.kicker || ('CH.' + cutState.ch + ' · ' + (RL.CHAPTERS[cutState.ch - 1].name || ''));
+    $('csTitle').textContent = cutState.opts.title || (cutState.kind === 'intro' ? 'CHAPTER ' + cutState.ch : cutState.kind === 'final' ? 'FINAL BOSS' : 'BOSS');
+    $('csNext').textContent = cutState.idx === cutState.lines.length - 1 ? '닫기' : '다음 ▸';
+    cs.classList.remove('hidden');
+    cs.classList.toggle('boss', cutState.kind === 'boss' || cutState.kind === 'final');
+    cs.classList.toggle('final', cutState.kind === 'final');
+    const pf = $('csProgFill'); pf.style.animation = 'none'; void pf.offsetWidth; pf.style.animation = 'csFill ' + CUT_LINE_MS + 'ms linear both';
+    clearTimeout(cutTimer);
+    cutTimer = setTimeout(nextCutLine, CUT_LINE_MS);
+  }
+  function nextCutLine() {
+    if (!cutState) return;
+    if (cutState.idx < cutState.lines.length - 1) { cutState.idx++; A.sfx('ui'); renderCutLine(); return; }
+    closeCutscene(false);
+  }
+  function closeCutscene(skipped) {
+    if (!cutState) return;
+    const cb = cutState.cb; cutState = null; clearTimeout(cutTimer);
+    $('cutscene').classList.add('hidden');
+    if (cb) { try { cb(skipped); } catch (e) { } }
+    if (cutPending) { const p = cutPending; cutPending = null; startCutscene(p); }
+  }
+  function startCutscene(o) { cutState = o; A.sfx('cutscene'); renderCutLine(); }
+  U.playCutscene = function (ch, kind, cb, opts) {
+    const s = RL.STORY[ch - 1]; if (!s) return;
+    const lines = s[kind] || []; if (!lines.length) { if (cb) { try { cb(); } catch (e) { } } return; }
+    const o = { ch: ch, kind: kind, lines: lines, idx: 0, cb: cb || null, opts: opts || {} };
+    /* 막는 대사창(엔딩)이 떠 있으면 닫힌 뒤에 컷신을 재생 */
+    if (storyState) { cutPending = o; return; }
+    if (cutState) closeCutscene(true);
+    startCutscene(o);
+  };
+  U.cutInfo = function () {
+    return cutState ? { active: true, ch: cutState.ch, kind: cutState.kind, idx: cutState.idx, n: cutState.lines.length, text: cutState.lines[cutState.idx].text, who: cutState.lines[cutState.idx].who } : { active: false };
+  };
 
   function updateRageBtn(snap) {
     const r = snap.rage; const btn = $('rageBtn'), badge = $('rageBadge'), txt = $('rageTxt');
@@ -5736,6 +5976,7 @@ b{font-weight:800;}
           '<div class="st-sub">' + s.sub + '</div>' +
           '<p>' + (unlocked ? s.synopsis : '이전 챕터를 클리어하면 공개되는 기록입니다.') + '</p>' +
           (unlocked ? '<div class="st-acts"><button class="btn ghost sm" type="button" data-act="story-view" data-ch="' + s.ch + '" data-kind="intro">프롤로그 다시 보기</button>' +
+            (s.boss ? '<button class="btn ghost sm" type="button" data-act="story-view" data-ch="' + s.ch + '" data-kind="boss">보스 컷신 다시 보기</button>' : '') +
             (cleared ? '<button class="btn ghost sm" type="button" data-act="story-view" data-ch="' + s.ch + '" data-kind="end">엔딩 다시 보기</button>' : '') + '</div>' : '') +
           '</div>';
       }).join('');
@@ -6191,7 +6432,7 @@ b{font-weight:800;}
         if (!G.state.story.seen[nch]) {
           /* 보스 엔딩 대사(0.52s 뒤)가 먼저 뜨도록 다음 챕터 프롤로그는 살짝 늦게 큐잉 */
           setTimeout(function () {
-            if (B.S.mode === 'story') queueStory(nch, 'intro', function () { G.state.story.seen[nch] = 1; G.save(); });
+            if (B.S.mode === 'story') U.playCutscene(nch, 'intro', function () { G.state.story.seen[nch] = 1; G.save(); });
           }, 720);
         }
       }
@@ -6199,6 +6440,15 @@ b{font-weight:800;}
     B.hooks.onBossEnter = function (d) {
       const kicker = d.sg === 10 ? 'FINAL BOSS · 마왕' : 'BOSS STAGE';
       enqueueBanner({ type: 'boss', o: { kicker: kicker, title: 'STAGE ' + d.ch + '-' + d.sg, sub: d.name + ' 등장!' }, dur: 1900 });
+      /* v24.11: 챕터 보스 진입 시 논블로킹 극적 컷신 — 챕터당 1회(중간 보스 sg5 / 마왕 sg10) */
+      const st = G.state.story;
+      if (d.sg === 5 && !st.cutBoss[d.ch]) {
+        st.cutBoss[d.ch] = 1; G.save();
+        setTimeout(function () { if (B.S.mode === 'story') U.playCutscene(d.ch, 'boss', null, { kicker: 'CH.' + d.ch + ' · ' + RL.CHAPTERS[d.ch - 1].name, title: 'BOSS ENCOUNTER' }); }, 1980);
+      } else if (d.sg === 10 && !st.cutFinal[d.ch]) {
+        st.cutFinal[d.ch] = 1; G.save();
+        setTimeout(function () { if (B.S.mode === 'story') U.playCutscene(d.ch, 'final', null, { kicker: 'CH.' + d.ch + ' · ' + RL.CHAPTERS[d.ch - 1].name, title: 'FINAL BOSS · 마왕 루시퍼' }); }, 1980);
+      }
     };
     B.hooks.onStoryBossKill = function (d) {
       if (d.sg === 10 && !G.state.story.cleared[d.ch]) {
@@ -6320,6 +6570,8 @@ b{font-weight:800;}
     });
     $('sdNext').addEventListener('click', function (e) { e.stopPropagation(); advanceStory(); });
     $('sdSkip').addEventListener('click', function (e) { e.stopPropagation(); closeStory(true); });
+    $('csNext').addEventListener('click', function (e) { e.stopPropagation(); nextCutLine(); });
+    $('csSkip').addEventListener('click', function (e) { e.stopPropagation(); closeCutscene(true); });
     $('storyDlg').addEventListener('click', function (e) { if (e.target === $('storyDlg')) advanceStory(); });
     $('skillDock').addEventListener('click', function (e) {
       const b = e.target.closest('button[data-sk]'); if (!b) return;
