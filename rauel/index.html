@@ -3543,7 +3543,7 @@ body.v22-boss-on #v16Combo{ top:calc(50px + var(--safe-t)) !important; }
       <button id="btnHp" class="pbtn potion pot-hp"><span class="pot-ico" id="hpPotIco"></span><b id="hpPotN">0</b><em class="pot-key">Q</em><i class="pot-cd" id="hpPotCd"></i></button>
       <button id="btnSp" class="pbtn potion pot-sp"><span class="pot-ico" id="spPotIco"></span><b id="spPotN">0</b><em class="pot-key">E</em><i class="pot-cd" id="spPotCd"></i></button>
     </div>
-    <button id="actBtn" class="pbtn act-float hidden"><span>▼</span><b class="act-key">R</b></button>
+    <button id="actBtn" class="pbtn act-float hidden"><span>▼</span></button>
     <!-- v22.2: 동료·TAG 궁극기 HUD 제거(단독 전투 화면) -->
   </div>
 
@@ -7907,6 +7907,8 @@ window.Z = window.Z || {};
     }
     if (m.bossZone) G.startBossGauntlet();
     if (m.endless) { G.abyss.floor = Math.max(1, (p.abyssMax || 0)); G.startAbyssWave(); }
+    /* v23.1d: 차원문 자동 진입 래치 — 새 지역 스폰 직후 포탈 옆에서 즉시 재진입하지 않도록 리셋 */
+    G._portalLatch = true; G._portalCool = (G.time || 0) + 1.2;
     if (Z.Audio) Z.Audio.setZone(id);
     if (!silent) G.save();
     if (G.hooks.zone) G.hooks.zone(id);
@@ -8867,12 +8869,54 @@ window.Z = window.Z || {};
       if (n.role === 'quest' && G.hooks.quests) G.hooks.quests();
       if (n.role === 'pelia' && G.hooks.pelia) G.hooks.pelia();
     } else {
-      if (it.obj.to === 'SELECT') {
-        if (G.hooks.zoneSelect) G.hooks.zoneSelect();
-      } else {
-        G.enterZone(it.obj.to, null, null, false);
-      }
+      G.usePortal(it.obj);
     }
+  };
+
+  /* v23.1d: 차원문 자동 입장 — 반경 안으로 들어가면 R 없이 자동으로 이동.
+     연결된 던전이 1개면 즉시 이동, 2개 이상(SELECT 포탈 + 해금 2개 이상)이면 던전 선택창 모달. */
+  G.PORTAL_AUTO_R = 24;
+  G.portalTargets = function (pt) {
+    if (!pt) return [];
+    if (pt.to && pt.to !== 'SELECT') return [pt.to];
+    const p = G.p, out = [], zs = Z.ZONES || {};
+    for (const id in zs) {
+      const z = zs[id];
+      if (!z || id === 'village' || z.kind === 'town') continue;
+      if (p && p.lv < (z.gate || 1)) continue;
+      out.push(id);
+    }
+    return out;
+  };
+  G.usePortal = function (pt) {
+    if (!pt) return;
+    const tg = G.portalTargets(pt);
+    if (tg.length === 1 && tg[0] !== 'SELECT') {
+      G.enterZone(tg[0], null, null, false);
+    } else if (G.hooks.zoneSelect) {
+      /* 2개 이상(또는 해금 0개) → 자동 진입 직후 던전 선택창 모달 */
+      G.hooks.zoneSelect();
+    }
+  };
+  G.updatePortalAuto = function () {
+    const p = G.p;
+    if (!p || !G.portals || !G.portals.length) return;
+    if (G.mode !== 'play') return;
+    if (p.dead || p.state === 'dead' || p.hp <= 0) return;
+    let inside = null;
+    const R = G.PORTAL_AUTO_R;
+    for (let i = 0; i < G.portals.length; i++) {
+      const pt = G.portals[i];
+      const dx = p.x - pt.x, dy = p.y - pt.y;
+      if (dx * dx + dy * dy <= R * R) { inside = pt; break; }
+    }
+    if (!inside) { G._portalLatch = false; return; }   /* 반경 밖으로 나가면 재진입 허용 */
+    if (G._portalLatch) return;
+    if (G._portalCool && (G.time || 0) < G._portalCool) return;
+    if (G.hooks && G.hooks.dialogOpen && G.hooks.dialogOpen()) return;
+    G._portalLatch = true;
+    G._portalCool = (G.time || 0) + 0.8;
+    G.usePortal(inside);
   };
 
   /* ───────── 이동 ───────── */
@@ -9019,6 +9063,8 @@ window.Z = window.Z || {};
     G.updatePickups(dt);
     G.updateFx(dt);
     G.updateCamera(dt);
+    // v23.1d: 차원문 앞으로 걸어가면 자동 입장(다중 던전이면 선택창)
+    if (G.updatePortalAuto) G.updatePortalAuto();
     // 스폰 유지
     G.updateSpawns(dt);
     if (Z.Net) Z.Net.tick(dt);
@@ -21500,6 +21546,52 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
      트랙 매핑: village→테마1(새벽의 루멘), forest/ruins/peak→테마2(모험), abyss/castle→테마3(칠흑), boss→테마4(최종 보스) */
   const ORCH_RES = { village: 'bgm_village', forest: 'bgm_field', ruins: 'bgm_field', peak: 'bgm_field', abyss: 'bgm_dark', castle: 'bgm_dark', boss: 'bgm_boss', worldboss: 'bgm_boss' };
   const ORCH = { cur: null, id: null, old: null, want: false, timer: null };
+  /* v23.1d: BGM 단일 인스턴스 보장 — 재생 중인 BGM Audio 는 항상 최대 1개.
+     기존 구현은 크로스페이드 중 ORCH.old 가 다시 덮어써지면 이전 old 가 pause 없이 남아
+     두 트랙이 겹쳐 재생됐다. 모든 BGM Audio 를 ORCH_ALL 에 등록하고 새 트랙 재생 전
+     나머지를 반드시 pause + currentTime=0 + 참조 해제한다. */
+  const ORCH_ALL = [];
+  function orchRegister(a) {
+    if (!a) return;
+    ORCH_ALL.push(a);
+    if (ORCH_ALL.length > 10) {
+      for (let i = ORCH_ALL.length - 1; i >= 0 && ORCH_ALL.length > 6; i--) {
+        const x = ORCH_ALL[i];
+        if (x !== ORCH.cur && x.paused) ORCH_ALL.splice(i, 1);
+      }
+    }
+  }
+  function orchKill(a) {
+    if (!a) return;
+    try { a.pause(); } catch (e) { }
+    try { a.currentTime = 0; } catch (e) { }
+    try { a.onended = null; a.onerror = null; } catch (e) { }
+    const i = ORCH_ALL.indexOf(a);
+    if (i >= 0) ORCH_ALL.splice(i, 1);
+  }
+  function orchKillAllExcept(keep) {
+    for (let i = ORCH_ALL.length - 1; i >= 0; i--) {
+      const a = ORCH_ALL[i];
+      if (a !== keep) orchKill(a);
+    }
+    if (ORCH.old && ORCH.old !== keep) orchKill(ORCH.old);
+    ORCH.old = null;
+    try { if (A.bgm && A.bgm !== keep && !A.bgm.paused) A.bgm.pause(); } catch (e) { }
+  }
+  function orchActiveCount() {
+    let n = 0;
+    for (let i = 0; i < ORCH_ALL.length; i++) {
+      try { if (!ORCH_ALL[i].paused && !ORCH_ALL[i].ended) n++; } catch (e) { }
+    }
+    try { if (A.bgm && !A.bgm.paused && A.bgm.src) n++; } catch (e) { }
+    return n;
+  }
+  V.bgmActiveCount = orchActiveCount;
+  V.bgmInfo = function () {
+    return { id: ORCH.id, active: orchActiveCount(), total: ORCH_ALL.length,
+      curPaused: ORCH.cur ? !!ORCH.cur.paused : null, curVol: ORCH.cur ? +(ORCH.cur.volume || 0).toFixed(3) : 0,
+      curTime: ORCH.cur ? +(ORCH.cur.currentTime || 0).toFixed(2) : 0, want: !!ORCH.want, hidden: !!document.hidden };
+  };
   function orchVol() {
     if (muted || A.enabled === false || A.musicOn === false) return 0;
     const ducked = !!(V._duckUntil && ctx && ctx.currentTime < V._duckUntil);
@@ -21507,7 +21599,7 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
     return Math.max(0, Math.min(1, base * (ducked ? 0.34 : 1)));
   }
   function orchEase() {
-    const tgt = ORCH.want ? orchVol() : 0;
+    const tgt = (ORCH.want && !document.hidden) ? orchVol() : 0;
     let busy = false;
     if (ORCH.cur) {
       try {
@@ -21515,42 +21607,55 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
         const nv = Math.abs(tgt - cv) < 0.006 ? tgt : cv + (tgt - cv) * 0.16;
         ORCH.cur.volume = Math.max(0, Math.min(1, nv));
         if (Math.abs(tgt - ORCH.cur.volume) > 0.012) busy = true;
-      } catch (e) { }
-    }
-    if (ORCH.old) {
-      try {
-        const nv = Math.max(0, ORCH.old.volume * 0.80 - 0.012);
-        ORCH.old.volume = nv;
-        if (nv <= 0.015) { try { ORCH.old.pause(); } catch (e) { } ORCH.old = null; }
-        else busy = true;
-      } catch (e) { ORCH.old = null; }
+        if (!ORCH.want || document.hidden) {
+          if (ORCH.cur.volume <= 0.02) { orchKill(ORCH.cur); ORCH.cur = null; ORCH.id = null; }
+          else busy = true;
+        }
+      } catch (e) { ORCH.cur = null; ORCH.id = null; }
     }
     if (!busy && ORCH.timer) { clearInterval(ORCH.timer); ORCH.timer = null; }
   }
   function orchKick() { if (!ORCH.timer) ORCH.timer = setInterval(orchEase, 45); }
+  /* 워치독: 어떤 경로로도 2개 이상의 BGM 이 동시에 재생되지 않도록 재생 중인 나머지를 즉시 정지 */
+  function orchEnforceSingle() {
+    const keep = ORCH.cur;
+    for (let i = ORCH_ALL.length - 1; i >= 0; i--) {
+      const a = ORCH_ALL[i];
+      if (a === keep) continue;
+      try { if (!a.paused) orchKill(a); } catch (e) { }
+    }
+    try { if (A.bgm && A.bgm !== keep && !A.bgm.paused) A.bgm.pause(); } catch (e) { }
+  }
   function orchPlay(trackId, fade) {
     if (typeof Audio === 'undefined') return;
     const file = ORCH_RES[trackId] || 'bgm_field';
     ORCH.want = true;
     if (ORCH.id === file && ORCH.cur) {
-      if (ORCH.cur.paused) { try { const pr = ORCH.cur.play(); if (pr && pr.catch) pr.catch(function () { }); } catch (e) { } }
+      orchEnforceSingle();
+      if (ORCH.cur.paused && !document.hidden) { try { const pr = ORCH.cur.play(); if (pr && pr.catch) pr.catch(function () { }); } catch (e) { } }
       orchKick(); return;
     }
     try {
-      if (ORCH.cur) ORCH.old = ORCH.cur;
+      /* 이전 BGM 은 새 트랙을 만들기 전에 완전히 정지 — 활성 BGM 은 항상 1개 */
+      orchKillAllExcept(null);
+      ORCH.cur = null; ORCH.id = null;
       const a = (Z.Assets && Z.Assets.bindAudio) ? Z.Assets.bindAudio(new Audio(), 'audio/' + file + '.mp3') : new Audio('audio/' + file + '.mp3');
       a.loop = true; a.preload = 'auto'; a.volume = 0.001;
       try { a.setAttribute('playsinline', ''); } catch (e) { }
-      const pr = a.play(); if (pr && pr.catch) pr.catch(function () { });
+      orchRegister(a);
       ORCH.cur = a; ORCH.id = file;
       STATS.trackLog.push({ orch: file, track: trackId, ms: nowMs() });
       if (STATS.trackLog.length > 60) STATS.trackLog.shift();
+      if (document.hidden) { try { a.pause(); } catch (e) { } return; }
+      const pr = a.play(); if (pr && pr.catch) pr.catch(function () { });
     } catch (e) { }
     orchKick();
   }
   function orchPause() { ORCH.want = false; orchKick(); }
   function orchResume() {
-    if (ORCH.want && ORCH.cur && ORCH.cur.paused) {
+    if (document.hidden) return;
+    orchEnforceSingle();
+    if (ORCH.want && ORCH.cur && ORCH.cur.paused && A.enabled && A.musicOn !== false) {
       try { const pr = ORCH.cur.play(); if (pr && pr.catch) pr.catch(function () { }); } catch (e) { }
     }
   }
@@ -21638,6 +21743,7 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
   }
   function musicTick() {
     if (!ctx || !Music.playing || !Music.cur) return;
+    orchEnforceSingle();
     const rt = Music.cur;
     if (!rt || rt.stopped) return;
     const stepDur = rt.stepDur;
@@ -21805,7 +21911,8 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
 
   let didSilent = false;
   A.init = function () {
-    try { if (A.prepareBgm) A.prepareBgm(); } catch (e) { }
+    /* v23.1d: 구 audio.js 의 A.bgm(제2의 BGM 채널)은 사용하지 않는다 — 오케스트라 단일 채널로 통합 */
+    try { if (A.bgm) { A.bgm.pause(); A.bgm.src = ''; A.bgm = null; } } catch (e) { }
     if (!A.supported()) { V._mode = 'file'; return; }
     if (!ctx) { if (!buildGraph()) return; }
     V.unlocked = true;
@@ -21867,6 +21974,19 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
     return A.enabled;
   };
   A.tick = function () { V.tick(); };
+  /* v23.1d: 구 BGM 파사드를 오케스트라 단일 채널로 연결(제2 채널 생성 금지) */
+  A.prepareBgm = function () { };
+  A.playBgm = function () { if (A.enabled && A.musicOn !== false) orchPlay(V._zoneTrack || 'village', 0.4); };
+  A.bgmActiveCount = orchActiveCount;
+  A.bgmInfo = V.bgmInfo;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      if (ORCH.cur) { try { ORCH.cur.pause(); } catch (e) { } }
+      orchEnforceSingle();
+    } else if (ORCH.want && A.enabled && A.musicOn !== false) {
+      orchResume(); orchKick();
+    }
+  });
 
   /* 볼륨·음소거 */
   V.setVolume = function (bus, v) {
