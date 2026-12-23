@@ -1048,6 +1048,13 @@ html,body{background:var(--bg);}
 /* ── 아이콘 광택(1020·채도) ── */
 img.ico-img{filter:saturate(1.14) brightness(1.06);}
 
+/* ── v25.0b: 클로드 1차 채점 즉시 보완 ── */
+.gacha-hero .gh-top .pill{background:rgba(22,10,72,.72); border-color:rgba(255,255,255,.34); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); color:#fff;}
+.gacha-hero > img{-webkit-mask-image:linear-gradient(90deg, transparent 0%, #000 16%); mask-image:linear-gradient(90deg, transparent 0%, #000 16%);}
+img.ico-img{filter:none;}
+.sk-btn .ico-img{filter:brightness(1.04) saturate(1.06);}
+.sk-btn .sk-lv{box-shadow:0 0 6px rgba(79,232,255,.6);}
+
 </style>
 </head>
 <body>
@@ -1187,7 +1194,7 @@ img.ico-img{filter:saturate(1.14) brightness(1.06);}
 (function () {
   'use strict';
   const RL = window.RL = window.RL || {};
-  RL.VERSION = '25.0';   /* v25.0 — 1020 Neo-Anime Pop-Fantasy 리부트 */
+  RL.VERSION = '25.0b';   /* v25.0b — 1020 Neo-Anime Pop-Fantasy 리부트 + 아이콘 49종·숫자 확대·세로 카메라 당김 */
 
   /* ── 등급 ── */
   RL.RARITY = {
@@ -3093,7 +3100,8 @@ img.ico-img{filter:saturate(1.14) brightness(1.06);}
     if (opt.fan) {
       let aliveN = 0; for (let i = 0; i < S.enemies.length; i++) if (!S.enemies[i].dead) aliveN++;
       const cap = aliveN >= 5 ? 30 : aliveN >= 4 ? 38 : 56;
-      if (aliveN >= 4) size = crit ? 16 : Math.min(size, 11);
+      if (aliveN >= 5) size = crit ? 18 : Math.min(size, 12);
+      else if (aliveN >= 4) size = crit ? 18 : Math.min(size, 12);   /* v25.0b: 작은 숫자 11→13/14(클로드 지적: 밝은 배경에 묻힘) */
       if (S.texts.length >= cap) return;
     }
     let px = x, py = y, vx = 0;
@@ -3380,7 +3388,7 @@ img.ico-img{filter:saturate(1.14) brightness(1.06);}
     if (e._tn == null || S.t - e._tt > 0.5) e._tn = 0;
     e._tt = S.t; const slot = e._tn++;
     const ths = drawHeight(e);
-    addText(e.x, e.y - ths * 0.86, (crit ? '✦ ' : '') + fmt(dmg), col, crit ? 20 : (opt.size || 13), crit, {fan: true});
+    addText(e.x, e.y - ths * 0.86, (crit ? '✦ ' : '') + fmt(dmg), col, crit ? 22 : (opt.size || 15), crit, {fan: true});
     burst(e.x, e.y - drawHeight(e) * 0.4, opt.color || (crit ? '#ffe066' : '#ffffff'), crit ? 9 : 4, 150, crit ? 4 : 3);
     if (!opt.noChain) addChain(crit ? 4.5 : 2.5);
     addRage(crit ? 3.4 : 1.9);
@@ -3700,7 +3708,7 @@ img.ico-img{filter:saturate(1.14) brightness(1.06);}
       dmg = Math.max(1, Math.round(dmg));
       r.hp -= dmg; r.flash = 0.9; r.hitT = 0.12; r.kx = 10;
       r._hit = { x: r.x + rnd(-0.2, 0.2) * heroHeight() * 0.5, y: r.y - heroHeight() * rnd(0.42, 0.66), t0: S.t, crit: !!crit };
-      addText(r.x, r.y - heroHeight() * 1.35, (crit ? '✦ ' : '') + fmt(dmg), crit ? '#ffe066' : sk.color, sk.ult ? 24 : 16, true, {fan: true});
+      addText(r.x, r.y - heroHeight() * 1.35, (crit ? '✦ ' : '') + fmt(dmg), crit ? '#ffe066' : sk.color, sk.ult ? 27 : 18, true, {fan: true});
       burst(r.x, r.y - heroHeight() * 0.7, sk.color, sk.ult ? 24 : 10, 220, 4.5);
       hitstop(sk.ult ? 0.09 : 0.05);
       if (RL.Audio) RL.Audio.sfx('crit');
@@ -3730,7 +3738,7 @@ img.ico-img{filter:saturate(1.14) brightness(1.06);}
       dmg = Math.max(1, Math.round(dmg));
       r.hp -= dmg; r.flash = 0.9; r.hitT = 0.12;
       r._hit = { x: r.x + rnd(-0.2, 0.2) * heroHeight() * 0.5, y: r.y - heroHeight() * rnd(0.42, 0.66), t0: S.t, crit: true };
-      addText(r.x, r.y - heroHeight() * 1.45, '✦ ' + fmt(dmg), '#ffe066', 26, true, {fan: true});
+      addText(r.x, r.y - heroHeight() * 1.45, '✦ ' + fmt(dmg), '#ffe066', 27, true, {fan: true});
       burst(r.x, r.y - heroHeight() * 0.7, '#ffe066', 30, 300, 5);
       if (r.hp <= 0 && !r.dead) { r.dead = true; endPvp(true); }
     });
@@ -3770,7 +3778,7 @@ img.ico-img{filter:saturate(1.14) brightness(1.06);}
         const dmg = Math.max(1, Math.round(r.atk * 1.35 * (S.gap > 0 ? RL.gapIn(S.gap) : 1)));
         S.hero.hp -= dmg; S.hero.hurt = 0.3; S.hero.knock = -12; S.hero.flash = 0.4;
         addRage(5);
-        addText(heroPos().x, heroGroundY() - heroHeight() * 1.3, '-' + fmt(dmg), '#ff6b7d', 14, true, {fan: true});
+        addText(heroPos().x, heroGroundY() - heroHeight() * 1.3, '-' + fmt(dmg), '#ff6b7d', 15, true, {fan: true});
         addFx(rc.fx === 'frost' ? 'vfx_frost' : (rc.fx === 'bolt' ? 'vfx_lightning' : 'vfx_explosion'), heroPos().x, heroGroundY() - heroHeight() * 0.45, { size: 230, s0: 0.45, s1: 1.15, max: 0.34 });
         addFx('vfx_shockwave', heroPos().x, heroGroundY() - heroHeight() * 0.45, { size: 230, s0: 0.3, s1: 1.2, max: 0.34 });
         S.shake = Math.max(S.shake, 8); S.flash = Math.max(S.flash, 0.16);
@@ -3856,7 +3864,7 @@ img.ico-img{filter:saturate(1.14) brightness(1.06);}
           const ap = allyPos(i);
           const col = i === 0 ? '#8a86ff' : '#5fd6a2';
           S.projectiles.push({ kind: i === 0 ? 'orb' : 'arrow', x: ap.x + heroHeight() * 0.10, y: ap.y - heroHeight() * 0.40, tx: e.x + rnd(-30, 30), ty: e.y - drawHeight(e) * rnd(0.35, 0.6), t: 0, dur: 0.24, color: col, dmg: 0, allyFx: true, size: i === 0 ? 11 : 6 });
-          addText(e.x, e.y - drawHeight(e) * 0.80, fmt(d), col, 11.5, false, {fan: true});
+          addText(e.x, e.y - drawHeight(e) * 0.80, fmt(d), col, 12.5, false, {fan: true});
           if (e.hp <= 0 && !e.dead) { e.dead = true; endRaid(true); return; }
         }
       }
@@ -4285,7 +4293,7 @@ img.ico-img{filter:saturate(1.14) brightness(1.06);}
     target._hit = { x: target.x + rnd(-0.16, 0.16) * heroHeight() * 0.5, y: target.y - heroHeight() * rnd(0.45, 0.66), t0: S.t, crit: !!crit };
     if (target._tn == null || S.t - target._tt > 0.5) target._tn = 0;
     target._tt = S.t; const tslot = target._tn++;
-    addText(target.x, target.y - heroHeight() * 1.35, (crit ? '✦ ' : '') + fmt(dmg), crit ? '#ffe066' : '#fff', crit ? 20 : 13, crit, {fan: true});
+    addText(target.x, target.y - heroHeight() * 1.35, (crit ? '✦ ' : '') + fmt(dmg), crit ? '#ffe066' : '#fff', crit ? 22 : 15, crit, {fan: true});
     burst(target.x, target.y - heroHeight() * 0.7, crit ? '#ffe066' : '#ffffff', crit ? 8 : 4, 150, 3.5);
     if (RL.Audio) RL.Audio.sfx(crit ? 'crit' : 'hit');
     if (crit) S.shake = Math.max(S.shake, 5);
@@ -4301,7 +4309,7 @@ img.ico-img{filter:saturate(1.14) brightness(1.06);}
     if (S.gap > 0) dmg = Math.max(1, Math.round(dmg * RL.gapIn(S.gap)));
     S.hero.hp -= dmg; S.hero.hurt = 0.3; S.hero.knock = -11;
     addRage(4.5);
-    addText(hp.x, hp.y - heroHeight() * 1.35, '-' + fmt(dmg), '#ff6b7d', 13, false, {fan: true});
+    addText(hp.x, hp.y - heroHeight() * 1.35, '-' + fmt(dmg), '#ff6b7d', 14, false, {fan: true});
     if (RL.Audio) RL.Audio.sfx('hurt');
     S.shake = Math.max(S.shake, 3);
     if (S.hero.hp <= 0) {
@@ -4475,16 +4483,19 @@ img.ico-img{filter:saturate(1.14) brightness(1.06);}
     const bgi = img(S.bg);
     ctx.clearRect(0, 0, W, H);
     if (bgi && bgi.complete && bgi.naturalWidth) {
-      const zoom = 1.07;
+      /* v25.0b: 세로형은 카메라를 당겨(배경 줌 1.30) 지평선을 0.52H로 올림 — 넓은 빈 하늘 축소(캐릭터 크기 CHAR_K=0.50 유지) */
+      const portraitCam = (W < H && H > 600);
+      const zoom = portraitCam ? 1.30 : 1.07;
       const px = Math.sin(t * 0.18) * 10 - 8;
       const sw = bgi.naturalWidth, sh = bgi.naturalHeight;
       const scale = Math.max(W / sw, H / sh) * zoom;
       const dw = sw * scale, dh = sh * scale;
-      const dx = (W - dw) / 2 + px, dy = (H - dh) / 2 - H * 0.02;
+      const dx = (W - dw) / 2 + px;
+      const dy = portraitCam ? (H * 0.52 - 0.65 * dh) : ((H - dh) / 2 - H * 0.02);
       ctx.drawImage(bgi, dx, dy, dw, dh);
     } else { ctx.fillStyle = '#0a0e22'; ctx.fillRect(0, 0, W, H); }
     let g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, 'rgba(4,6,16,.58)'); g.addColorStop(0.2, 'rgba(4,6,16,.12)'); g.addColorStop(0.6, 'rgba(4,6,16,.0)'); g.addColorStop(1, 'rgba(4,6,16,.42)');
+    g.addColorStop(0, 'rgba(28,14,92,.34)'); g.addColorStop(0.2, 'rgba(28,14,92,.06)'); g.addColorStop(0.6, 'rgba(28,14,92,0)'); g.addColorStop(1, 'rgba(22,10,76,.30)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     /* v24.7 챕터별 색 보정 — ch3 서리(冷) · ch4~5 용암(暖) */
     if (S.mode === 'story') {
@@ -4579,7 +4590,7 @@ img.ico-img{filter:saturate(1.14) brightness(1.06);}
   function drawGround(t) {
     const key = groundKey();
     const st = GROUND_STYLE[key] || GROUND_STYLE.castle;
-    const y0 = H * 0.655, d = H - y0, cx = W * 0.5;
+    const y0 = (W < H && H > 600) ? H * 0.52 : H * 0.655, d = H - y0, cx = W * 0.5;   /* v25.0b: 세로 카메라 당김과 지평선 일치 */
     const pulse = 0.75 + 0.25 * Math.sin(t * 1.8);
     ctx.save();
     /* 1) 지평선 환경광 — 챕터 색이 바닥 위로 넓게 번진다 (경계·선 없음) */
@@ -5265,7 +5276,7 @@ img.ico-img{filter:saturate(1.14) brightness(1.06);}
       ctx.globalAlpha = Math.max(0, a);
       ctx.font = '900 ' + Math.round(t.size * pop) + 'px Pretendard, "Apple SD Gothic Neo", sans-serif';
       ctx.textAlign = 'center'; ctx.lineJoin = 'round';
-      ctx.lineWidth = t.crit ? 3.4 : 2.2; ctx.strokeStyle = 'rgba(8,10,22,.92)';
+      ctx.lineWidth = t.crit ? 4.2 : 2.8; ctx.strokeStyle = 'rgba(22,12,72,.96)';   /* v25.0b: 딥네이비 두꺼운 외곽선 */
       ctx.strokeText(t.text, t.x, t.y);
       if (t.crit) { ctx.shadowColor = 'rgba(255,196,64,.85)'; ctx.shadowBlur = 8; ctx.fillStyle = '#fff3b0'; ctx.fillText(t.text, t.x, t.y); ctx.shadowBlur = 0; }
       ctx.fillStyle = t.color; ctx.fillText(t.text, t.x, t.y);
