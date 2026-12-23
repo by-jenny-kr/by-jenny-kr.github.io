@@ -230,6 +230,11 @@ b{font-weight:800;}
 #levelBanner .lb-k{font-size:13px; font-weight:900; letter-spacing:2.5px; color:var(--gold2); text-shadow:0 0 14px rgba(255,207,107,.8);}
 #levelBanner .lb-lv{font-size:19px; font-weight:900; color:#fff;}
 #levelBanner.show{animation:lbIn .9s ease-out both;}
+/* v24.12b: 「칠흑의 분노!」 배너 — 배너 큐로 이동(캔버스 텍스트 제거) */
+#rageBanner{position:absolute; left:50%; top:41%; transform:translate(-50%,-50%); pointer-events:none;}
+#rageBanner b{display:block; font-size:clamp(26px,6.6vw,42px); font-weight:900; letter-spacing:2px; color:#ff6a5a; text-shadow:0 0 24px rgba(255,60,40,.9), 0 3px 10px #000; white-space:nowrap;}
+#rageBanner.show{animation:rageBan 1.1s ease-out both;}
+@keyframes rageBan{0%{opacity:0; transform:translate(-50%,-50%) scale(1.45);} 16%{opacity:1; transform:translate(-50%,-50%) scale(1);} 78%{opacity:1;} 100%{opacity:0; transform:translate(-50%,-56%) scale(.96);}}
 @keyframes lbIn{0%{opacity:0; transform:translate(-50%,-50%) scale(.6);} 14%{opacity:1; transform:translate(-50%,-50%) scale(1.07);} 24%{transform:translate(-50%,-50%) scale(1);} 78%{opacity:1;} 100%{opacity:0; transform:translate(-50%,-58%) scale(.98);}}
 .sb-kicker{font-size:11px; letter-spacing:5px; font-weight:900; color:#ff8fa3;}
 .sb-title{font-size:clamp(22px,5vw,38px); font-weight:900; letter-spacing:3px; color:#fff; text-shadow:0 0 24px rgba(255,90,110,.9), 0 2px 8px #000;}
@@ -768,6 +773,7 @@ b{font-weight:800;}
 
 @media (orientation: landscape) and (max-height: 520px){
   #cutscene{top:calc(var(--hud-h) + var(--safe-t) + 6px); width:min(380px, 52%);}
+  #rageBanner{top:50%;}
   .cs-portrait{width:58px; height:72px;}
   .cs-text{font-size:11px; min-height:30px; line-height:1.4;}
   .cs-head b{font-size:11.5px;}
@@ -788,7 +794,7 @@ b{font-weight:800;}
 <body>
 <div id="app">
   <canvas id="arena"></canvas>
-  <div id="screenFx" aria-hidden="true"><div id="cutin" class="hidden"></div><div id="stageBanner" class="hidden"><div class="sb-kicker">BOSS STAGE</div><div class="sb-title"></div><div class="sb-sub"></div></div><div id="levelBanner" class="hidden"><span class="lb-k">LEVEL UP!</span><b class="lb-lv">Lv.1</b></div></div>
+  <div id="screenFx" aria-hidden="true"><div id="cutin" class="hidden"></div><div id="stageBanner" class="hidden"><div class="sb-kicker">BOSS STAGE</div><div class="sb-title"></div><div class="sb-sub"></div></div><div id="levelBanner" class="hidden"><span class="lb-k">LEVEL UP!</span><b class="lb-lv">Lv.1</b></div><div id="rageBanner" class="hidden"><b>칠흑의 분노!</b></div></div>
 
   <header id="hud">
     <div class="hud-row">
@@ -2438,6 +2444,8 @@ b{font-weight:800;}
     slayer_atk: 'assets/hero_slayer_atk.png', sorceress_atk: 'assets/hero_sorceress_atk.png',
     slayer_idle2: 'assets/hero_slayer_idle2.png', slayer_run1: 'assets/hero_slayer_run1.png', slayer_run2: 'assets/hero_slayer_run2.png', slayer_run3: 'assets/hero_slayer_run3.png', slayer_run4: 'assets/hero_slayer_run4.png',
     slayer_windup: 'assets/hero_slayer_windup.png', slayer_impact: 'assets/hero_slayer_impact.png', slayer_follow: 'assets/hero_slayer_follow.png', slayer_hit: 'assets/hero_slayer_hit.png',
+    /* v24.12b: 적 대기 2번째 프레임(호흡·자세 변화) — 개체마다 다른 시점에 교대 */
+    knight_idle2: 'assets/mob_knight_idle2.png', hound_idle2: 'assets/mob_hound_idle2.png',
     /* v24.11: 칠흑의 분노 각성 전용 외형 — 기본 전투 포즈 + 강공 베기 포즈 */
     slayer_awk: 'assets/hero_slayer_awakened.png', slayer_awk_atk: 'assets/hero_slayer_awakened_atk.png',
     hound_run1: 'assets/mob_hound_run1.png', hound_run2: 'assets/mob_hound_run2.png', hound_run3: 'assets/mob_hound_run3.png', hound_bite: 'assets/mob_hound_bite.png', hound_hit: 'assets/mob_hound_hit.png', hound_windup: 'assets/mob_hound_windup.png', hound_death: 'assets/mob_hound_death.png',
@@ -2466,7 +2474,7 @@ b{font-weight:800;}
     slayer: {
       unit: 660,
       idle1: { k: 'slayer', ax: 178 }, idle2: { k: 'slayer_idle2', ax: 232 },
-      run: [{ k: 'slayer_run1', ax: 555 }, { k: 'slayer_run2', ax: 448 }, { k: 'slayer_run3', ax: 624 }, { k: 'slayer_run4', ax: 473 }],
+      run: [{ k: 'slayer_run1', ax: 555 }, { k: 'slayer_run2', ax: 448 }, { k: 'slayer_run3', ax: 580 }, { k: 'slayer_run4', ax: 473 }],
       windup: { k: 'slayer_windup', ax: 250 }, strike: { k: 'slayer_atk', ax: 325 }, impact: { k: 'slayer_impact', ax: 343 },
       follow: { k: 'slayer_follow', ax: 300 }, hit: { k: 'slayer_hit', ax: 277 },
       /* v24.11 각성(칠흑의 분노) 전용 외형 — 기본 전투 포즈 / 강공 베기 포즈 */
@@ -2475,13 +2483,13 @@ b{font-weight:800;}
   };
   const MOB_FR = {
     hound: {
-      unit: 400, base: { k: 'hound', ax: 230 }, walkInt: 0.115,
+      unit: 400, base: { k: 'hound', ax: 230 }, idleAlt: { k: 'hound_idle2', ax: 197 }, walkInt: 0.115,
       walk: [{ k: 'hound_run1', ax: 260 }, { k: 'hound_run2', ax: 200 }, { k: 'hound_run3', ax: 253 }],
       windup: { k: 'hound_windup', ax: 251 },
       atk: [{ k: 'hound_run1', ax: 260 }, { k: 'hound_bite', ax: 225 }], hit: { k: 'hound_hit', ax: 234 }, death: { k: 'hound_death', ax: 230 }, deathDur: 0.44
     },
     knight: {
-      unit: 470, base: { k: 'knight', ax: 190 }, walkInt: 0.235,
+      unit: 470, base: { k: 'knight', ax: 190 }, idleAlt: { k: 'knight_idle2', ax: 188 }, walkInt: 0.235,
       walk: [{ k: 'knight', ax: 190 }, { k: 'knight_walk2', ax: 190 }, { k: 'knight_walk3', ax: 188 }],
       windup: { k: 'knight_windup', ax: 280 },
       atk: [{ k: 'knight_attack', ax: 135 }, { k: 'knight_attack2', ax: 180 }], hit: { k: 'knight_hit', ax: 189 }, death: { k: 'knight_death', ax: 170 }, deathDur: 0.5
@@ -2495,7 +2503,7 @@ b{font-weight:800;}
   function buildWhites() {
     ['knight', 'hound', 'guardian', 'lucifer', 'slayer', 'sorceress', 'assassin', 'ranger', 'valkyrie', 'slayer_atk', 'sorceress_atk',
       'slayer_idle2', 'slayer_run1', 'slayer_run2', 'slayer_run3', 'slayer_run4', 'slayer_windup', 'slayer_impact', 'slayer_follow', 'slayer_hit',
-      'slayer_awk', 'slayer_awk_atk', 'hound_windup', 'knight_windup',
+      'slayer_awk', 'slayer_awk_atk', 'hound_windup', 'knight_windup', 'knight_idle2', 'hound_idle2',
       'hound_run1', 'hound_run2', 'hound_run3', 'hound_bite', 'hound_hit', 'hound_death', 'knight_walk2', 'knight_walk3', 'knight_attack', 'knight_attack2', 'knight_hit', 'knight_death'].forEach(function (k) {
       const im = IMG[k]; if (!im || !im.naturalWidth) return;
       try {
@@ -3014,7 +3022,8 @@ b{font-weight:800;}
     const hp = heroPos();
     addFx('vfx_shockwave', hp.x, hp.y - heroHeight() * 0.45, { size: Math.min(W * 0.95, 520), s0: 0.3, s1: 1.5, max: 0.55 });
     addFx('vfx_magic_circle', hp.x, hp.y - 10, { size: Math.min(W * 0.6, 380), s0: 0.4, s1: 1.25, max: 0.7, a0: 0.9, under: true });
-    addText(W * 0.5, H * (isLandscape() ? 0.50 : 0.40), '칠흑의 분노!', '#ff5a5a', 30, true);
+    /* v24.12b: 캔버스 플로팅 텍스트 대신 배너 큐(DOM #rageBanner)로 — LEVEL UP·보스 배너·토스트와 겹침 0 */
+    if (B.hooks.onRage) B.hooks.onRage();
     G.save();
     void manual;
     return true;
@@ -4760,7 +4769,7 @@ b{font-weight:800;}
         else fr = MF.atk[Math.min(MF.atk.length - 1, Math.floor(ak * MF.atk.length))];
       }
       else if (e.moving) fr = MF.walk[Math.floor(((e.walkT || 0) + (e.walkPhase || 0) * MF.walkInt * MF.walk.length) / MF.walkInt) % MF.walk.length];
-      else fr = MF.base;
+      else fr = (MF.idleAlt && Math.sin(t * 1.15 + ph * 2.2) > 0.25) ? MF.idleAlt : MF.base;   /* v24.12b: 개체별 시점 차로 대기 프레임 2장 교대(호흡) */
       /* v24.8 프레임 크로스페이드 — 전환 직후 0.06s 이전 프레임 겹침 */
       if (e._frK !== fr.k) { if (e._frK) { e._prevFr = e._fr; e._frAt = S.t; } e._fr = fr; e._frK = fr.k; }
       const frAge = S.t - (e._frAt == null ? -9 : e._frAt);
@@ -5029,10 +5038,10 @@ b{font-weight:800;}
   /* ───────────── 토스트 / 모달 ───────────── */
   U.toast = function (msg, color) {
     const w = $('toastWrap'); if (!w) return;
-    /* v24.7: 궁극기·연계기 컷인이 떠 있는 동안에는 토스트를 컷인 뒤로 미룬다(한 화면 동시 표시 방지) */
-    if (typeof bannerCur !== 'undefined' && bannerCur && bannerCur.type === 'cutin') {
+    /* v24.7: 궁극기·연계기 컷인이 떠 있는 동안에는 토스트를 미룸. v24.12b: 배너(보스·레벨업·분노·컷인·컷신) 중에는 전부 뒤로 미뤄 한 화면 동시 표시 방지 */
+    if (typeof bannerCur !== 'undefined' && bannerCur) {
       clearTimeout(U._toastDefer);
-      U._toastDefer = setTimeout(function retryToast() { if (bannerCur && bannerCur.type === 'cutin') U._toastDefer = setTimeout(retryToast, 250); else U.toast(msg, color); }, 250);
+      U._toastDefer = setTimeout(function retryToast() { if (bannerCur) U._toastDefer = setTimeout(retryToast, 250); else U.toast(msg, color); }, 250);
       return;
     }
     w.innerHTML = '';   /* 한 번에 하나만 — 이전 토스트 교체 */
@@ -5280,8 +5289,14 @@ b{font-weight:800;}
   function hideBannerEls(except) {
     const sb = $('stageBanner'); if (sb && except !== 'boss') { sb.classList.add('hidden'); sb.classList.remove('show'); }
     const lb = $('levelBanner'); if (lb && except !== 'level') { lb.classList.add('hidden'); lb.classList.remove('show'); }
+    const rb2 = $('rageBanner'); if (rb2 && except !== 'rage') { rb2.classList.add('hidden'); rb2.classList.remove('show'); }
     const tr = $('towerReward'); if (tr && except !== 'tower') tr.classList.add('hidden');
     const ci = $('cutin'); if (ci && except !== 'cutin') ci.classList.add('hidden');
+  }
+  /* v24.12b: 스테이지가 넘어가면 대기 중인 지난 보스 배너는 버림(늦게 떠서 다른 스테이지에 나타나는 것 방지) */
+  function dropQueuedBanners(types) {
+    for (let i = bannerQ.length - 1; i >= 0; i--) { if (types.indexOf(bannerQ[i].type) >= 0) bannerQ.splice(i, 1); }
+    if (bannerCur && bannerCur.type !== 'cutscene' && types.indexOf(bannerCur.type) >= 0) { hideBannerEls(null); bannerCur = null; clearTimeout(bannerTimer); pumpBannerQueue(); }
   }
   function clearBannerQueue(keepCut) {
     /* v24.12: 대사창이 열릴 때도 대기 중인 컷신은 버리지 않고 cutPending으로 보존(정보 유실 0) */
@@ -5302,6 +5317,7 @@ b{font-weight:800;}
     if (it.type === 'cutin') showCutinNow(it.sk, it.hero);
     else if (it.type === 'boss') showStageBannerNow(it.o);
     else if (it.type === 'level') showLevelBannerNow(it.lv);
+    else if (it.type === 'rage') showRageBannerNow();
     else if (it.type === 'tower') showTowerRewardNow(it.r);
     else if (it.type === 'cutscene') { startCutscene(it.o); return; }   /* 종료(closeCutscene) 후 다음 항목으로 */
     clearTimeout(bannerTimer);
@@ -5327,6 +5343,11 @@ b{font-weight:800;}
   function showLevelBannerNow(lv) {
     const el = $('levelBanner'); if (!el) return;
     el.querySelector('.lb-lv').textContent = 'Lv.' + lv;
+    el.classList.remove('hidden'); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  }
+  /* v24.12b: 「칠흑의 분노!」 배너 — 캔버스 플로팅 텍스트에서 배너 큐(DOM)로 이동해 LEVEL UP·보스 배너·토스트와 겹침 0 */
+  function showRageBannerNow() {
+    const el = $('rageBanner'); if (!el) return;
     el.classList.remove('hidden'); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   }
   let trTimer = null;
@@ -5450,6 +5471,8 @@ b{font-weight:800;}
   U.cutInfo = function () {
     return cutState ? { active: true, ch: cutState.ch, kind: cutState.kind, idx: cutState.idx, n: cutState.lines.length, text: cutState.lines[cutState.idx].text, who: cutState.lines[cutState.idx].who } : { active: false };
   };
+  /* v24.12: QA용 배너 큐 상태 조회 */
+  U.bannerInfo = function () { return { cur: bannerCur ? bannerCur.type : null, q: bannerQ.map(function (x) { return x.type; }) }; };
 
   function updateRageBtn(snap) {
     const r = snap.rage; const btn = $('rageBtn'), badge = $('rageBadge'), txt = $('rageTxt');
@@ -6466,6 +6489,7 @@ b{font-weight:800;}
     /* 배틀 초기화 */
     B.init($('arena'));
     B.hooks.onStageClear = function (stage) {
+      dropQueuedBanners(['boss']);   /* v24.12b: 스테이지가 넘어가면 지난 보스 배너는 버림 */
       const ch = Math.min(RL.CHAPTERS.length, Math.floor((stage - 1) / 10) + 1); const sg = ((stage - 1) % 10) + 1;
       const msg = '스테이지 ' + ch + '-' + sg + ' 클리어!' + (sg === 5 || sg === 10 ? ' 보스 격파 보상 획득!' : ' 다음 스테이지로');
       const col = (sg === 5 || sg === 10) ? '#ff9dc2' : '#ffcf6b';
@@ -6486,6 +6510,7 @@ b{font-weight:800;}
       }
     };
     B.hooks.onBossEnter = function (d) {
+      dropQueuedBanners(['boss']);   /* v24.12b: 중복 보스 배너 정리 */
       const kicker = d.sg === 10 ? 'FINAL BOSS · 마왕' : 'BOSS STAGE';
       enqueueBanner({ type: 'boss', o: { kicker: kicker, title: 'STAGE ' + d.ch + '-' + d.sg, sub: d.name + ' 등장!' }, dur: 1900 });
       /* v24.11: 챕터 보스 진입 시 논블로킹 극적 컷신 — 챕터당 1회(중간 보스 sg5 / 마왕 sg10) */
@@ -6508,6 +6533,7 @@ b{font-weight:800;}
     };
     B.hooks.onCutin = function (sk, hero) { showCutin(sk, hero); };
     B.hooks.onLevelUp = function (lv) { enqueueBanner({ type: 'level', lv: lv, dur: 900 }); };
+    B.hooks.onRage = function () { enqueueBanner({ type: 'rage', dur: 1100 }); };
     B.hooks.onPvpEnd = function (r) {
       if (!r.ok) { U.toast('아레나 티켓이 부족합니다', '#ff6b7d'); return; }
       U.modal('<h3>' + (r.win ? '🏆 아레나 승리!' : '💀 아레나 패배') + '</h3><p>' + (r.win ? '라이벌을 쓰러뜨리고 랭킹 점수 +24, 보석 +60을 획득했습니다.' : '패배로 랭킹 점수 -12. 다시 도전하세요.') + '</p>' +
