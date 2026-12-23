@@ -674,17 +674,17 @@ b{font-weight:800;}
 #speedBtn.on3{color:#fff; border-color:#ff6fc0; background:linear-gradient(180deg, rgba(70,18,52,.95), rgba(26,6,20,.95)); box-shadow:0 0 12px rgba(255,111,192,.45);}
 #speedBtn:active{transform:scale(.93);}
 
-#rageBtn{position:absolute; z-index:36; right:calc(10px + var(--safe-r)); bottom:calc(var(--nav-h) + var(--safe-b) + 78px); width:54px; height:54px; border-radius:50%;
+#rageBtn{position:absolute; z-index:36; left:calc(10px + var(--safe-l)); bottom:calc(var(--nav-h) + var(--safe-b) + 6px); width:54px; height:54px; border-radius:50%;
   display:flex; align-items:center; justify-content:center; padding:0;
   background:radial-gradient(circle at 35% 30%, #3a1418, #0a0608 74%); border:2px solid rgba(255,110,90,.28);
   box-shadow:0 4px 14px rgba(0,0,0,.55); transition:transform .12s, box-shadow .2s, border-color .2s;}
 #rageBtn .rb-ring{position:absolute; inset:-4px; border-radius:50%; background:conic-gradient(#ff5a4a calc(var(--p,0) * 1turn), rgba(255,255,255,.08) 0);
   -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 4px), #000 0); mask:radial-gradient(farthest-side, transparent calc(100% - 4px), #000 0);}
-#rageBtn .rb-ico{width:24px; height:24px; display:flex; opacity:.86;}
+#rageBtn .rb-ico{width:24px; height:24px; display:flex; opacity:.86; margin-top:-7px;}
 #rageBtn .rb-ico svg{width:100%; height:100%;}
-#rageBtn b{position:absolute; bottom:-14px; left:50%; transform:translateX(-50%); font-size:9.5px; font-weight:900; color:#ffc7b8; white-space:nowrap; text-shadow:0 1px 3px #000; letter-spacing:.3px;}
+#rageBtn b{position:absolute; bottom:5px; left:50%; transform:translateX(-50%); font-size:9px; font-weight:900; color:#ffc7b8; white-space:nowrap; text-shadow:0 1px 3px #000; letter-spacing:.2px;}
 #rageBtn.ready{border-color:#ff5a4a; animation:ragePulse .8s ease-in-out infinite; box-shadow:0 0 20px rgba(255,90,70,.85), 0 0 44px rgba(255,40,40,.5);}
-#rageBtn.ready b{color:#1b0505; background:linear-gradient(180deg,#ffb0a0,#ff5a4a); padding:1px 7px; border-radius:999px; bottom:-13px; border:1px solid #ffd0c4; text-shadow:none;}
+#rageBtn.ready b{color:#fff3e0; text-shadow:0 0 6px #ff5a4a; bottom:5px;}
 #rageBtn.ready .rb-ico{opacity:1;}
 #rageBtn.active{border-color:#ffdf8a; box-shadow:0 0 26px rgba(255,120,60,.95), 0 0 60px rgba(255,40,40,.6); background:radial-gradient(circle at 35% 30%, #7a1c14, #180505 74%); animation:ragePulse .55s ease-in-out infinite;}
 #rageBtn.active b{color:#fff3d0;}
@@ -692,10 +692,15 @@ b{font-weight:800;}
 #rageBtn:active{transform:scale(.93);}
 @keyframes ragePulse{0%,100%{transform:scale(1);} 50%{transform:scale(1.08);}}
 
-#rageBadge{position:absolute; z-index:37; right:calc(8px + var(--safe-r)); bottom:calc(var(--nav-h) + var(--safe-b) + 138px); padding:4px 9px; border-radius:999px;
+#rageBadge{position:absolute; z-index:37; right:calc(10px + var(--safe-r)); top:calc(var(--hud-h) + var(--safe-t) + 112px); bottom:auto; padding:4px 9px; border-radius:999px;
   font-size:9.5px; font-weight:900; color:#ffe9d6; background:linear-gradient(180deg, rgba(120,20,20,.92), rgba(40,6,10,.94));
   border:1px solid rgba(255,120,90,.7); box-shadow:0 0 16px rgba(255,70,50,.5); white-space:nowrap; pointer-events:none;}
 #rageBadge em{color:#ffd166; font-style:normal;}
+/* v24.10 모드별 분노 버튼·배지 위치 — 전투 필드(적·숫자)·연계기 버튼과 겹침 제거 */
+#app.defense-mode #rageBtn{ left:auto; right:calc(10px + var(--safe-r)); bottom:auto; top:calc(var(--hud-h) + var(--safe-t) + 114px); }
+#app.defense-mode #rageBadge{ top:calc(var(--hud-h) + var(--safe-t) + 178px); }
+#app.pvp-mode #rageBtn{ left:auto; right:calc(10px + var(--safe-r)); bottom:calc(var(--nav-h) + var(--safe-b) + 68px); top:auto; }
+#app.pvp-mode #rageBadge{ top:calc(var(--hud-h) + var(--safe-t) + 186px); }
 
 #reveal .gcard .gc-equip{position:absolute; left:4px; right:4px; bottom:3px; z-index:4; height:19px; border-radius:7px; font-size:8.5px; font-weight:900; color:#1b1305;
   background:linear-gradient(180deg,#ffe7ad,#f0b552); border:1px solid #fff3c4; box-shadow:0 0 12px rgba(255,190,80,.75), 0 2px 5px rgba(0,0,0,.5);
@@ -704,7 +709,7 @@ b{font-weight:800;}
 #reveal .gcard .gc-equip.done{background:linear-gradient(180deg,#9bffd0,#2fd27a); box-shadow:none;}
 #reveal .gcard.has-ie .gc-name{bottom:26px;}
 #reveal .gcard.has-ie .gc-sub{display:none;}
-#reveal .rev-grid.ten .gcard .gc-equip{height:15px; font-size:6.5px; bottom:3px;}
+#reveal .rev-grid.ten .gcard .gc-equip{height:16px; font-size:7px; bottom:3px;}
 #reveal .rev-grid.ten .gcard.has-ie .gc-name{bottom:20px; font-size:8.5px;}
 
 .coupon-box{display:flex; gap:7px; margin-top:8px;}
@@ -713,10 +718,10 @@ b{font-weight:800;}
 .coupon-box input::placeholder{color:#6c7694; letter-spacing:0; font-weight:600;}
 
 @media (orientation: landscape) and (max-height: 520px){
-  #rageBtn{right:calc(10px + var(--safe-r)); top:calc(var(--hud-h) + var(--safe-t) + 62px); bottom:auto; width:46px; height:46px;}
-  #rageBtn .rb-ico{width:20px; height:20px;}
-  #rageBtn b{bottom:-12px; font-size:8.5px;}
-  #rageBadge{right:calc(10px + var(--safe-r)); top:calc(var(--hud-h) + var(--safe-t) + 116px); bottom:auto;}
+  #rageBtn{left:auto; right:calc(10px + var(--safe-r)); top:calc(var(--hud-h) + var(--safe-t) + 62px); bottom:auto; width:46px; height:46px;}
+  #rageBtn .rb-ico{width:20px; height:20px; margin-top:-5px;}
+  #rageBtn b{bottom:4px; font-size:8px;}
+  #rageBadge{left:auto; right:calc(10px + var(--safe-r)); top:calc(var(--hud-h) + var(--safe-t) + 116px); bottom:auto;}
 }
 
 </style>
@@ -5492,6 +5497,21 @@ b{font-weight:800;}
     if (U.sheet) renderSheet();
     updateHUD();
   }
+  /* v24.10: 즉시 장착 직후 남은 모든 카드의 +N을 새 전투력 기준으로 다시 비교 — 더 강하지 않으면 버튼 제거 */
+  function refreshInstantEquipButtons() {
+    const rv = $('reveal'); if (!rv) return;
+    rv.querySelectorAll('.gcard').forEach(function (card) {
+      const btn = card.querySelector('.gc-equip'); if (!btn || btn.disabled) return;
+      const idx = +btn.getAttribute('data-idx');
+      const res = revealResults && revealResults[idx]; if (!res) return;
+      let info = null; try { info = G.instantEquipInfo(res); } catch (e) { info = null; }
+      if (info && info.better && info.delta > 0) {
+        btn.innerHTML = '즉시 장착 <em>+' + nf(info.delta) + '</em>';
+      } else {
+        btn.remove(); card.classList.remove('has-ie');
+      }
+    });
+  }
 
   function doPull(n) {
     const cat = U.ui.gachaCat, cfg = RL.GACHA[cat];
@@ -6319,6 +6339,7 @@ b{font-weight:800;}
           A.sfx('upgrade'); A.sfx('reward');
           ie.textContent = '장착 완료 ✓ +' + nf(r.info.delta); ie.classList.add('done'); ie.disabled = true;
           U.toast('즉시 장착! ' + r.info.name + ' · 전투력 +' + nf(r.info.delta), '#ffcf6b');
+          refreshInstantEquipButtons();
           B.refreshStats(); U.resetHudCache(); updateHUD();
         } else { A.sfx('error'); U.toast(r.why === 'worse' ? '보유 장비가 더 강합니다' : '이미 장착된 장비입니다', '#96a1c2'); }
         return;
