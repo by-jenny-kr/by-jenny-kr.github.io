@@ -4452,7 +4452,7 @@ b{font-weight:800;}
       const r = U._rivals[+btn.getAttribute('data-i')]; if (!r) return;
       A.sfx('click');
       U.ui.pvpPick = false;
-      B.setMode('pvp', { rival: r }); closeSheet(); U.toast(r.name + '에게 도전!', '#ff9dc2'); return;
+      B.setMode('pvp', { rival: r }); closeSheet(); return;   /* 토스트가 상대 체력 HUD를 가리지 않게 생략 — 결투 HUD가 상대명 표시 */
     }
     if (act === 'hero-pick') { U.ui.heroSel = btn.getAttribute('data-hero'); U.ui.heroPicker = null; renderSheet(); A.sfx('ui'); return; }
     if (act === 'hero-activate') {
