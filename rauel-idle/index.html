@@ -275,8 +275,8 @@ b{font-weight:800;}
 .rk-season b{font-size:14px;} .rk-season span{font-size:10px; color:var(--muted); margin-left:6px;}
 .rk-timer{font-size:10.5px; color:var(--muted); font-variant-numeric:tabular-nums;} .rk-timer b{color:#ffe7ad;}
 .rk-me{display:flex; align-items:center; gap:10px; margin-top:10px;}
-.rk-crest{width:46px; height:46px; border-radius:12px; overflow:hidden; border:2px solid var(--tc,#ffcf6b); box-shadow:0 0 14px rgba(255,207,107,.35); flex:none; background:#0b1024;}
-.rk-crest img{width:100%; height:100%; object-fit:cover; object-position:50% 20%; transform:scale(1.5);}
+.rk-crest{position:relative; width:46px; height:46px; border-radius:12px; overflow:hidden; border:2px solid var(--tc,#ffcf6b); box-shadow:0 0 14px rgba(255,207,107,.35); flex:none; background:#0b1024;}
+.rk-crest img{position:absolute; width:230%; height:auto; max-width:none; left:-65%; top:-14%;}
 .rk-me-tier{display:flex; align-items:center; gap:6px; flex-wrap:wrap;} .rk-me-tier b{font-size:16px; font-weight:900;} .rk-me-tier span{font-size:9.5px; color:var(--muted); letter-spacing:1px; font-weight:800;}
 .rk-title{font-size:9.5px; font-weight:800; color:#ffe7ad; background:rgba(255,207,107,.12); border:1px solid rgba(255,207,107,.3); padding:1px 6px; border-radius:999px; white-space:nowrap;}
 .rk-me-sub{font-size:11px; color:var(--muted); margin-top:2px;} .rk-me-sub b{color:#eef2ff;}
@@ -300,8 +300,8 @@ b{font-weight:800;}
 .rk-row.me{background:linear-gradient(90deg, rgba(120,220,255,.2), rgba(120,220,255,.05)); border-color:rgba(125,232,255,.65); box-shadow:0 0 12px rgba(125,232,255,.25);}
 .rk-rank{width:30px; text-align:center; font-size:12px; font-weight:900; color:#dfe7ff; font-variant-numeric:tabular-nums; flex:none;}
 .rk-row.gold .rk-rank{color:#ffe38a;} .rk-row.silver .rk-rank{color:#dfe9f7;} .rk-row.bronze .rk-rank{color:#e8b488;}
-.rk-av{width:26px; height:26px; border-radius:8px; overflow:hidden; flex:none; background:#0d1228; border:1px solid var(--ac,#ffcf6b);}
-.rk-av img{width:100%; height:100%; object-fit:cover; object-position:50% 18%; transform:scale(1.45);}
+.rk-av{position:relative; width:26px; height:26px; border-radius:8px; overflow:hidden; flex:none; background:#0d1228; border:1px solid var(--ac,#ffcf6b);}
+.rk-av img{position:absolute; width:235%; height:auto; max-width:none; left:-67%; top:-16%;}
 .rk-nm{flex:1; min-width:0; font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
 .rk-nm em{font-size:8.5px; font-weight:900; color:#08131a; background:#7de3ff; padding:1px 4px; border-radius:5px; margin-right:4px;}
 .rk-nm i{font-size:9px; color:#ffe7ad; font-weight:800;}
@@ -2039,10 +2039,20 @@ b{font-weight:800;}
     code = G.normCode(code); if (code.length !== 6) return null;
     const prng = rngFrom(hashStr('rauel-friend|' + code));
     const P = RL.RANK_PREFIX, Sx = RL.RANK_SUFFIX;
-    const name = P[Math.floor(prng() * P.length)] + ' ' + Sx[Math.floor(prng() * Sx.length)];
+    const pre = P[Math.floor(prng() * P.length)];
+    const suf = Sx[Math.floor(prng() * Sx.length)];
+    const name = pre + ' ' + suf;
     const cp = Math.round(2200 + Math.pow(prng(), 1.8) * 58000);
     const ti = G.tierIndexFor(cp);
-    const hero = RL.HERO_ORDER[Math.floor(prng() * RL.HERO_ORDER.length)];
+    /* 이름의 직업 어미에 따라 영웅 외형 결정 — 친구가 라우엘 복제로 보이지 않게 */
+    const magic = ['마도사', '현자', '주술사', '연금술사', '기원사', '소환사'];
+    const ranged = ['궁수', '사냥꾼', '저격수', '추적자'];
+    const agile = ['암살자', '도적', '무희', '방랑자'];
+    let hero;
+    if (magic.indexOf(suf) >= 0) hero = 'sorceress';
+    else if (ranged.indexOf(suf) >= 0) hero = 'ranger';
+    else if (agile.indexOf(suf) >= 0) hero = 'assassin';
+    else hero = 'slayer';
     const online = prng() < 0.62;
     const lv = Math.max(1, Math.round(2 + cp / 260));
     const ago = Math.floor(1 + prng() * 600);
@@ -3679,11 +3689,11 @@ b{font-weight:800;}
      발밑 접지 그림자와 반광·먼지를 이어 준다. 정적 지면은 오프스크린 캐시로 1회 생성. */
   const GROUND_CACHE = {};
   const GROUND_STYLE = {
-    castle: { top: '#2c3558', mid: '#48557f', bot: '#232c4c', hi: 'rgba(218,234,255,.26)', seam: 'rgba(8,10,22,.56)', glowRGB: '255,186,110', dust: '255,214,226', accent: '#ffb05c', crack: false, moss: true, ice: false },
-    ash:    { top: '#3a3028', mid: '#5c4c3e', bot: '#2a221c', hi: 'rgba(255,228,186,.25)', seam: 'rgba(10,7,5,.56)', glowRGB: '255,190,110', dust: '255,222,170', accent: '#ffc070', crack: false, moss: true, ice: false },
-    frost:  { top: '#27405c', mid: '#42688e', bot: '#1d314a', hi: 'rgba(212,245,255,.32)', seam: 'rgba(6,14,26,.56)', glowRGB: '140,225,255', dust: '210,244,255', accent: '#9fe6ff', crack: false, moss: false, ice: true },
-    lava:   { top: '#33211c', mid: '#58382c', bot: '#241512', hi: 'rgba(255,192,132,.28)', seam: 'rgba(10,4,3,.6)', glowRGB: '255,120,50', dust: '255,180,100', accent: '#ff8a3c', crack: true, moss: false, ice: false },
-    dais:   { top: '#33222a', mid: '#5a3c41', bot: '#22151a', hi: 'rgba(255,176,146,.26)', seam: 'rgba(10,4,6,.6)', glowRGB: '255,100,62', dust: '255,160,120', accent: '#ff6a5c', crack: true, moss: false, ice: false }
+    castle: { top: '#2c3558', mid: '#48557f', bot: '#232c4c', hi: 'rgba(218,234,255,.22)', seam: 'rgba(8,10,22,.34)', glowRGB: '255,186,110', dust: '255,214,226', accent: '#ffb05c', crack: false, moss: true, ice: false },
+    ash:    { top: '#3a3028', mid: '#5c4c3e', bot: '#2a221c', hi: 'rgba(255,228,186,.22)', seam: 'rgba(10,7,5,.34)', glowRGB: '255,190,110', dust: '255,222,170', accent: '#ffc070', crack: false, moss: true, ice: false },
+    frost:  { top: '#27405c', mid: '#42688e', bot: '#1d314a', hi: 'rgba(212,245,255,.26)', seam: 'rgba(6,14,26,.34)', glowRGB: '140,225,255', dust: '210,244,255', accent: '#9fe6ff', crack: false, moss: false, ice: true },
+    lava:   { top: '#33211c', mid: '#58382c', bot: '#241512', hi: 'rgba(255,192,132,.24)', seam: 'rgba(10,4,3,.36)', glowRGB: '255,120,50', dust: '255,180,100', accent: '#ff8a3c', crack: true, moss: false, ice: false },
+    dais:   { top: '#33222a', mid: '#5a3c41', bot: '#22151a', hi: 'rgba(255,176,146,.22)', seam: 'rgba(10,4,6,.36)', glowRGB: '255,100,62', dust: '255,160,120', accent: '#ff6a5c', crack: true, moss: false, ice: false }
   };
   function mulberry32(a) {
     return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -3805,7 +3815,7 @@ b{font-weight:800;}
       GROUND_CACHE[ck] = buildGroundLayer(key);
     }
     ctx.save();
-    ctx.globalAlpha = 0.56;
+    ctx.globalAlpha = 0.34;
     ctx.drawImage(GROUND_CACHE[ck], -40, -40, W + 80, H + 80);
     ctx.restore();
     const st = GROUND_STYLE[key] || GROUND_STYLE.castle;
@@ -4394,6 +4404,12 @@ b{font-weight:800;}
   /* ───────────── 토스트 / 모달 ───────────── */
   U.toast = function (msg, color) {
     const w = $('toastWrap'); if (!w) return;
+    /* v24.7: 궁극기·연계기 컷인이 떠 있는 동안에는 토스트를 컷인 뒤로 미룬다(한 화면 동시 표시 방지) */
+    if (typeof bannerCur !== 'undefined' && bannerCur && bannerCur.type === 'cutin') {
+      clearTimeout(U._toastDefer);
+      U._toastDefer = setTimeout(function retryToast() { if (bannerCur && bannerCur.type === 'cutin') U._toastDefer = setTimeout(retryToast, 250); else U.toast(msg, color); }, 250);
+      return;
+    }
     w.innerHTML = '';   /* 한 번에 하나만 — 이전 토스트 교체 */
     const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
     if (color) el.style.borderColor = color;
@@ -5413,7 +5429,7 @@ b{font-weight:800;}
       const fr = party[i];
       if (fr) {
         const hd = RL.HEROES[fr.hero];
-        h += '<div class="fr-slot on" style="--tc:' + fr.tierColor + '"><span class="fr-slot-i">' + (i + 1) + '</span><img src="' + hd.card + '" alt=""><div class="grow"><b>' + esc(fr.name) + '</b><span>' + fr.tier + ' · ' + nf(fr.cp) + '</span></div><i class="fr-on' + (fr.online ? ' on' : '') + '">' + (fr.online ? '온라인' : '오프라인') + '</i></div>';
+        h += '<div class="fr-slot on" style="--tc:' + fr.tierColor + '"><span class="fr-slot-i">' + (i + 1) + '</span><span class="rk-av" style="--ac:' + fr.tierColor + ';width:34px;height:34px;border-radius:10px"><img src="' + hd.card + '" alt=""></span><div class="grow"><b>' + esc(fr.name) + '</b><span>' + fr.tier + ' · ' + nf(fr.cp) + '</span></div><i class="fr-on' + (fr.online ? ' on' : '') + '">' + (fr.online ? '온라인' : '오프라인') + '</i></div>';
       } else {
         h += '<div class="fr-slot"><span class="fr-slot-i">' + (i + 1) + '</span><div class="grow"><b>빈 슬롯</b><span>아래 친구 목록에서 파티에 넣어 주세요</span></div></div>';
       }
@@ -5617,7 +5633,7 @@ b{font-weight:800;}
     const already = !!G.friendByCode(code);
     const hd = RL.HEROES[p.hero] || G.heroDef();
     U.modal('<h3>👥 친구 초대</h3><p><b>' + esc(p.name) + '</b> — ' + p.tier + ' · Lv.' + p.lv + ' · 전투력 ' + nf(p.cp) + ' 님이 라우엘 파티에 초대했어요.</p>' +
-      '<div class="fr-slot on" style="--tc:' + p.tierColor + '"><span class="fr-slot-i">1</span><img src="' + hd.card + '" alt=""><div class="grow"><b>' + esc(p.name) + '</b><span>' + p.tier + ' · ' + nf(p.cp) + ' · <code>' + esc(code) + '</code></span></div></div>' +
+      '<div class="fr-slot on" style="--tc:' + p.tierColor + '"><span class="fr-slot-i">1</span><span class="rk-av" style="--ac:' + p.tierColor + ';width:34px;height:34px;border-radius:10px"><img src="' + hd.card + '" alt=""></span><div class="grow"><b>' + esc(p.name) + '</b><span>' + p.tier + ' · ' + nf(p.cp) + ' · <code>' + esc(code) + '</code></span></div></div>' +
       '<div class="row" style="margin-top:12px;gap:8px"><button class="btn ghost grow" type="button" data-act="invite-close">닫기</button><button class="btn gold grow" type="button" data-act="invite-accept" data-code="' + esc(code) + '">' + (already ? '파티에 넣기' : '친구 추가 + 파티') + '</button></div>');
   }
 
