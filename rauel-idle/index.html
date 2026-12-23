@@ -1067,7 +1067,7 @@ img.ico-img{filter:none;}
    크리스탈 스킬 도크 · 메달리온 연계기 · 유리 구체 각성 오브 · 크리스탈 배속 뱃지
    ══════════════════════════════════════════════════════════════════════════ */
 :root{
-  --hud-h:140px;   /* v25.1: 재화 칩 26px·서브 단축키 34px → HUD 실측 136px + 4px 여백 */
+  --hud-h:148px;   /* v25.1b: 재화 칩 26px·서브 단축키 타일 42px → HUD 실측 144px + 4px 여백 */
   --glass-hi:rgba(255,255,255,.58);
   --glass-edge:rgba(200,246,255,.8);
   --pop-gold:linear-gradient(180deg,#fff5b8 0%,#ffd84d 48%,#ff9f3a 100%);
@@ -1107,10 +1107,10 @@ img.ico-img{filter:none;}
 #nav button.on::after{ opacity:1; transform:none; }
 #nav button.on::before{ display:none; }
 #nav .nv-ico{ width:30px; height:30px; margin-top:-1px; filter:none; }
-#nav .nv-ico .ico-img{ width:100%; height:100%; object-fit:contain; border-radius:0; filter:saturate(.7) brightness(.8) drop-shadow(0 2px 2px rgba(8,2,40,.55)); transition:filter .18s, transform .2s; }
+#nav .nv-ico .ico-img{ width:100%; height:100%; object-fit:contain; border-radius:0; filter:saturate(.94) brightness(.96) drop-shadow(0 2px 2px rgba(8,2,40,.5)); transition:filter .18s, transform .2s; }
 #nav button.on .nv-ico{ filter:none; }
 #nav button.on .nv-ico .ico-img{ filter:saturate(1.14) brightness(1.08) drop-shadow(0 0 9px rgba(120,236,255,.92)) drop-shadow(0 2px 2px rgba(8,2,40,.5)); transform:scale(1.1); }
-#nav em{ font-size:10.5px; font-weight:900; letter-spacing:.1px; line-height:1; color:#cbc4f6; text-shadow:0 1px 2px rgba(8,2,40,.7); }
+#nav em{ font-size:10.5px; font-weight:900; letter-spacing:.1px; line-height:1; color:#ddd8ff; text-shadow:0 1px 2px rgba(8,2,40,.7); }
 #nav button.on em{ color:#fff; text-shadow:0 0 8px rgba(120,236,255,.95), 0 1px 2px rgba(8,2,40,.7); }
 #nav button:active{ transform:translateY(-2px) scale(.95); }
 #nav button.on:active{ transform:translateY(-4px) scale(.96); }
@@ -1118,11 +1118,11 @@ img.ico-img{filter:none;}
 @media (max-width:380px){ #nav .nv-ico{ width:26px; height:26px; } #nav em{ font-size:9.5px; } }
 
 /* ── ② 상단 서브 단축키 — 아이콘+라벨 미니 글래스 필 버튼 ──────────────── */
-.quick-btns{ gap:5px; align-items:center; }
+.quick-btns{ gap:4px; align-items:center; }
 .quick-btns button{
-  position:relative; height:34px; padding:0 4px 0 2px; border-radius:13px;
-  display:inline-flex; align-items:center; justify-content:center; gap:2px;
-  font-size:10px; font-weight:900; letter-spacing:.1px; line-height:1; color:#fff;
+  position:relative; height:42px; min-width:39px; padding:0 3px 3px; border-radius:13px;
+  display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:0px;
+  font-size:9px; font-weight:900; letter-spacing:.1px; line-height:1; color:#fff;
   background:linear-gradient(180deg, rgba(138,114,248,.94) 0%, rgba(76,50,176,.96) 52%, rgba(42,24,116,.98) 100%);
   border:1px solid rgba(255,255,255,.5);
   box-shadow:0 4px 10px rgba(12,4,66,.55), 0 0 0 1px rgba(10,4,50,.5), 0 0 12px rgba(79,232,255,.16),
@@ -1132,17 +1132,18 @@ img.ico-img{filter:none;}
 .quick-btns button::before{content:""; position:absolute; left:1.5px; right:1.5px; top:1.5px; height:46%; border-radius:11px 11px 50% 50%;
   background:linear-gradient(180deg, rgba(255,255,255,.46), rgba(255,255,255,0)); pointer-events:none;}
 .quick-btns button:active{ transform:translateY(2px); box-shadow:0 1px 3px rgba(12,4,66,.6), inset 0 1px 3px rgba(10,4,50,.5), inset 0 0 0 1px rgba(255,255,255,.25); filter:brightness(.94); }
-.quick-btns .qb-ico{ position:relative; width:15px; height:15px; display:flex; flex:none; }
+.quick-btns .qb-ico{ position:relative; width:21px; height:21px; display:flex; flex:none; margin-top:1px; }
 .quick-btns .qb-ico img{ width:100%; height:100%; object-fit:contain; pointer-events:none; filter:drop-shadow(0 1px 1px rgba(10,4,50,.55)); }
-.quick-btns .qb em{ position:relative; font-size:9.5px; font-weight:900; letter-spacing:0; color:#fff; text-shadow:0 1px 2px rgba(10,4,50,.78); white-space:nowrap; }
-.quick-btns .qb-dot{ display:none; position:absolute; top:2px; right:2px; width:10px; height:10px; border-radius:50%;
+.quick-btns .qb em{ position:relative; font-size:9px; font-weight:800; letter-spacing:-.1px; margin-top:-1px; color:#fff; text-shadow:0 1px 2px rgba(10,4,50,.78); white-space:nowrap; }
+.quick-btns .qb{ overflow:visible; }
+.quick-btns .qb-dot{ display:none; position:absolute; top:-3px; right:-3px; width:11px; height:11px; border-radius:50%;
   background:radial-gradient(circle at 34% 30%, #ffe0e6 0%, #ff5a78 38%, #ff1744 70%, #a8002a 100%);
   border:1.5px solid #fff; box-shadow:0 0 8px rgba(255,40,80,.95), 0 1px 2px rgba(0,0,0,.45); pointer-events:none;
   animation:qbDot 1.5s ease-in-out infinite; }
 .quick-btns .qb.notif .qb-dot{ display:block; }
 @keyframes qbDot{ 0%,100%{ transform:scale(1); filter:brightness(1);} 50%{ transform:scale(1.18); filter:brightness(1.25);} }
-.quick-btns .mute-btn{ width:34px; height:34px; padding:0; border-radius:13px; }
-.quick-btns .mute-btn img.ico-img{ width:21px; height:21px; object-fit:contain; border-radius:0; position:relative; filter:drop-shadow(0 1px 1px rgba(10,4,50,.55)); }
+.quick-btns .mute-btn{ width:36px; height:42px; padding:0; border-radius:13px; }
+.quick-btns .mute-btn img.ico-img{ width:24px; height:24px; object-fit:contain; border-radius:0; position:relative; filter:drop-shadow(0 1px 1px rgba(10,4,50,.55)); }
 .quick-btns .mute-btn.muted{ filter:saturate(.5) brightness(.78); border-color:rgba(190,180,230,.42); }
 
 /* ── ③ 재화 칩 — 반투명 유리 캡슐 + 투명 엠블럼 아이콘 ──────────────────── */
@@ -1184,13 +1185,14 @@ img.ico-img{filter:none;}
   border:1px solid rgba(255,224,120,.44); box-shadow:inset 0 1px 0 rgba(255,255,255,.32); }
 .cp-ico{ width:12px; height:12px; filter:drop-shadow(0 0 4px rgba(255,216,77,.95)); }
 .cp-line b{ font-size:12.5px; font-weight:900; text-shadow:0 0 8px rgba(255,200,60,.55), 0 1px 2px rgba(20,8,60,.8); }
-.stage-chip{ position:relative; height:30px; padding:0 11px 0 9px; border-radius:999px; gap:6px; overflow:hidden;
+.stage-chip{ position:relative; height:30px; padding:0 8px 0 6px; border-radius:999px; gap:3px; overflow:hidden;
   background:linear-gradient(180deg, rgba(110,88,236,.56), rgba(38,22,120,.74));
   border:1px solid rgba(255,255,255,.36);
   box-shadow:0 4px 12px rgba(10,4,56,.42), inset 0 1px 0 rgba(255,255,255,.46), inset 0 -2px 0 rgba(10,4,50,.35); }
 .stage-chip::before{content:""; position:absolute; left:6px; right:6px; top:1px; height:44%; border-radius:999px;
   background:linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,0)); pointer-events:none;}
-#modeChip{ display:inline-flex; align-items:center; gap:4px; }
+#modeChip{ display:inline-flex; align-items:center; gap:3px; font-size:9.5px; }
+#subLabel{ font-size:10px; }
 #modeChip::before{content:""; flex:none; width:6px; height:6px; border-radius:1.5px; transform:rotate(45deg);
   background:linear-gradient(135deg,#9ff6ff,#ff9be0); box-shadow:0 0 6px rgba(120,236,255,.95);}
 
@@ -1232,7 +1234,7 @@ img.ico-img{filter:none;}
 .sk-btn .sk-ico .ico-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:14px; filter:brightness(1.04) saturate(1.08); }
 .sk-btn .sk-cd{ position:absolute; inset:3px; border-radius:14px; z-index:3; pointer-events:none;
   background:
-    conic-gradient(from 0deg, rgba(6,8,30,.80) 0 var(--p,0turn), rgba(6,8,30,0) var(--p,0turn)),
+    conic-gradient(from 0deg, rgba(6,8,30,.56) 0 var(--p,0turn), rgba(6,8,30,0) var(--p,0turn)),
     conic-gradient(from 0deg, rgba(170,244,255,0) calc(var(--p,0turn) - 0.024turn), rgba(170,244,255,.95) var(--p,0turn), rgba(170,244,255,0) var(--p,0turn)); }
 .sk-btn .sk-gloss{ position:absolute; left:4px; right:4px; top:3px; height:48%; border-radius:13px 13px 50% 50%; z-index:4; pointer-events:none;
   background:radial-gradient(ellipse 64% 48% at 34% 5%, rgba(255,255,255,.62) 0%, rgba(255,255,255,.16) 52%, rgba(255,255,255,0) 100%); }
@@ -1253,7 +1255,7 @@ img.ico-img{filter:none;}
 /* ── ⑦ 연계기 — 메탈릭-크리스탈 메달리온 + 하단 라벨 칩 ──────────────────── */
 #chainBtn{
   width:56px; height:56px; border-radius:50%; padding:0; overflow:visible; border:none;
-  bottom:calc(var(--nav-h) + var(--safe-b) + 9px);
+  bottom:calc(var(--nav-h) + var(--safe-b) + 25px);
   background:conic-gradient(from 215deg, #ffffff 0deg, #9fe9ff 52deg, #b9a6ff 110deg, #ff9be0 168deg, #ffe89a 228deg, #b9f6ff 292deg, #ffffff 360deg);
   box-shadow:0 0 0 1.5px rgba(10,4,50,.9), 0 7px 16px rgba(8,3,48,.62), 0 0 18px rgba(79,232,255,.6);
   transition:transform .12s, box-shadow .2s, filter .2s;
@@ -1284,7 +1286,7 @@ img.ico-img{filter:none;}
 /* ── ⑧ 각성 오브 — 입체 유리 구체 + 게이지 파동 + 완충 네온 림 ──────────── */
 #rageBtn{
   width:58px; height:58px; border-radius:50%; padding:0; overflow:visible;
-  bottom:calc(var(--nav-h) + var(--safe-b) + 9px);
+  bottom:calc(var(--nav-h) + var(--safe-b) + 25px);
   background:radial-gradient(circle at 34% 26%, #b07cff 0%, #6c3be0 34%, #2c1584 70%, #140840 100%);
   border:2px solid rgba(255,255,255,.6);
   box-shadow:0 0 0 1.5px rgba(10,4,50,.9), 0 8px 16px rgba(8,3,48,.62), 0 0 18px rgba(255,114,210,.45),
@@ -1326,11 +1328,11 @@ img.ico-img{filter:none;}
   #nav em{ font-size:9px; }
   #nav button::after{ left:3px; right:3px; top:2px; bottom:2px; border-radius:13px; }
   #nav button.on{ transform:translateY(-4px); }
-  .quick-btns button{ height:27px; padding:0 5px 0 3px; border-radius:10px; }
-  .quick-btns .qb-ico{ width:14px; height:14px; }
-  .quick-btns .qb em{ font-size:9px; }
+  .quick-btns button{ height:27px; min-width:0; padding:0 5px 0 3px; border-radius:10px; flex-direction:row; gap:2px; }
+  .quick-btns .qb-ico{ width:15px; height:15px; margin-top:0; }
+  .quick-btns .qb em{ font-size:9px; margin-top:0; }
   .quick-btns .mute-btn{ width:27px; height:27px; }
-  .quick-btns .mute-btn img.ico-img{ width:17px; height:17px; }
+  .quick-btns .mute-btn img.ico-img{ width:18px; height:18px; }
   .res{ height:22px; min-width:0; padding:0 8px 0 3px; gap:4px; }
   .res-ico{ width:16px; height:16px; }
   .res b{ font-size:10.5px; }
@@ -1356,7 +1358,7 @@ img.ico-img{filter:none;}
 #app button:focus-visible{ outline:2.5px solid #a6f7ff; outline-offset:2px; box-shadow:0 0 0 4px rgba(79,232,255,.22), 0 0 16px rgba(79,232,255,.65); }
 
 @media (min-width: 900px) and (min-height: 600px){
-  :root{ --hud-h:170px; --nav-h:66px; }
+  :root{ --hud-h:176px; --nav-h:66px; }
   #hud{ padding:calc(12px + var(--safe-t)) calc(16px + var(--safe-r)) 0 calc(16px + var(--safe-l)); gap:8px; }
   .hero-chip{ padding:6px 16px 6px 6px; gap:10px; border-radius:22px; }
   .hero-avatar{ width:54px; height:54px; }
@@ -1373,27 +1375,28 @@ img.ico-img{filter:none;}
   .stage-chip{ height:34px; padding:0 13px 0 11px; font-size:12.5px; gap:7px; }
   .stage-chip b{ font-size:14px; }
   .quick-btns{ gap:6px; }
-  .quick-btns button{ height:38px; padding:0 8px 0 5px; border-radius:14px; gap:4px; }
-  .quick-btns .qb-ico{ width:19px; height:19px; }
-  .quick-btns .qb em{ font-size:11px; }
-  .quick-btns .mute-btn{ width:38px; height:38px; }
-  .quick-btns .mute-btn img.ico-img{ width:24px; height:24px; }
+  .quick-btns button{ height:48px; min-width:46px; padding:0 4px 4px; border-radius:14px; gap:1px; }
+  .quick-btns .qb-ico{ width:24px; height:24px; margin-top:1px; }
+  .quick-btns .qb em{ font-size:10px; }
+  .quick-btns .mute-btn{ width:42px; height:48px; }
+  .quick-btns .mute-btn img.ico-img{ width:27px; height:27px; }
   #worldBars{ width:min(430px, 36%); gap:6px; }
   .wb{ padding:6px 11px 7px; border-radius:14px; }
   .wb-head{ font-size:12px; margin-bottom:4px; }
   .wb-track{ height:8px; }
   #speedBtn{ height:28px; padding:0 10px 0 6px; font-size:13px; gap:3px; }
   #speedBtn .sp-ico{ width:15px; height:15px; }
-  #skillDock{ grid-template-columns:repeat(4, 60px); gap:10px; bottom:calc(var(--nav-h) + var(--safe-b) + 12px); }
+  #skillDock{ grid-template-columns:repeat(4, 60px); gap:10px; bottom:calc(var(--nav-h) + var(--safe-b) + 12px); left:auto; right:calc(20px + var(--safe-r)); transform:none; }
   .sk-btn{ width:60px; height:60px; border-radius:19px; }
   .sk-btn::before{ border-radius:17px; }
   .sk-btn .sk-ico, .sk-btn .sk-ico .ico-img, .sk-btn .sk-cd{ border-radius:16px; }
   .sk-btn .sk-gloss{ border-radius:15px 15px 50% 50%; }
   .sk-btn .sk-lv{ min-width:19px; height:17px; font-size:10.5px; right:4px; bottom:4px; }
-  #rageBtn{ width:66px; height:66px; left:calc(50% - 268px); bottom:calc(var(--nav-h) + var(--safe-b) + 12px); }
+  /* v25.1b: PC 도크를 우하단 클러스터로 — 가운데 전투 영역(적 발)을 가리지 않는다 */
+  #rageBtn{ width:66px; height:66px; left:auto; right:calc(20px + 270px + 14px + 62px + 6px + var(--safe-r)); bottom:calc(var(--nav-h) + var(--safe-b) + 28px); }
   #rageBtn .rb-ico{ width:34px; height:34px; margin-top:-7px; }
   #rageBtn b{ font-size:10px; padding:2px 9px; bottom:-8px; }
-  #chainBtn{ width:62px; height:62px; right:calc(50% - 268px); bottom:calc(var(--nav-h) + var(--safe-b) + 12px); }
+  #chainBtn{ width:62px; height:62px; right:calc(20px + 270px + 14px + var(--safe-r)); bottom:calc(var(--nav-h) + var(--safe-b) + 28px); }
   #chainBtn img{ width:38px; height:38px; }
   #chainBtn b, #chainBtn.ready b{ font-size:10px; padding:2px 9px; bottom:-8px; }
   #chainBtn.ready b{ bottom:-9px; padding:2px 10px; }
@@ -1402,28 +1405,30 @@ img.ico-img{filter:none;}
   #nav em{ font-size:11.5px; }
 }
 
-@media (hover:hover) and (pointer:fine) and (min-width: 900px) and (min-height: 600px){
-  kbd.hint{ display:inline-flex; position:absolute; z-index:8; min-width:17px; height:17px; padding:0 4px; align-items:center; justify-content:center;
-    font-family:inherit; font-size:8.5px; font-weight:900; letter-spacing:.2px; color:#f2f6ff; line-height:1;
+@media (hover:hover) and (pointer:fine) and (min-width: 900px) and (min-height:600px){
+  kbd.hint{ display:inline-flex; position:absolute; z-index:8; min-width:22px; height:22px; padding:0 5px; align-items:center; justify-content:center;
+    font-family:inherit; font-size:10.5px; font-weight:900; letter-spacing:.2px; color:#f2f6ff; line-height:1;
     background:linear-gradient(180deg, rgba(36,24,96,.96), rgba(12,6,44,.98));
-    border:1px solid rgba(200,232,255,.75); border-radius:5px;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1.5px 0 rgba(6,2,30,.8), 0 2px 4px rgba(4,2,24,.6); }
-  .sk-key{ left:4px; top:4px; }
-  #chainBtn .cb-key{ left:-3px; top:-3px; }
-  #rageBtn .rb-key{ left:-3px; top:-3px; }
-  #speedBtn .sp-key{ position:relative; min-width:14px; height:14px; padding:0 3px; font-size:7.5px; margin-left:1px; }
+    border:1px solid rgba(200,232,255,.8); border-radius:6px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(6,2,30,.8), 0 2px 5px rgba(4,2,24,.6); }
+  .sk-key{ left:5px; top:5px; }
+  #chainBtn .cb-key{ left:-4px; top:-4px; }
+  #rageBtn .rb-key{ left:-4px; top:-4px; }
+  #speedBtn .sp-key{ position:relative; min-width:17px; height:17px; padding:0 4px; font-size:9px; margin-left:2px; }
 }
 @media (hover:hover) and (pointer:fine){
   #nav button:hover{ color:#fff; }
-  #nav button:hover .nv-ico .ico-img{ filter:saturate(1) brightness(1.02); }
-  .quick-btns button:hover{ filter:brightness(1.1); }
-  .quick-btns .mute-btn:hover{ filter:brightness(1.14); }
-  .quick-btns .mute-btn.muted:hover{ filter:saturate(.5) brightness(.9); }
-  .sk-btn:hover{ transform:translateY(-2px); filter:brightness(1.12); }
+  #nav button:not(.on):hover .nv-ico .ico-img{ filter:saturate(1.05) brightness(1.08) drop-shadow(0 0 6px rgba(120,236,255,.6)); transform:scale(1.06); }
+  #nav button:not(.on):hover em{ color:#fff; }
+  .quick-btns button:hover{ filter:brightness(1.16); transform:translateY(-1px); }
+  .quick-btns button:active{ transform:translateY(2px) scale(.97); filter:brightness(.94); }
+  .quick-btns .mute-btn:hover{ filter:brightness(1.2); }
+  .quick-btns .mute-btn.muted:hover{ filter:saturate(.5) brightness(.95); }
+  .sk-btn:hover{ transform:translateY(-3px) scale(1.03); filter:brightness(1.16); }
   .sk-btn:active:hover{ transform:scale(.93) translateY(1px); }
-  #chainBtn:hover{ transform:scale(1.05); filter:brightness(1.06); }
-  #rageBtn:hover{ transform:scale(1.05); filter:brightness(1.08); }
-  #speedBtn:hover{ filter:brightness(1.08); }
+  #chainBtn:hover{ transform:scale(1.07); filter:brightness(1.1); }
+  #rageBtn:hover{ transform:scale(1.07); filter:brightness(1.12); }
+  #speedBtn:hover{ filter:brightness(1.12); }
   #nav button, .quick-btns button, .sk-btn, #chainBtn, #rageBtn, #speedBtn{ cursor:pointer; }
 }
 
@@ -1566,7 +1571,7 @@ img.ico-img{filter:none;}
 (function () {
   'use strict';
   const RL = window.RL = window.RL || {};
-  RL.VERSION = '25.1';   /* v25.1 — 단축키·도크 전면 고급화: 커스텀 일러스트 아이콘 18종 + 플로팅 글래스 독·오브·메달리온·스킬 프레임·배속 크리스탈 뱃지 */
+  RL.VERSION = '25.1b';   /* v25.1b — 클로드 엄격 채점 보완: 서브 단축키 세로 미니 타일(아이콘 21px·레드닷 모서리 밖) · 도크/오브 상향(라벨 물림 0) · 쿨다운 암막 0.80→0.56 · 하단 도크 비활성 아이콘 밝기 · PC 우하단 도크 클러스터·키캡·호버 강화 · 하늘 이음선 제거 */
 
   /* ── 등급 ── */
   RL.RARITY = {
@@ -4897,7 +4902,7 @@ img.ico-img{filter:none;}
     }
     g = ctx.createRadialGradient(W * 0.5, H * 0.86, 10, W * 0.5, H * 0.86, W * 0.7);
     g.addColorStop(0, 'rgba(120,150,255,.10)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g; ctx.fillRect(0, H * 0.55, W, H * 0.45);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);   /* v25.1b: 0.55H부터 잘라 채우던 상단 하드 엣지(세로 하늘 가로 이음선) 제거 */
 
     let sx = 0, sy = 0;
     if (S.shake > 0.3) { sx = rnd(-1, 1) * S.shake; sy = rnd(-1, 1) * S.shake; }
