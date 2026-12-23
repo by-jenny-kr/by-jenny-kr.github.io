@@ -4115,6 +4115,10 @@ b{font-weight:800;}
     ctx.globalAlpha = 0.96;
     ctx.translate(x, y);
     ctx.rotate(lunge > 0 ? 0.08 : 0);
+    /* v24.7c: 친구가 주인공(라우엘)과 같은 외형이어도 한눈에 구분되게 코드 해시 기반 색조 회전 */
+    if (al.friend) {
+      try { ctx.filter = 'hue-rotate(' + (hashStr(String(al.code || al.name || 'friend')) % 300 + 30) + 'deg) saturate(1.18) brightness(1.04)'; } catch (e) { }
+    }
     ctx.drawImage(sp, -sw / 2, -h + bob, sw, h);
     ctx.restore();
     ctx.save(); ctx.font = '700 10px Pretendard, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = i === 0 ? 'rgba(160,150,255,.95)' : 'rgba(125,230,170,.95)';
