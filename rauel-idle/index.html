@@ -3805,7 +3805,6 @@ b{font-weight:800;}
     $('storyDlg').classList.remove('hidden');
     /* 대사창이 열리면 보스 배너·토스트는 가린다(장면 순서: 배너→전투→격파→대사→보상) */
     try { const sb = $('stageBanner'); if (sb) { sb.classList.add('hidden'); sb.classList.remove('show'); } } catch (e) { }
-    pendingToast = null;
     U._paused = true;
     renderStoryLine();
   };
@@ -4590,7 +4589,12 @@ b{font-weight:800;}
       const next = stage + 1;
       if ((next - 1) % 10 === 0) {
         const nch = Math.min(RL.CHAPTERS.length, Math.floor((next - 1) / 10) + 1);
-        if (!G.state.story.seen[nch]) queueStory(nch, 'intro', function () { G.state.story.seen[nch] = 1; G.save(); });
+        if (!G.state.story.seen[nch]) {
+          /* 보스 엔딩 대사(0.52s 뒤)가 먼저 뜨도록 다음 챕터 프롤로그는 살짝 늦게 큐잉 */
+          setTimeout(function () {
+            if (B.S.mode === 'story') queueStory(nch, 'intro', function () { G.state.story.seen[nch] = 1; G.save(); });
+          }, 720);
+        }
       }
     };
     B.hooks.onBossEnter = function (d) {
