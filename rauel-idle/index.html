@@ -319,7 +319,8 @@ b{font-weight:800;}
 .fr-slot{display:flex; align-items:center; gap:8px; padding:7px 9px; border-radius:12px; background:rgba(255,255,255,.04); border:1px dashed rgba(255,255,255,.16);}
 .fr-slot.on{border-style:solid; border-color:var(--tc,#b482ff); background:linear-gradient(90deg, rgba(180,130,255,.14), rgba(255,255,255,.03));}
 .fr-slot-i{width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:900; background:rgba(255,255,255,.12); color:#fff; flex:none;}
-.fr-slot img{width:34px; height:34px; border-radius:9px; object-fit:cover; object-position:50% 18%; flex:none; border:1px solid var(--tc,#b482ff);}
+.fr-slot > img{width:34px; height:34px; border-radius:9px; object-fit:cover; object-position:50% 18%; flex:none; border:1px solid var(--tc,#b482ff);}
+.fr-slot .rk-av{width:34px; height:34px; border-radius:10px;}
 .fr-slot b{display:block; font-size:12.5px;} .fr-slot span{font-size:10px; color:var(--muted);}
 .fr-on{font-size:9px; font-weight:900; color:var(--muted2); flex:none;} .fr-on.on{color:#7ef2b0;}
 .fr-list{display:flex; flex-direction:column; gap:6px;}
@@ -2041,20 +2042,19 @@ b{font-weight:800;}
     const prng = rngFrom(hashStr('rauel-friend|' + code));
     const P = RL.RANK_PREFIX, Sx = RL.RANK_SUFFIX;
     const pre = P[Math.floor(prng() * P.length)];
-    const suf = Sx[Math.floor(prng() * Sx.length)];
-    const name = pre + ' ' + suf;
     const cp = Math.round(2200 + Math.pow(prng(), 1.8) * 58000);
     const ti = G.tierIndexFor(cp);
-    /* 이름의 직업 어미에 따라 영웅 외형 결정 — 친구가 라우엘 복제로 보이지 않게 */
+    /* v24.8c: 직업 → 어미를 먼저 정해 이름과 외형을 항상 일치시킨다(라우엘 외형은 쓰지 않음).
+       세라(마도사) / 아린(레인저) / 카이(어쌔신) — 각 직업 어미 목록에서 결정론적으로 선택 */
     const magic = ['마도사', '현자', '주술사', '연금술사', '기원사', '소환사'];
     const ranged = ['궁수', '사냥꾼', '저격수', '추적자'];
     const agile = ['암살자', '도적', '무희', '방랑자'];
-    let hero;
-    if (magic.indexOf(suf) >= 0) hero = 'sorceress';
-    else if (ranged.indexOf(suf) >= 0) hero = 'ranger';
-    else if (agile.indexOf(suf) >= 0) hero = 'assassin';
-    /* v24.8: 친구는 라우엘(slayer) 외형을 쓰지 않는다 — 직업별 고유 일러스트(세라/카이/아린) 중 결정론적 배정 */
-    else hero = ['sorceress', 'assassin', 'ranger'][Math.floor(prng() * 3)];
+    const pickCls = Math.floor(prng() * 3);
+    let hero, suf;
+    if (pickCls === 0) { hero = 'sorceress'; suf = magic[Math.floor(prng() * magic.length)]; }
+    else if (pickCls === 1) { hero = 'ranger'; suf = ranged[Math.floor(prng() * ranged.length)]; }
+    else { hero = 'assassin'; suf = agile[Math.floor(prng() * agile.length)]; }
+    const name = pre + ' ' + suf;
     const online = prng() < 0.62;
     const lv = Math.max(1, Math.round(2 + cp / 260));
     const ago = Math.floor(1 + prng() * 600);
@@ -2249,10 +2249,11 @@ b{font-weight:800;}
   /* v24.7 전투 지면·안전 여백: 우측 하단 스킬 도크/연계기 버튼이 적을 덮지 않도록 전투 밴드를 좌측으로 확보 */
   function isLandscape() { return W > H && H < 560; }
   function combatField() {
-    const xL = W * 0.44;
+    /* v24.8c: 세로 전투 밴드 확장(173~275 → 165~309) — 적 개체 간 간격 확보(한 덩어리로 뭉침 완화) */
+    const xL = W * 0.42;
     let xR;
     if (isLandscape()) xR = W - Math.min(208, W * 0.26);
-    else if (W < 620) xR = W - 118;
+    else if (W < 620) xR = W - 84;
     else xR = W - 130;
     if (xR - xL < W * 0.2) xR = xL + W * 0.2;
     return { xL: xL, xR: xR, cx: (xL + xR) * 0.5, w: xR - xL };
@@ -2415,6 +2416,9 @@ b{font-weight:800;}
       px = x + pick[0] + rnd(-2, 2); py = y + pick[1] + rnd(-2, 2);
       px = clamp(px, w * 0.5 + 6, W - w * 0.5 - 6);
       vx = (px - x) * 0.85;                      /* 바깥으로 밀린 숫자는 부채꼴 아크를 그리며 흘러간다 */
+    } else {
+      /* 고정 라벨(CHAIN READY! 등)도 기존 숫자와 겹치면 위로 비켜 올라간다 */
+      for (let k = 0; k < 4 && textOverlap(x, py, w, size); k++) py -= 24;
     }
     S.texts.push({ x: px, y: py, text: text, w: w, color: color || '#fff', size: size, life: 0, max: crit ? 0.95 : 0.72, vy: crit ? -72 : -56, vx: vx, crit: !!crit });
     if (S.texts.length > 70) S.texts.shift();
@@ -2456,7 +2460,9 @@ b{font-weight:800;}
   function enemyBasePos(i, n) {
     const f = combatField();
     const t = n <= 1 ? 0.5 : i / (n - 1);
-    return { x: f.xL + f.w * (0.20 + 0.72 * t) + rnd(-8, 8), y: H * (0.735 + 0.065 * Math.sin(i * 2.1)) };
+    /* v24.8c: 2줄(앞/뒤) 교차 배치 + x 확장 — 사냥개·기사가 한 덩어리로 뭉치지 않게 */
+    const row = (i % 2) ? 0.800 : 0.735;
+    return { x: f.xL + f.w * (0.20 + 0.72 * t) + rnd(-6, 6), y: H * (row + 0.010 * Math.sin(i * 1.7)) };
   }
   function allyPos(i) {
     if (i === 0) return { x: W * 0.085, y: H * 0.705 };
@@ -2471,8 +2477,8 @@ b{font-weight:800;}
       for (let i = 0; i < list.length && out.length < 2; i++) {
         const fr = list[i]; if (!fr) continue;
         let hero = fr.hero;
+        /* v24.8c: 이름의 직업 어미와 외형이 항상 일치하도록 프로필의 hero를 그대로 쓴다(구 세이브에 slayer만 폴백) */
         if (!hero || hero === 'slayer' || order.indexOf(hero) < 0) hero = order[out.length % order.length];
-        if (out.length && out[0].hero === hero) hero = order[(order.indexOf(hero) + 1) % order.length];
         out.push({ hero: hero, name: fr.name, friend: true, code: fr.code, dmg: 0, cd: 0.5 + i * 0.4, lunge: 0 });
       }
     } catch (e) { }
@@ -3533,7 +3539,7 @@ b{font-weight:800;}
         continue;
       }
       const fld2 = combatField();
-      const stopX = fld2.xL + (i % 3) * Math.min(30, fld2.w * 0.22);
+      const stopX = fld2.xL + (i % 5) * Math.min(28, fld2.w * 0.19);
       if (e.x > stopX) { e.x -= (Math.max(46, e.speed) * dt); e.moving = true; e.walkT = (e.walkT || 0) + dt; }
       else {
         e.cd -= dt;
