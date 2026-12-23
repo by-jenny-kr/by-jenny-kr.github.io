@@ -38178,5 +38178,193 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
 })(window.Z = window.Z || {});
 
 </script>
+<!-- v24: 디자인 목업 반영 + 애니메이션 세부 모션 (v23.1d 위에 덧붙임) -->
+<style id="v24css">
+/* ── 생성 화면: 숨겨진 커스터마이징 복원 + 목업 레이아웃 ── */
+#scr-class .v22-c-lbl{display:flex!important;align-items:center;gap:8px;margin:5px 0 3px;font-size:11px;letter-spacing:.14em;color:#e8c97a;font-weight:700}
+#scr-class .v22-c-lbl i{color:#8a6d2f;font-style:normal}
+#scr-class #v22Gender{display:flex!important;gap:8px}
+#scr-class #v22Hairs{display:flex!important;gap:6px}
+#scr-class .v22-c-row{display:flex!important;gap:14px}
+#scr-class .v22-c-right{overflow-y:auto;scrollbar-width:none;padding-right:2px}
+#scr-class .v22-c-right::-webkit-scrollbar{display:none}
+#scr-class .v22-gbtn{flex:1;padding:7px 0;border-radius:9px;border:1px solid #4a5a7a;background:linear-gradient(180deg,#232f47,#141c2e);color:#cdd8ee;font-weight:800;font-size:13px;cursor:pointer}
+#scr-class .v22-gbtn.on{border-color:#f0d089;color:#ffe9b0;background:linear-gradient(180deg,#5a4a1e,#33290f);box-shadow:0 0 0 1px #f0d08955,0 2px 10px #0008}
+#scr-class .v22-hbtn{width:38px;height:38px;border-radius:8px;border:1px solid #3c4c6e;background:#101827;cursor:pointer;padding:0;overflow:hidden}
+#scr-class .v22-hbtn.on{border-color:#f0d089;box-shadow:0 0 0 1px #f0d089,0 0 12px #f0d08966}
+#scr-class .v22-sw{width:26px;height:26px;border-radius:50%;border:2px solid #0009;cursor:pointer;padding:0;margin:2px}
+#scr-class .v22-sw.on{border-color:#f0d089;box-shadow:0 0 0 2px #f0d08988,0 0 10px #f0d08988}
+#scr-class .v22-swatches{display:flex;flex-wrap:wrap;max-width:190px}
+#scr-class .v22-c-left{background:radial-gradient(ellipse 62% 16% at 50% 88%,rgba(90,200,255,.35),rgba(90,200,255,.08) 55%,transparent 72%),radial-gradient(ellipse 90% 60% at 50% 42%,rgba(70,110,190,.20),transparent 70%)}
+#scr-class .class-list{gap:6px}
+#scr-class .cls-card{padding:5px 8px}
+#scr-class .v221-wpn{margin-top:8px}
+#scr-class #btnPickClass{background:linear-gradient(180deg,#ffe9a8,#e8b64c 55%,#b9822e);color:#3a2703;border:1px solid #fff2c4;box-shadow:0 3px 14px #e8b64c55,inset 0 1px 0 #fffbe8;font-weight:900}
+/* ── HUD 목업: 초상 골드 링 · 퀘스트 카드 ── */
+#hudPortrait{border:2px solid #d9b45c!important;box-shadow:0 0 0 2px #0b0710,0 0 12px #d9b45c66;border-radius:50%}
+#questTrack{background:linear-gradient(90deg,rgba(10,8,20,.82),rgba(10,8,20,.45) 80%,transparent);border-left:3px solid #d9b45c;border-radius:0 8px 8px 0;padding:4px 26px 4px 8px;margin-top:4px;max-width:300px}
+#questTrack:empty{display:none}
+</style>
+<script>/* v24_topdown.js — 디자인+애니메이션 패치 (기존 구현 래핑만, 중복 금지) */
+(function (Z) {
+  'use strict';
+  if (!Z || Z.V24) return;
+  const V = Z.V24 = { ver: '24.0', ghosts: [], stats: { dirHold: 0, deaths: 0, slime: 0 } };
+  const G = Z.Game;
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+  /* ── 1) 방향 전환 히스테리시스: 진입/이탈 임계 분리 + 페이스 홀드 ── */
+  if (Z.V23 && Z.V23.resolveDir) {
+    const orig = Z.V23.resolveDir;
+    Z.V23.resolveDir = function (p, s, allow) {
+      const before = { face: s.face, view: s.view };
+      const r = orig(p, s, allow);
+      if (!allow || !p) return r;
+      const ax = Math.cos(p.aim == null ? Math.PI / 2 : p.aim);
+      const now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+      /* side 진입은 |ax|>0.55, 이탈은 |ax|<0.30 — 경계 떨림 제거 */
+      if (before.view === 'side' && Math.abs(ax) >= 0.30 && Math.abs(ax) <= 0.55) { s.view = 'side'; V.stats.dirHold++; }
+      if (before.view !== 'side' && Math.abs(ax) > 0.42 && Math.abs(ax) <= 0.55) { s.view = before.view || s.view; V.stats.dirHold++; }
+      /* 좌우 반전 홀드 90ms (강한 입력 |ax|>0.72는 즉시) */
+      if (before.face && s.face !== before.face && Math.abs(ax) <= 0.72) {
+        if (!s._v24flipT || now - s._v24flipT > 90) { s._v24flipT = now; s.face = before.face; V.stats.dirHold++; }
+      }
+      r.face = s.face; r.view = s.view;
+      return r;
+    };
+  }
+
+  /* ── 2) 몬스터: 거리 기반 위상(풋 슬라이딩 제거) + 슬라임 스쿼시-호핑 ── */
+  if (Z.V23 && Z.V23.tuneEnemyPose) {
+    const origTune = Z.V23.tuneEnemyPose;
+    Z.V23.tuneEnemyPose = function (e, t, pose) {
+      if (!e) return origTune(e, t, pose);
+      /* 개체별 가상 시계: 실제 이동 속도에 비례해 위상 전진 (정지 시 호흡용 0.35배 유지) */
+      if (e._v24lt == null) { e._v24lt = t; e._v24vt = t; e._v24lx = e.x; e._v24ly = e.y; }
+      const dt = clamp(t - e._v24lt, 0, 0.1);
+      const moved = Math.hypot(e.x - e._v24lx, e.y - e._v24ly);
+      const speed = dt > 0 ? moved / dt : 0;               /* px/s (월드) */
+      const nominal = e.m && e.m.speed ? e.m.speed : 55;
+      const ratio = clamp(speed / Math.max(20, nominal), 0, 1.6);
+      e._v24vt += dt * (0.35 + 0.65 * ratio);
+      e._v24lt = t; e._v24lx = e.x; e._v24ly = e.y;
+      const out = origTune(e, e._v24vt, pose);
+      /* 슬라임: 젤리 스쿼시-호핑 (이동 시 눌렸다 튀고, idle 시 말랑 호흡) */
+      if (out && (e.type === 'slime')) {
+        V.stats.slime++;
+        const root = out.root || (out.root = { dx: 0, dy: 0, rot: 0, sx: 1, sy: 1 });
+        const moving = e.state === 'chase' || e.state === 'charging';
+        const ph = e._v24vt * 9 + (e.anim || 0) * 2.1;
+        if (moving) {
+          const hop = Math.abs(Math.sin(ph));
+          root.dy = (root.dy || 0) - hop * 3.2;
+          root.sy = (root.sy || 1) * (1 - 0.16 * (1 - hop) + 0.10 * hop);
+          root.sx = (root.sx || 1) * (1 + 0.14 * (1 - hop) - 0.07 * hop);
+        } else {
+          const br = Math.sin(e._v24vt * 3.4 + (e.anim || 0));
+          root.sy = (root.sy || 1) * (1 + br * 0.045);
+          root.sx = (root.sx || 1) * (1 - br * 0.04);
+        }
+      }
+      return out;
+    };
+  }
+
+  /* ── 3) 몬스터 사망 애니메이션: 스쿼시+페이드 고스트 (즉시 제거 보완) ── */
+  if (G && G.damageEnemy) {
+    const origKill = G.damageEnemy;
+    G.damageEnemy = function (e) {
+      const wasAlive = e && !e.dead && e.hp > 0;
+      const r = origKill.apply(G, arguments);
+      if (!wasAlive || !e.dead) return r;
+      try {
+        if (e && !e._v24ghost && !e.boss && Z.Art && Z.Art.get && e.m && e.m.sprite) {
+          const img = Z.Art.get(e.m.sprite) && Z.Art.get(e.m.sprite).naturalWidth ? Z.Art.get(e.m.sprite) : Z.Art.get('m_' + e.type);
+          if (img && img.naturalWidth) {
+            V.ghosts.push({ img: img, x: e.x, y: e.y, flip: (e.faceX || 1) < 0, t: 0,
+              h: (Z.spriteH ? Z.spriteH(e.m.sprite) : 40), w: (Z.spriteW ? Z.spriteW(e.m.sprite) : 36) });
+            if (V.ghosts.length > 24) V.ghosts.shift();
+            V.stats.deaths++; e._v24ghost = 1;
+          }
+        }
+      } catch (err) { }
+      return r;
+    };
+  }
+  /* 고스트 + 마을 벚꽃 캐노피 글로우는 월드 드로우 훅에서 (Y-소트 뒤, 화면 좌표 아님) */
+  if (Z.V22W && Z.V22W.drawWorld) {
+    const origWorld = Z.V22W.drawWorld;
+    let lastT = 0;
+    Z.V22W.drawWorld = function (g, t) {
+      const r = origWorld(g, t);
+      const dt = clamp(t - lastT, 0, 0.1); lastT = t;
+      for (let i = V.ghosts.length - 1; i >= 0; i--) {
+        const gh = V.ghosts[i]; gh.t += dt;
+        const k = gh.t / 0.38;
+        if (k >= 1) { V.ghosts.splice(i, 1); continue; }
+        const sq = 1 - 0.55 * k;                    /* 눌리며 사라짐 */
+        g.save();
+        g.globalAlpha = 0.85 * (1 - k);
+        g.translate(gh.x, gh.y);
+        if (gh.flip) g.scale(-1, 1);
+        g.scale(1 + 0.35 * k, sq);
+        g.drawImage(gh.img, -gh.w / 2, -gh.h, gh.w, gh.h);
+        g.restore();
+      }
+      return r;
+    };
+  }
+
+  /* ── 4) 영웅 follow-through + 대시 착지 스쿼시 + 흑발/머리색 오버레이 ── */
+  if (Z.V23 && Z.V23.drawHero) {
+    const origHero = Z.V23.drawHero;
+    let prevState = '', ftT = 0, landT = 0;
+    Z.V23.drawHero = function (g, t) {
+      const p = G && G.p;
+      if (!p) return origHero(g, t);
+      const st = p.state || '';
+      if (prevState === 'attack' && st !== 'attack') ftT = 0.16;   /* 공격 후 오버슈트 */
+      if (prevState === 'dash' && st !== 'dash') landT = 0.18;     /* 착지 스쿼시 */
+      prevState = st;
+      let sx = 1, sy = 1, rot = 0;
+      if (ftT > 0) { ftT -= 1 / 60; const k = Math.sin(clamp(ftT / 0.16, 0, 1) * Math.PI); rot = 0.045 * k * ((p.faceX || 1) < 0 ? -1 : 1); sx = 1 + 0.03 * k; sy = 1 - 0.03 * k; }
+      if (landT > 0) { landT -= 1 / 60; const k = Math.sin(clamp(landT / 0.18, 0, 1) * Math.PI); sx *= 1 + 0.10 * k; sy *= 1 - 0.12 * k; }
+      let r;
+      if (sx !== 1 || sy !== 1 || rot) {
+        g.save(); g.translate(p.x, p.y); g.rotate(rot); g.scale(sx, sy); g.translate(-p.x, -p.y);
+        r = origHero(g, t); g.restore();
+      } else r = origHero(g, t);
+      /* 머리색 오버레이: 기본 흑발 포함, 커스터마이징 색을 시트 아트 위에 반영 */
+      try {
+        const look = Z.V22 && Z.V22.lookOf ? Z.V22.lookOf(p) : null;
+        if (look && Z.V22.tintedHairCell && st !== 'dash') {
+          const cell = Z.V22.tintedHairCell(look.g, look.hair, look.hairC);
+          if (cell) {
+            const hw = 23, hh = 23;
+            g.save();
+            g.globalAlpha = 0.88;
+            g.translate(p.x, p.y - 45);
+            if ((p.faceX || 1) < 0) g.scale(-1, 1);
+            g.drawImage(cell, -hw / 2, -hh / 2, hw, hh);
+            g.restore();
+          }
+        }
+      } catch (err) { }
+      return r;
+    };
+  }
+
+  /* ── 5) 생성 화면 진입 시 커스터마이징 UI 동기화 보장 ── */
+  try {
+    const btnNew = document.getElementById('btnNew');
+    if (btnNew) btnNew.addEventListener('click', function () {
+      setTimeout(function () { try { if (Z.V22 && Z.V22.syncUI) Z.V22.syncUI(); } catch (e) { } }, 60);
+    });
+  } catch (e) { }
+
+  V.info = function () { return { ver: V.ver, ghosts: V.ghosts.length, stats: Object.assign({}, V.stats) }; };
+})(window.Z = window.Z || {});
+</script>
+
 </body>
 </html>
