@@ -1984,7 +1984,6 @@ b{font-weight:800;}
     S.boss = null; S.rival = null; S.waveWait = 0;
     S.hero.hp = S.hero.maxHp; S.hero.down = 0; S.hero.lunge = 0; S.hero.hurt = 0; S.hero.atkAnim = 0; S.hero.dashX = 0; S.hero.knock = 0;
     S.hero.retT = 0; S.hero.runT = 0; S.hero.vx = 0; S.hero.runActive = false; S.punch = 0;
-    S.gap = currentGap();
     S.pvp.active = false; S.raid.active = false;
     S.hitstop = 0; S.shake = 0; S.flash = 0; S.slow = 0;
     S.chain.g = 0; S.chain.ready = false; S.chain.autoT = 0; S.chain.flash = 0;
@@ -2003,6 +2002,7 @@ b{font-weight:800;}
     }
     refreshHeroStats(false);
     S.hero.hx = heroBaseX();
+    S.gap = currentGap();
     B.setTrackForMode();
     if (B.hooks.onModeChange) B.hooks.onModeChange(mode);
   };
@@ -2141,6 +2141,7 @@ b{font-weight:800;}
     return e;
   }
   function spawnWaveStory() {
+    refreshGap();
     const s = S.stage;
     const stg = ((s - 1) % 10) + 1;
     const isBoss = stg === 5 || stg === 10;
@@ -2737,6 +2738,7 @@ b{font-weight:800;}
 
   /* ── 도전 탑 ── */
   B.startTowerFloor = function () {
+    refreshGap();
     const f = S.floor;
     S.enemies.length = 0; S.boss = null;
     const hp = 8500 * Math.pow(1.045, f - 1);
@@ -2775,6 +2777,7 @@ b{font-weight:800;}
   /* ── 디펜스 ── */
   function startDefenseWave() {
     S.wave += 1;
+    refreshGap();
     S.defense.total = Math.min(14, 4 + Math.floor(S.wave / 2));
     S.defense.spawned = 0; S.spawnLeft = S.defense.total; S.spawnCd = 0.1; S.waveActive = true;
     S.hero.dashX = -16;
