@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#060913">
+<meta name="theme-color" content="#1b1147">
 <title>라우엘: 칠흑의 서약 — 방치형 RPG</title>
 <style>
 /* ══════════════════════════════════════════════════════════════
@@ -793,6 +793,261 @@ b{font-weight:800;}
 
 /* v24.12: 컷신도 배너 공용 큐(cutscene 항목)로 순차 표시 — 기존 display:none 숨김 규칙 제거(겹침 0 + 정보 유실 0) */
 
+/* ══════════════════════════════════════════════════════════════════════════
+   v25.0 — 1020 NEO-ANIME POP-GLASS THEME (전면 리부트)
+   다크 네이비 + 바로크 금테(4050) → 라운드 풀 필 · 밝은 글래스 · 비비드 그라디언트
+   팔레트: 일렉트릭 시안 #4fe8ff · 바이올렛 #9d8bff · 핫핑크 #ff72d2 · 썬골드 #ffd84d · 민트 #6cf5bd · 코랄 #ff8a6b
+   ══════════════════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#1b1147;
+  --panel:rgba(44,30,112,.74); --panel2:rgba(52,36,128,.95);
+  --line:rgba(180,160,255,.42); --line2:rgba(120,235,255,.34);
+  --gold:#ffd84d; --gold2:#fff6c4; --gold-d:#ff9f3a;
+  --cyan:#4fe8ff; --pink:#ff72d2; --red:#ff5f85; --green:#6cf5bd; --violet:#a892ff;
+  --text:#f7f5ff; --muted:#c3bdf3; --muted2:#928cd0;
+  --pop-a:#45e6ff; --pop-b:#8b7bff; --pop-c:#ff72d2; --pop-g:linear-gradient(135deg,#45e6ff 0%,#8b7bff 58%,#ff72d2 100%);
+}
+html,body{background:var(--bg);}
+#app{background:#1b1147;}
+
+/* ── HUD 칩 ── */
+.hero-chip{border-radius:22px; background:linear-gradient(160deg, rgba(112,92,232,.92), rgba(40,24,110,.95));
+  border:1.5px solid rgba(255,255,255,.42); box-shadow:0 0 0 1.5px rgba(79,232,255,.45), 0 10px 24px rgba(25,8,90,.5), inset 0 1px 0 rgba(255,255,255,.4);}
+.hero-avatar{border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 2px var(--pop-b), 0 0 12px rgba(79,232,255,.75); background:#2a1a70;}
+.hero-name{color:#fff;}
+.hero-name i{background:linear-gradient(135deg,#5ce9ff,#9d8bff); color:#fff; border-radius:999px; box-shadow:0 2px 8px rgba(92,233,255,.5); text-shadow:none; padding:2px 7px;}
+.cp-line{color:#ffe66e;}
+.cp-ico{background:#ffe66e;}
+.cp-line em{color:rgba(255,255,255,.72);}
+.res{border-radius:999px; background:rgba(46,30,120,.72); border:1.5px solid rgba(255,255,255,.3); box-shadow:0 4px 14px rgba(25,8,90,.4), inset 0 1px 0 rgba(255,255,255,.3); color:#fff;}
+.res.gold{border-color:rgba(255,216,77,.75); color:#fff2ad; background:linear-gradient(90deg, rgba(255,170,50,.36), rgba(46,30,120,.72));}
+.res.gem{border-color:rgba(79,232,255,.75); color:#c9f8ff; background:linear-gradient(90deg, rgba(60,190,255,.34), rgba(46,30,120,.72));}
+.res.stone{border-color:rgba(168,146,255,.8); color:#e6deff; background:linear-gradient(90deg, rgba(140,110,255,.36), rgba(46,30,120,.72));}
+.stage-chip{border-radius:999px; background:rgba(44,30,120,.64); border:1.5px solid rgba(255,255,255,.24); color:#fff;}
+.stage-chip span{color:#7eecff;}
+.stage-chip b{color:#fff;}
+.quick-btns button{border-radius:999px; background:linear-gradient(180deg, rgba(98,78,215,.9), rgba(52,34,140,.94)); border:1.5px solid rgba(255,255,255,.34); color:#fff; box-shadow:0 4px 12px rgba(25,8,90,.4);}
+.quick-btns .muted{color:#a9a3de;}
+.lv-risk.ok{color:#c9ffe6; background:rgba(80,230,170,.22); border-color:rgba(108,245,189,.65);}
+.lv-risk.warn{color:#fff0a8; background:rgba(255,216,77,.2); border-color:rgba(255,216,77,.65);}
+.lv-risk.danger{color:#ffd0da; background:rgba(255,95,133,.25); border-color:rgba(255,95,133,.75);}
+
+/* ── 월드 바(HP·보스·레이드) ── */
+.wb{border-radius:18px; background:rgba(36,22,100,.66); border:1.5px solid rgba(255,255,255,.28); box-shadow:0 6px 16px rgba(20,8,80,.35), inset 0 1px 0 rgba(255,255,255,.22);}
+.wb-head span:first-child{color:#fff;}
+.wb-head span:last-child{color:#d9d4ff;}
+.wb-track{border-radius:999px; background:rgba(255,255,255,.18); box-shadow:inset 0 1px 2px rgba(20,8,80,.55);}
+.wb-track i{border-radius:999px;}
+.wb-track.green i{background:linear-gradient(90deg,#27e8a0,#a8ffe0);}
+.wb-track.cyan i{background:linear-gradient(90deg,#22b8ff,#9fefff);}
+.wb-track.red i{background:linear-gradient(90deg,#ff3d7a,#ffb26b);}
+.wb-track.violet i{background:linear-gradient(90deg,#8a5cff,#ff8ee0);}
+.wb-foot b{color:#ffe66e;}
+.wb.hero{background:rgba(30,18,92,.56); border-color:rgba(130,255,215,.42);}
+.wb.hero .wb-head span:first-child{color:#b6ffe1;}
+
+/* ── 스킬 도크 · 연계기 · 분노 ── */
+.sk-btn{border-radius:18px; background:radial-gradient(circle at 35% 25%, #7b66ee, #26165e 78%);
+  border:2px solid #8ff2ff; box-shadow:0 4px 14px rgba(20,8,80,.5), 0 0 12px rgba(79,232,255,.5), inset 0 1px 0 rgba(255,255,255,.45);}
+.sk-btn .ico-img{border-radius:16px;}
+.sk-btn .sk-cd{border-radius:18px;}
+.sk-btn .sk-lv{background:#2a1a70; border-color:rgba(143,242,255,.7); color:#bdf6ff; border-radius:999px;}
+.sk-btn.ult{border-color:#ffd84d; box-shadow:0 0 0 1px rgba(255,216,77,.5), 0 0 18px rgba(255,216,77,.8), 0 0 30px rgba(255,120,210,.4), inset 0 1px 0 rgba(255,255,255,.4);}
+#chainBtn{background:radial-gradient(circle at 35% 30%, #6a58dc, #23145e 74%); border-color:rgba(143,242,255,.55); box-shadow:0 4px 14px rgba(20,8,80,.5), 0 0 12px rgba(79,232,255,.35);}
+#chainBtn b{color:#e6e2ff;}
+#chainBtn.ready{border-color:#ffd84d; box-shadow:0 0 22px rgba(255,216,77,.9), 0 0 46px rgba(255,114,210,.55);}
+#chainBtn.ready b{background:linear-gradient(135deg,#ffe98a,#ffc23d); color:#3a2200; border-color:#fff3b8; box-shadow:0 0 14px rgba(255,216,77,.85), 0 2px 6px rgba(20,8,80,.5);}
+#rageBtn{background:radial-gradient(circle at 35% 30%, #6a3ae0, #2a1470 74%); border-color:rgba(255,114,210,.55); box-shadow:0 4px 14px rgba(20,8,80,.5), 0 0 12px rgba(255,114,210,.35);}
+#rageBtn b{color:#ffe6fa;}
+#rageBtn.ready{border-color:#ff8ee0; box-shadow:0 0 22px rgba(255,114,210,.9), 0 0 46px rgba(140,108,255,.6);}
+#rageBtn.ready b{background:linear-gradient(135deg,#ffb3ec,#ff5fc8); color:#34062a; border-color:#ffd6f6;}
+#rageBtn.active{border-color:#ffd84d; box-shadow:0 0 22px rgba(255,216,77,.9), 0 0 46px rgba(255,110,80,.6);}
+#rageBadge{background:linear-gradient(135deg, rgba(255,114,210,.92), rgba(139,123,255,.92)); border-color:rgba(255,255,255,.5); border-radius:999px; color:#fff;}
+#speedBtn{background:linear-gradient(135deg,#4fe8ff,#8b7bff); color:#0c1a4a; border:1.5px solid #fff; border-radius:999px; font-weight:900; box-shadow:0 2px 10px rgba(79,232,255,.5);}
+#speedBtn.on2{background:linear-gradient(135deg,#6cf5bd,#4fe8ff);}
+#speedBtn.on3{background:linear-gradient(135deg,#ffd84d,#ff8a6b);}
+
+/* ── 배너 연출 ── */
+#stageBanner{background:linear-gradient(90deg, transparent, rgba(58,22,140,.92) 18%, rgba(78,28,160,.95) 50%, rgba(58,22,140,.92) 82%, transparent); border-top:1.5px solid rgba(143,242,255,.7); border-bottom:1.5px solid rgba(255,114,210,.7);}
+.sb-kicker{color:#8ff2ff;}
+.sb-title{text-shadow:0 0 24px rgba(255,114,210,.9), 0 2px 8px #1a0a4a;}
+.sb-sub{color:#eee6ff;}
+#levelBanner{background:linear-gradient(135deg, rgba(255,230,110,.97), rgba(255,170,80,.97)); border:2px solid #fff8d6; box-shadow:0 0 28px rgba(255,216,77,.7), 0 10px 24px rgba(40,14,90,.5);}
+#levelBanner .lb-k{color:#3a1f00; text-shadow:none;}
+#levelBanner .lb-lv{color:#fff; text-shadow:0 1px 4px rgba(120,50,0,.6);}
+#rageBanner b{color:#ff8ae6; text-shadow:0 0 24px rgba(255,90,210,.95), 0 0 46px rgba(140,108,255,.8), 0 3px 10px #1a0a4a;}
+#towerReward{background:linear-gradient(180deg, rgba(84,60,206,.97), rgba(44,24,120,.98)); border:2px solid #ffd84d; box-shadow:0 0 30px rgba(255,216,77,.55), 0 16px 40px rgba(20,8,80,.55); border-radius:22px;}
+#towerReward .tr-r{color:#fff2ad;}
+#towerReward .tr-lucky{background:linear-gradient(135deg,#ffb8ea,#ff5fc8); color:#34062a;}
+
+/* ── 네비게이션 도크 ── */
+#nav{background:linear-gradient(180deg, rgba(56,38,150,.9), rgba(28,16,84,.97)); border-top:1.5px solid rgba(160,235,255,.4); box-shadow:0 -8px 26px rgba(20,8,80,.5);}
+#nav button{color:#b9b2ee;}
+#nav button.on{color:#fff;}
+#nav button.on::before{width:34px; height:4px; border-radius:999px; background:linear-gradient(90deg,#45e6ff,#8b7bff,#ff72d2); box-shadow:0 0 12px rgba(79,232,255,.9); top:2px;}
+#nav button.on .nv-ico{filter:drop-shadow(0 0 8px rgba(79,232,255,.95));}
+#nav button.on em{color:#fff; text-shadow:0 0 10px rgba(79,232,255,.8);}
+
+/* ── 바텀시트 ── */
+#sheetBack{background:rgba(16,8,52,.66);}
+#sheet{background:linear-gradient(180deg, rgba(74,52,186,.985), rgba(34,20,98,.995)); border:1.5px solid rgba(143,242,255,.45); border-bottom:none; border-radius:28px 28px 0 0; box-shadow:0 -18px 60px rgba(20,6,80,.65), inset 0 1px 0 rgba(255,255,255,.3);}
+.sheet-head{border-bottom:1px solid rgba(255,255,255,.14);}
+.sheet-kicker{color:#8ff2ff;}
+#sheetTitle{color:#fff;}
+#sheetClose{background:rgba(255,255,255,.16); border:1.5px solid rgba(255,255,255,.3); color:#fff;}
+
+/* ── 카드 · 타이틀 · 버튼 ── */
+.card{background:linear-gradient(180deg, rgba(92,68,216,.5), rgba(44,28,122,.72)); border:1.5px solid rgba(255,255,255,.18); border-radius:22px; box-shadow:0 6px 18px rgba(20,8,80,.28), inset 0 1px 0 rgba(255,255,255,.2);}
+.sec-title{color:#8ff2ff;}
+.sec-title em{color:#cfc9ff;}
+.btn{border-radius:999px; background:rgba(255,255,255,.14); border:1.5px solid rgba(255,255,255,.26); color:#fff;}
+.btn.gold{background:linear-gradient(180deg,#fff0a0,#ffc23d); color:#3a2200; border-color:#fff6c4; box-shadow:0 4px 14px rgba(255,194,61,.5), inset 0 1px 0 rgba(255,255,255,.7); text-shadow:none;}
+.btn.cyan{background:linear-gradient(180deg,#b4f6ff,#38c8ff); color:#05305a; border-color:#d8fbff; box-shadow:0 4px 14px rgba(56,200,255,.45);}
+.btn.red{background:linear-gradient(180deg,#ffbdd0,#ff5f85); color:#400614; border-color:#ffd6e0; box-shadow:0 4px 14px rgba(255,95,133,.4);}
+.btn.violet{background:linear-gradient(180deg,#dcc9ff,#9b7bff); color:#1c0b52; border-color:#efe3ff; box-shadow:0 4px 14px rgba(155,123,255,.45);}
+.btn.ghost{background:rgba(255,255,255,.1);}
+.tabs{border-radius:999px; background:rgba(24,12,80,.55); border:1.5px solid rgba(255,255,255,.18);}
+.tabs button{border-radius:999px; color:#cfc9ff;}
+.tabs button.on{color:#fff; background:var(--pop-g); box-shadow:0 3px 12px rgba(79,232,255,.45);}
+.pill{background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.22); color:#fff;}
+.tag-N{background:rgba(154,164,184,.28);} .tag-R{background:rgba(79,200,255,.3);} .tag-SR{background:rgba(168,146,255,.36);} .tag-SSR{background:rgba(255,216,77,.34);} .tag-UR{background:rgba(255,114,210,.36);}
+
+/* ── 모드 시트 ── */
+.mode-card{border-radius:24px; background:linear-gradient(110deg, rgba(92,68,216,.78), rgba(34,20,100,.9)); border:1.5px solid rgba(255,255,255,.24);}
+.mode-card::after{background:linear-gradient(90deg, rgba(34,18,104,.9) 30%, rgba(34,18,104,.28));}
+.mode-card.active{border-color:#8ff2ff; box-shadow:0 0 0 1.5px rgba(143,242,255,.55), 0 8px 22px rgba(20,8,80,.4);}
+.mode-ico{border-radius:18px; background:radial-gradient(circle at 30% 25%, rgba(143,242,255,.55), rgba(60,36,150,.8)); border:1.5px solid rgba(255,255,255,.34);}
+.mode-info .mode-syn{background:rgba(143,242,255,.12); border-color:rgba(143,242,255,.4); color:#e6f8ff; border-radius:12px;}
+.mode-info p{color:#d4ceff;}
+
+/* ── 뽑기 ── */
+.gacha-hero{border-radius:26px; border:1.5px solid rgba(255,255,255,.3); box-shadow:0 10px 30px rgba(20,8,80,.4);}
+.gacha-hero::after{background:linear-gradient(180deg, rgba(28,14,88,.05) 16%, rgba(28,14,88,.86) 95%);}
+.gacha-hero .gh-title p{color:#e6e0ff;}
+.gacha-hero .gh-badge{background:linear-gradient(135deg,#ffb8ea,#ff5fc8); color:#34062a; border-radius:999px; padding:3px 9px;}
+.pity-bar{border-radius:999px; background:rgba(255,255,255,.18);}
+.pity-bar i{background:linear-gradient(90deg,#4fe8ff,#a892ff,#ff72d2);}
+.pull-btns .btn{border-radius:22px;}
+.rate-row{background:rgba(255,255,255,.1); border-radius:14px;}
+
+/* 가챠 연출 */
+#reveal{background:radial-gradient(ellipse at 50% 42%, rgba(88,44,196,.98), rgba(20,8,62,.998));}
+#reveal::before{box-shadow:0 0 120px 80px rgba(255,114,210,.35), 0 0 260px 160px rgba(79,232,255,.3);}
+#reveal .rev-title{color:#8ff2ff;}
+#reveal .gcard{border-radius:16px;}
+#reveal .gcard .gc-rarity{border-radius:999px;}
+#reveal .gcard .gc-new{background:linear-gradient(135deg,#ffe98a,#ffc23d); color:#3a2200; border-radius:999px;}
+
+/* ── 영웅 관리 ── */
+.roster-card{border-radius:16px; border:2px solid rgba(255,255,255,.24); background-color:#2a1a70;}
+.roster-card.on{border-color:#8ff2ff; box-shadow:0 0 0 1.5px rgba(143,242,255,.6), 0 0 16px rgba(79,232,255,.55);}
+.roster-card .rc-lv{color:#8ff2ff;}
+.hero-art{border-radius:20px; border:2px solid #8ff2ff; box-shadow:0 8px 20px rgba(20,8,80,.4), 0 0 14px rgba(79,232,255,.5);}
+.hero-info .cp-big b{color:#ffe66e; text-shadow:0 0 16px rgba(255,216,77,.55);}
+.exp-line .exp-bar i{background:linear-gradient(90deg,#4fe8ff,#ff72d2);}
+.stat-cell{border-radius:14px; background:rgba(255,255,255,.1);}
+.equip-row{border-radius:16px; background:rgba(255,255,255,.1); border:1.5px solid rgba(255,255,255,.16);}
+.equip-row .eq-ico{border-radius:12px; background:rgba(30,16,90,.7); border-color:rgba(255,255,255,.25);}
+.picker .pk{border-radius:16px; background:rgba(255,255,255,.1); border:1.5px solid rgba(255,255,255,.18);}
+.picker .pk.on{border-color:#8ff2ff; box-shadow:0 0 12px rgba(79,232,255,.4);}
+.picker .pk .pk-ico{border-radius:12px; background:rgba(30,16,90,.65);}
+
+/* ── 스탯 · 스킬 ── */
+.su-row{border-radius:20px; background:linear-gradient(180deg, rgba(92,68,216,.5), rgba(44,28,122,.68)); border:1.5px solid rgba(255,255,255,.18);}
+.su-ico{border-radius:14px; background:rgba(30,16,90,.7); border-color:rgba(255,255,255,.25);}
+.su-name i{color:#8ff2ff; background:rgba(79,232,255,.16); border-color:rgba(79,232,255,.45); border-radius:999px;}
+.su-val em{color:#ffe66e;}
+.sk-row{border-radius:20px; background:linear-gradient(180deg, rgba(92,68,216,.5), rgba(44,28,122,.68)); border:1.5px solid rgba(255,255,255,.18);}
+.sk-ico{border-radius:16px;}
+.sk-title .lv{color:#8ff2ff; background:rgba(79,232,255,.16); border-color:rgba(79,232,255,.45); border-radius:999px;}
+.sk-nums em{color:#ffe66e;}
+.tgl.on{background:linear-gradient(90deg,#4fe8ff,#8b7bff); border-color:#bdf6ff;}
+.tgl.on::after{background:#fff;}
+
+/* ── 도감 · 인벤 · 출석 ── */
+.ring-prog{background:conic-gradient(#4fe8ff calc(var(--p,0) * 1turn), rgba(255,255,255,.16) 0);}
+.ring-prog::before{background:#2a1a70;}
+.ring-prog b{color:#8ff2ff;}
+.cx-card{border-radius:14px; border:1.5px solid rgba(255,255,255,.22); background-color:#2a1a70;}
+.cx-card.owned{border-color:#8ff2ff;}
+.codex-rewards .cr-row, .cr-row{border-radius:14px; background:rgba(255,255,255,.1);}
+.cr-row .cr-pct{color:#8ff2ff;}
+.inv-row{border-radius:16px; background:rgba(255,255,255,.1); border:1.5px solid rgba(255,255,255,.16);}
+.inv-ico{border-radius:12px; background:rgba(30,16,90,.65); border-color:rgba(255,255,255,.25);}
+.att-day{border-radius:16px; background:rgba(255,255,255,.1); border:1.5px solid rgba(255,255,255,.18);}
+.att-day.today{border-color:#8ff2ff; box-shadow:0 0 0 1.5px rgba(143,242,255,.55), 0 0 16px rgba(79,232,255,.45);}
+
+/* ── 랭킹 · 친구 ── */
+.rk-badge.sim{background:var(--pop-g); color:#fff;}
+.rk-badge.local{color:#c9f8ff; background:rgba(40,110,170,.55); border-color:rgba(125,235,255,.6);}
+.rk-crest{border-radius:50%; border-color:#8ff2ff; box-shadow:0 0 14px rgba(79,232,255,.55); background:#2a1a70;}
+.rk-prog i{background:linear-gradient(90deg,#4fe8ff,#a892ff,#ff72d2);}
+.rk-tchip{border-radius:999px; background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.22); color:#e6e0ff;}
+.rk-tchip.on{color:#fff; background:linear-gradient(135deg,#45e6ff,#8b7bff); border-color:transparent;}
+.rk-tchip.on i{background:#fff; color:#4a35c8;}
+.rk-tchip i{background:#ffd84d; color:#3a2200;}
+.rk-row{border-radius:14px; background:rgba(255,255,255,.09); border:1.5px solid rgba(255,255,255,.12);}
+.rk-row.gold{background:linear-gradient(90deg, rgba(255,216,77,.3), rgba(255,216,77,.08)); border-color:rgba(255,216,77,.7);}
+.rk-row.silver{background:linear-gradient(90deg, rgba(200,225,255,.24), rgba(200,225,255,.06)); border-color:rgba(190,220,255,.6);}
+.rk-row.bronze{background:linear-gradient(90deg, rgba(255,170,120,.24), rgba(255,170,120,.06)); border-color:rgba(255,170,120,.55);}
+.rk-row.me{background:linear-gradient(90deg, rgba(79,232,255,.32), rgba(79,232,255,.08)); border-color:rgba(143,242,255,.8); box-shadow:0 0 12px rgba(79,232,255,.4);}
+.fr-slot{border-radius:16px; background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.3);}
+.fr-slot.on{border-color:#8ff2ff; background:linear-gradient(90deg, rgba(79,232,255,.2), rgba(255,255,255,.06));}
+.fr-row{border-radius:16px;}
+.rk-input{border-radius:14px; background:rgba(255,255,255,.1); border:1.5px solid rgba(255,255,255,.25); color:#fff;}
+
+/* ── 스토리 다이얼로그 · 컷신 ── */
+.sd-card{border-radius:24px; border:1.5px solid rgba(143,242,255,.45); background:linear-gradient(180deg, rgba(74,52,186,.97), rgba(34,20,98,.99));}
+.sd-portrait::after{background:linear-gradient(90deg, transparent 55%, rgba(50,32,140,.95));}
+.sd-portrait{background:#2a1a70;}
+#sdSkip{border-radius:999px; background:rgba(255,255,255,.14); border:1.5px solid rgba(255,255,255,.26); color:#fff;}
+#sdNext{border-radius:999px; background:linear-gradient(180deg,#fff0a0,#ffc23d); border-color:#fff6c4; color:#3a2200; box-shadow:0 4px 12px rgba(255,194,61,.45);}
+.st-card{border-radius:20px; background:linear-gradient(180deg, rgba(92,68,216,.5), rgba(44,28,122,.68)); border:1.5px solid rgba(255,255,255,.18);}
+.st-card .st-ch{color:#8ff2ff;}
+.st-card p{color:#e6e0ff;}
+.st-card .st-badge{background:rgba(108,245,189,.2); color:#c9ffe6; border-color:rgba(108,245,189,.55);}
+#cutscene .cs-panel, .cs-panel{border-radius:24px; border:1.5px solid rgba(143,242,255,.45); background:linear-gradient(180deg, rgba(74,52,186,.97), rgba(34,20,98,.99));}
+.cs-portrait{background:#2a1a70;}
+.cs-kicker{color:#8ff2ff;}
+#csNext, #csSkip{border-radius:999px;}
+#csNext{background:linear-gradient(180deg,#fff0a0,#ffc23d); color:#3a2200; border-color:#fff6c4;}
+.cs-dots i.on{background:#8ff2ff; box-shadow:0 0 8px rgba(79,232,255,.9);}
+.cs-prog i{background:linear-gradient(90deg,#4fe8ff,#ff72d2);}
+
+/* ── 컷인 배너 ── */
+#cutin .cutin-inner{background:linear-gradient(90deg, rgba(30,14,96,0) 0%, rgba(46,26,130,.94) 16%, rgba(62,32,160,.96) 55%, rgba(30,14,96,0) 100%);}
+#cutin::before{background:radial-gradient(ellipse at center, transparent 34%, rgba(20,6,70,.5) 100%);}
+#cutin .cutin-txt b{color:#fff; text-shadow:0 0 22px var(--c,#8ff2ff), 0 2px 6px #1a0a4a;}
+#cutin .cutin-txt span{color:#e0daff;}
+
+/* ── 모달 · 토스트 · 부트 ── */
+#modal{background:rgba(16,6,56,.7);}
+.modal-card{border-radius:26px; background:linear-gradient(180deg, rgba(74,52,186,.985), rgba(30,16,90,.995)); border:1.5px solid rgba(143,242,255,.45);}
+.modal-card p{color:#d4ceff;}
+.reward-box{border-radius:16px; background:rgba(255,255,255,.1); border:1.5px solid rgba(255,255,255,.18);}
+.toast{background:linear-gradient(135deg, rgba(60,36,160,.95), rgba(38,20,110,.96)); border:1.5px solid rgba(143,242,255,.5); color:#fff; box-shadow:0 8px 22px rgba(20,6,80,.5);}
+#app.sheet-open #toastWrap .toast{background:rgba(46,28,128,.98); border-color:rgba(143,242,255,.6);}
+#boot{background:radial-gradient(ellipse at 50% 40%, #3a2492, #150c3a 78%);}
+.boot-crest{background:var(--pop-g); filter:drop-shadow(0 0 22px rgba(79,232,255,.7));}
+.boot-logo{color:#fff; text-shadow:0 0 30px rgba(79,232,255,.7);}
+.boot-sub em{color:#8ff2ff;}
+.boot-bar i{background:linear-gradient(90deg, transparent, #4fe8ff, transparent);}
+
+/* ── 디펜스 소환 슬롯 · 레이드 미터 · PvP ── */
+.dslot{border-radius:16px; background:linear-gradient(180deg, rgba(74,52,186,.9), rgba(34,20,98,.95)); border:1.5px solid rgba(255,255,255,.24);}
+.dslot .ds-lv, .dslot .ds-cost{color:#ffe66e;}
+.dslot .ds-dots i.on{background:#8ff2ff; box-shadow:0 0 5px rgba(79,232,255,.9);}
+.dslot.can{border-color:#8ff2ff; box-shadow:0 0 12px rgba(79,232,255,.5);}
+#raidMeter{border-radius:16px; background:rgba(34,20,100,.72); border:1.5px solid rgba(255,255,255,.22);}
+.duel-rival{background:rgba(70,20,96,.72); border-color:rgba(255,114,210,.55); border-radius:16px;}
+.dr-name{color:#ffd0f4;}
+.dcard{border-radius:16px; background:#2a1a70; border-color:rgba(255,255,255,.3);}
+.dcard.ready{border-color:#8ff2ff; box-shadow:0 0 16px rgba(79,232,255,.6);}
+.duel-energy{border-radius:999px; background:rgba(34,20,100,.82); border-color:rgba(168,146,255,.6);}
+
+/* ── 아이콘 광택(1020·채도) ── */
+img.ico-img{filter:saturate(1.14) brightness(1.06);}
+
 </style>
 </head>
 <body>
@@ -932,29 +1187,29 @@ b{font-weight:800;}
 (function () {
   'use strict';
   const RL = window.RL = window.RL || {};
-  RL.VERSION = '24.14';
+  RL.VERSION = '25.0';   /* v25.0 — 1020 Neo-Anime Pop-Fantasy 리부트 */
 
   /* ── 등급 ── */
   RL.RARITY = {
     N:   { key: 'N',   name: '노말', color: '#9aa4b8', glow: 'rgba(154,164,184,.55)', order: 1 },
-    R:   { key: 'R',   name: '레어', color: '#59b6ff', glow: 'rgba(89,182,255,.6)',  order: 2 },
-    SR:  { key: 'SR',  name: '에픽', color: '#b482ff', glow: 'rgba(180,130,255,.7)', order: 3 },
-    SSR: { key: 'SSR', name: '전설', color: '#ffcf6b', glow: 'rgba(255,207,107,.8)', order: 4 },
-    UR:  { key: 'UR',  name: '신화', color: '#ff6fc0', glow: 'rgba(255,111,192,.9)', order: 5 }
+    R:   { key: 'R',   name: '레어', color: '#4fe8ff', glow: 'rgba(79,232,255,.65)',  order: 2 },
+    SR:  { key: 'SR',  name: '에픽', color: '#a892ff', glow: 'rgba(168,146,255,.75)', order: 3 },
+    SSR: { key: 'SSR', name: '전설', color: '#ffd84d', glow: 'rgba(255,216,77,.85)', order: 4 },
+    UR:  { key: 'UR',  name: '신화', color: '#ff72d2', glow: 'rgba(255,114,210,.9)', order: 5 }
   };
 
   /* ── 영웅 4종 ── */
   RL.HEROES = {
     slayer: {
       id: 'slayer', name: '라우엘', title: '칠흑의 서약자', cls: '슬레이어', rarity: 'SSR', role: '근접 폭딜',
-      card: 'assets/card_slayer.jpg', cut: 'assets/cut_slayer.jpg', sprite: 'assets/hero_slayer.png', accent: '#ff8258',
+      card: 'assets/card_slayer.jpg', cut: 'assets/cut_slayer.jpg', sprite: 'assets/hero_slayer.png', accent: '#4fe8ff',
       base: { atk: 46, hp: 470, def: 16, crit: 0.12, cdmg: 1.60, aspd: 1.00 },
       skills: ['slayer_0', 'slayer_1', 'slayer_2', 'slayer_3'],
       lore: '태초의 불씨를 이어받은 검사. 꺼진 새벽을 자기 검 끝으로 다시 불러낸다.'
     },
     sorceress: {
       id: 'sorceress', name: '세라', title: '별을 잇는 마도사', cls: '소서리스', rarity: 'SSR', role: '광역 원소 마법',
-      card: 'assets/card_sorceress.jpg', cut: 'assets/cut_sorceress.jpg', sprite: 'assets/hero_sorceress.png', accent: '#8a86ff',
+      card: 'assets/card_sorceress.jpg', cut: 'assets/cut_sorceress.jpg', sprite: 'assets/hero_sorceress.png', accent: '#a892ff',
       base: { atk: 55, hp: 340, def: 10, crit: 0.10, cdmg: 1.65, aspd: 0.92 },
       skills: ['sorc_0', 'sorc_1', 'sorc_2', 'sorc_3'],
       lore: '별의 봉인을 읽을 수 있는 마지막 마도사. 성좌의 이름을 불러 원소를 휘두른다.'
@@ -968,7 +1223,7 @@ b{font-weight:800;}
     },
     ranger: {
       id: 'ranger', name: '아린', title: '속삭임의 사수', cls: '레인저', rarity: 'SSR', role: '원거리 연사',
-      card: 'assets/card_ranger.jpg', cut: 'assets/cut_ranger.jpg', sprite: 'assets/hero_ranger.png', accent: '#5fd6a2',
+      card: 'assets/card_ranger.jpg', cut: 'assets/cut_ranger.jpg', sprite: 'assets/hero_ranger.png', accent: '#6cf5bd',
       base: { atk: 44, hp: 360, def: 11, crit: 0.16, cdmg: 1.60, aspd: 1.18 },
       skills: ['rng_0', 'rng_1', 'rng_2', 'rng_3'],
       lore: '숲의 이름을 부르는 사수. 바람을 화살로 엮어 어둠을 꿰뚫는다.'
@@ -2480,26 +2735,28 @@ b{font-weight:800;}
   const HERO_FR = {
     slayer: {
       unit: 660,
-      idle1: { k: 'slayer', ax: 178 }, idle2: { k: 'slayer_idle2', ax: 180 },
-      run: [{ k: 'slayer_run1', ax: 555 }, { k: 'slayer_run2', ax: 448 }, { k: 'slayer_run3', ax: 517 }, { k: 'slayer_run4', ax: 473 }],
-      windup: { k: 'slayer_windup', ax: 250 }, strike: { k: 'slayer_atk', ax: 325 }, impact: { k: 'slayer_impact', ax: 343 },
-      follow: { k: 'slayer_follow', ax: 300 }, hit: { k: 'slayer_hit', ax: 277 },
-      /* v24.11 각성(칠흑의 분노) 전용 외형 — 기본 전투 포즈 / 강공 베기 포즈 */
-      awk: { base: { k: 'slayer_awk', ax: 176 }, atk: { k: 'slayer_awk_atk', ax: 472 } }
+      /* v25.0 1020 리부트: 3.5등신 SD 신규 일러스트 — 머리 중심 X 앵커(전 프레임 동일 규칙) */
+      idle1: { k: 'slayer', ax: 208 }, idle2: { k: 'slayer_idle2', ax: 181 },
+      run: [{ k: 'slayer_run1', ax: 311 }, { k: 'slayer_run2', ax: 232 }, { k: 'slayer_run3', ax: 243 }, { k: 'slayer_run4', ax: 243 }],
+      windup: { k: 'slayer_windup', ax: 234 }, strike: { k: 'slayer_atk', ax: 325 }, impact: { k: 'slayer_impact', ax: 268 },
+      follow: { k: 'slayer_follow', ax: 242 }, hit: { k: 'slayer_hit', ax: 209 },
+      /* 각성(칠흑의 분노) 전용 외형 — 네온 크림슨×바이올렛 오라 + 에너지 윙 */
+      awk: { base: { k: 'slayer_awk', ax: 273 }, atk: { k: 'slayer_awk_atk', ax: 244 } }
     }
   };
   const MOB_FR = {
+    /* v25.0 1020 리부트: SD 몬스터 신규 일러스트 — 알파 무게중심(centroid) 앵커 */
     hound: {
-      unit: 400, base: { k: 'hound', ax: 230 }, idleAlt: { k: 'hound_idle2', ax: 254 }, walkInt: 0.115,
-      walk: [{ k: 'hound_run1', ax: 260 }, { k: 'hound_run2', ax: 200 }, { k: 'hound_run3', ax: 253 }],
-      windup: { k: 'hound_windup', ax: 251 },
-      atk: [{ k: 'hound_run1', ax: 260 }, { k: 'hound_bite', ax: 225 }], hit: { k: 'hound_hit', ax: 234 }, death: { k: 'hound_death', ax: 230 }, deathDur: 0.44
+      unit: 400, base: { k: 'hound', ax: 176 }, idleAlt: { k: 'hound_idle2', ax: 173 }, walkInt: 0.115,
+      walk: [{ k: 'hound_run1', ax: 223 }, { k: 'hound_run2', ax: 209 }, { k: 'hound_run3', ax: 208 }],
+      windup: { k: 'hound_windup', ax: 199 },
+      atk: [{ k: 'hound_run1', ax: 223 }, { k: 'hound_bite', ax: 237 }], hit: { k: 'hound_hit', ax: 230 }, death: { k: 'hound_death', ax: 297 }, deathDur: 0.44
     },
     knight: {
-      unit: 470, base: { k: 'knight', ax: 190 }, idleAlt: { k: 'knight_idle2', ax: 188 }, idleMid: { k: 'knight_idle_mid', ax: 188 }, walkInt: 0.235,
-      walk: [{ k: 'knight', ax: 190 }, { k: 'knight_walk2', ax: 190 }, { k: 'knight_walk3', ax: 188 }],
-      windup: { k: 'knight_windup', ax: 280 },
-      atk: [{ k: 'knight_attack', ax: 135 }, { k: 'knight_attack2', ax: 180 }], hit: { k: 'knight_hit', ax: 189 }, death: { k: 'knight_death', ax: 170 }, deathDur: 0.5
+      unit: 470, base: { k: 'knight', ax: 215 }, idleAlt: { k: 'knight_idle2', ax: 178 }, idleMid: { k: 'knight_idle_mid', ax: 155 }, walkInt: 0.235,
+      walk: [{ k: 'knight', ax: 215 }, { k: 'knight_walk2', ax: 214 }, { k: 'knight_walk3', ax: 213 }],
+      windup: { k: 'knight_windup', ax: 156 },
+      atk: [{ k: 'knight_attack', ax: 217 }, { k: 'knight_attack2', ax: 199 }], hit: { k: 'knight_hit', ax: 225 }, death: { k: 'knight_death', ax: 202 }, deathDur: 0.5
     }
   };
 
@@ -4311,12 +4568,13 @@ b{font-weight:800;}
      '반투명 격자판'처럼 보였다. v24.8은 바닥을 배경 아트 자체에 맡기고,
      그 위에 챕터별 환경광·바닥 반사광(소프트)·안개 이음·하단 어둠·원근 먼지/빛입자만
      부드러운 그라디언트로 얹어 배경과 100% 한 장처럼 녹인다. (직선·이음줄·타일 없음) */
+  /* v25.0 1020: 지평선 환경광·먼지를 파스텔·네온(썬골드·룬바이올렛·아이스시안·코랄마젠타·네온바이올렛)로 */
   const GROUND_STYLE = {
-    castle: { glowRGB: '255,186,110', dust: '255,224,236', accent: '255,176,92' },
-    ash:    { glowRGB: '255,180,104', dust: '255,222,170', accent: '255,192,112' },
-    frost:  { glowRGB: '140,225,255', dust: '210,244,255', accent: '159,230,255' },
-    lava:   { glowRGB: '255,120,50',  dust: '255,180,100', accent: '255,138,60' },
-    dais:   { glowRGB: '255,100,62',  dust: '255,160,120', accent: '255,106,92' }
+    castle: { glowRGB: '255,226,140', dust: '255,246,214', accent: '255,214,120' },
+    ash:    { glowRGB: '186,160,255', dust: '232,224,255', accent: '186,160,255' },
+    frost:  { glowRGB: '120,226,255', dust: '214,246,255', accent: '140,232,255' },
+    lava:   { glowRGB: '255,130,190', dust: '255,206,226', accent: '255,120,170' },
+    dais:   { glowRGB: '190,130,255', dust: '232,196,255', accent: '200,140,255' }
   };
   function drawGround(t) {
     const key = groundKey();
@@ -4344,11 +4602,11 @@ b{font-weight:800;}
     ctx.restore();
     /* 3) 지평선 안개 이음 — 위아래 모두 투명으로 끝나는 소프트 밴드(하드 엣지 0) */
     const fog = ctx.createLinearGradient(0, y0 - d * 0.30, 0, y0 + d * 0.20);
-    fog.addColorStop(0, 'rgba(7,9,20,0)'); fog.addColorStop(0.5, 'rgba(7,9,20,.20)'); fog.addColorStop(1, 'rgba(7,9,20,0)');
+    fog.addColorStop(0, 'rgba(64,44,170,0)'); fog.addColorStop(0.5, 'rgba(64,44,170,.12)'); fog.addColorStop(1, 'rgba(64,44,170,0)');
     ctx.fillStyle = fog; ctx.fillRect(0, y0 - d * 0.30, W, d * 0.50);
     /* 4) 하단 자연스러운 어둠 — 도크/HUD 가독성용 */
     const gB = ctx.createLinearGradient(0, H - 96, 0, H);
-    gB.addColorStop(0, 'rgba(0,0,0,0)'); gB.addColorStop(1, 'rgba(0,0,0,.30)');
+    gB.addColorStop(0, 'rgba(22,10,72,0)'); gB.addColorStop(1, 'rgba(22,10,72,.34)');
     ctx.fillStyle = gB; ctx.fillRect(0, H - 96, W, 96);
     /* 5) 지면 위로 떠오르는 아주 옅은 빛기둥(챕터 색) — 배경 아트를 덮지 않는 낮은 알파 */
     const beam = ctx.createLinearGradient(0, y0 - d * 0.5, 0, y0 + d * 0.5);
@@ -4382,7 +4640,7 @@ b{font-weight:800;}
         ctx.fillStyle = 'rgba(255,180,215,' + (0.28 + 0.22 * Math.sin(t + i)).toFixed(2) + ')';
         ctx.beginPath(); ctx.ellipse(x, y, 3.2, 1.8, Math.sin(t * 0.7 + i) * 1.2, 0, Math.PI * 2); ctx.fill();
       } else if (S.bg === 'bg_abyss') {
-        ctx.fillStyle = 'rgba(255,130,70,' + (0.3 + 0.3 * Math.sin(t * 2 + i)).toFixed(2) + ')';
+        ctx.fillStyle = 'rgba(214,150,255,' + (0.3 + 0.3 * Math.sin(t * 2 + i)).toFixed(2) + ')';
         ctx.beginPath(); ctx.arc(x, H - y * 0.6, 1.8 + (i % 3) * 0.5, 0, Math.PI * 2); ctx.fill();
       } else {
         ctx.fillStyle = 'rgba(130,230,255,' + (0.25 + 0.25 * Math.sin(t * 1.4 + i)).toFixed(2) + ')';
@@ -4579,6 +4837,7 @@ b{font-weight:800;}
     hit:    { dx: -88, dy: -536, sc: 0.95, rot: -0.05 }
   };
   function drawSlayerCape(u, t, state, pose, k) {
+    return;   /* v25.0 1020 리부트: 새 SD 프레임은 망토가 프레임에 포함 — 구형 아트 망토 레이어 비활성 */
     if (k === 'slayer_run1' || k === 'slayer_run2' || k === 'slayer_run3' || k === 'slayer_run4' || k === 'slayer_impact' || k === 'slayer_follow') return;
     const sp = img('cape_slayer'); if (!sp || !sp.complete || !sp.naturalWidth) return;
     const P = CAPE_POSE[state] || CAPE_POSE.idle;
