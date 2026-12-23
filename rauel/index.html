@@ -148,7 +148,8 @@ html.land .dlg-next{right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 70p
 html.land .mp-players{gap:3px}
 html.land .stat-grid{grid-template-columns:1fr 1fr}
 html.land .gear-slots{grid-template-columns:repeat(3,1fr)}
-html.land .toast{top:calc(70px + var(--safe-t))}
+/* v23.1e: 콤보 배지(34~70px) ↔ 토스트 배너 간 수직 여백 8px 확보 (맞닿음 0px) */
+html.land .toast{top:calc(78px + var(--safe-t))}
 html.land .boss-card h2{font-size:clamp(22px,6vw,38px)}
 html.land.force-land .hud-btn#rotBtn{display:flex}
 @media (max-height:420px){
@@ -1122,8 +1123,8 @@ html.v13-hi #game{ filter: saturate(1.12) contrast(1.05); }
 .loot-feed .lf.gold{ --lc:#ffd45c; color:#ffe9a8; }
 @keyframes lfIn{ from{ opacity:0; transform:translateX(-12px) scale(.94); } to{ opacity:1; transform:none; } }
 
-/* 저장 완료 플래시 인디케이터 */
-.save-flash{ position:absolute; left:50%; bottom:calc(52px + var(--safe-b)); transform:translate(-50%, 6px); z-index:61; padding:5px 12px; border-radius:9px; border:1px solid #ffd45c; background:rgba(16,10,26,.94); color:#ffe9b0; font:800 10.5px/1.2 Pretendard; letter-spacing:.4px; opacity:0; transition:opacity .2s, transform .2s; pointer-events:none; box-shadow:0 4px 16px #000c, 0 0 16px #ffd45c33; }
+/* 저장 완료 플래시 인디케이터 (v23.1e: 하단 가이드 리본·상호작용 버튼 위로 96px — 겹침 0) */
+.save-flash{ position:absolute; left:50%; bottom:calc(96px + var(--safe-b)); transform:translate(-50%, 6px); z-index:61; padding:5px 12px; border-radius:9px; border:1px solid #ffd45c; background:rgba(16,10,26,.94); color:#ffe9b0; font:800 10.5px/1.2 Pretendard; letter-spacing:.4px; opacity:0; transition:opacity .2s, transform .2s; pointer-events:none; box-shadow:0 4px 16px #000c, 0 0 16px #ffd45c33; }
 .save-flash.show{ opacity:1; transform:translate(-50%, 0); }
 
 /* 포션 가방 창 */
@@ -3070,6 +3071,11 @@ html.force-land #hud .hud-right{ top:30px !important; right:30px !important; }
 /* v22: 보스전에서는 콤보 배지를 보스 HP바 아래로 (HP바 가림 방지) */
 body.v22-boss-on #v16Combo{ top:calc(50px + var(--safe-t)) !important; }
 @media (max-width:720px){ body.v22-boss-on #v16Combo{ top:calc(46px + var(--safe-t)) !important; } }
+/* v23.1e: 보스전 콤보 배지(50~86px) 아래로 토스트를 내려 겹침 0 */
+body.v22-boss-on .toast{ top:calc(96px + var(--safe-t)) !important; }
+@media (max-width:720px){ body.v22-boss-on .toast{ top:calc(92px + var(--safe-t)) !important; } }
+/* v23.1e: 하단 상호작용 버튼(#actBtn)이 뜨면 가이드 리본을 위로 올려 겹침 0 (기본 10px → 56px) */
+#v195Guide.with-act{ bottom:calc(56px + var(--safe-b)) !important; }
 
 /* ══════════════════════════════════════════════════════════
    v22.1 — 시작 무기 선택 · 무기 빠른 교체 · 헤어 라벨 가독성 · TAG 레인
@@ -7375,7 +7381,10 @@ window.Z = window.Z || {};
         /* 변종 나무는 높이도 살짝 다르게 (반복감 완화) */
         if (name === 'tree_broad_b') h *= 1.08; else if (name === 'tree_broad_c') h *= 0.92; else if (name === 'tree_pine_b') h *= 0.9;
         const sway = (baseName === 'tree_broad' || baseName === 'tree_pine' || baseName === 'deadtree' || baseName === 'bush_lush') ? 0.012 + r() * 0.01 : 0;
-        pushProp(name, bx, by, h, { sway: sway, flip: r() < 0.5 });
+        const placed = pushProp(name, bx, by, h, { sway: sway, flip: r() < 0.5 });
+        /* v23.1e: 스프라이트가 실제로 그려진 경우에만 그림자를 깐다.
+           (변종 이미지 누락 시 '보이지 않는 나무의 검은 그림자'만 남아 통행 불가 벽처럼 보이던 원인 제거) */
+        if (!placed) continue;
         groundShadow(c, bx, by - 1, h * 0.30, h * 0.13, 0.42);
         if (baseName === 'tree_broad' || baseName === 'tree_pine' || baseName === 'deadtree') {
           softEllipse(c, bx + h * 0.12, by - 1, h * 0.30, h * 0.11, 0.16);
@@ -7869,7 +7878,20 @@ window.Z = window.Z || {};
   };
   const SOLID = '#TWrc+~xRHF';
   G.isSolidTile = (tx, ty) => SOLID.indexOf(G.tileAt(tx, ty)) >= 0;
-  G.solidAt = (x, y) => G.isSolidTile(Math.floor(x / TILE), Math.floor(y / TILE));
+  /* v23.1e: 장식 오브젝트(나무·바위·수정·횃불)는 '발밑 몸체'만 막는다.
+     캐노피 그늘·45° 그림자 영역(타일 안 여백)은 자유 통행 — isSolidTile(타일 단위)은 스폰·findOpen 용으로 그대로 둔다.
+     박스 없음(벽 # x · 벽돌 R H · 물 W · 분수 F · 지붕 ? · 용암 ~)은 기존처럼 타일 전체가 막힌다. */
+  const SUB_SOLID = { T: [4.5, 11.5, 8.5, 16], r: [3.5, 12.5, 7.5, 15], c: [4, 12, 8.5, 15.5], '+': [5.5, 10.5, 10, 16] };
+  G.solidAt = function (x, y) {
+    const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
+    const ch = G.tileAt(tx, ty);
+    const bx = SUB_SOLID[ch];
+    if (bx) {
+      const lx = x - tx * TILE, ly = y - ty * TILE;
+      return lx >= bx[0] && lx <= bx[1] && ly >= bx[2] && ly <= bx[3];
+    }
+    return SOLID.indexOf(ch) >= 0;
+  };
   G.findOpen = function (tx, ty) {
     if (!G.isSolidTile(tx, ty)) return { x: tx, y: ty };
     for (let r = 1; r < 8; r++) {
@@ -34779,8 +34801,13 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
     } catch (e) { return null; }
   }
   V.installTreeVariants = function () {
-    if (V._treeVar) return; V._treeVar = 1;
-    const A = Z.Art; if (!A || !A.imgs) return;
+    /* v23.1e: 로드 시점에 나무 이미지가 아직 없으면 래치를 걸지 않고 다음 기회에 다시 시도한다.
+       (기존: 스크립트 실행 시 A.get('tree_broad')===null → 변종 미생성 + _v221TreeVar=1 로 고정
+        → T 타일 56%가 스프라이트 없이 그림자만 남아 '검은 그림자가 통행을 막는' 현상) */
+    const A = Z.Art; if (!A || !A.imgs) return false;
+    if (V._treeVar) return true;
+    if (!A.get('tree_broad')) return false;
+    V._treeVar = 1;
     const tb = A.get('tree_broad');
     if (tb && !A.imgs['tree_broad_b']) {
       /* 깊은 숲: 청록빛 짙은 잎 (초록 계열만 색조 이동) */
@@ -38178,6 +38205,87 @@ window.Z = window.Z || {}; Z.RIGDATA = {"boss_lucifer":{"W":580,"H":684,"parts":
 })(window.Z = window.Z || {});
 
 </script>
+<script>/* v23_1e.js */
+/* ══════════════════════════════════════════════════════════
+   라우엘: 칠흑의 서약 — v23.1e
+   ─ ① 나무 변종(tree_broad_b/c · tree_pine_b)을 지형 베이크 전에 반드시 준비
+        (로드 직후 install 이 null 을 보고 래치해 버려 T 타일 56%가 '그림자만 있는 투명 나무'로
+         남던 문제 — 그 그림자에 막혀 "검은 그림자 부위로 못 지나간다" 로 보이던 원인)
+   ─ ② 하단 상호작용 버튼(#actBtn)이 보이면 첫 30초 가이드 리본(#v195Guide)을 위로 올려 겹침 0
+   ─ SOLID: Z.V231E 하나만 노출. 실패해도 게임은 그대로.
+   ══════════════════════════════════════════════════════════ */
+(function (Z) {
+  'use strict';
+  if (!Z || Z.V231E) return;
+  const V = Z.V231E = { ver: '23.1e', variants: 0, hudSync: 0 };
+
+  /* ① 나무 변종 보장 — 지형 베이크 직전에 호출 */
+  function ensureVariants() {
+    try {
+      if (!Z.V22_1 || !Z.V22_1.installTreeVariants) return false;
+      if (Z.V22_1._treeVar) return true;
+      const ok = Z.V22_1.installTreeVariants();
+      if (ok) {
+        V.variants++;
+        if (Z.Terrain && Z.Terrain.reset) Z.Terrain.reset();   /* 변종 없이 구워진 캐시 폐기 */
+      }
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  V.ensureVariants = ensureVariants;
+
+  if (Z.Terrain && Z.Terrain.bake && !Z.Terrain._v231e) {
+    Z.Terrain._v231e = 1;
+    const origBake = Z.Terrain.bake;
+    Z.Terrain.bake = function (map) {
+      ensureVariants();
+      return origBake.call(Z.Terrain, map);
+    };
+  }
+
+  /* ③ 나무 캐노피 아래로 지나갈 때(발밑 기둥만 막으므로 빈번) 가림 → 반투명 */
+  if (Z.V22_5 && Z.V22_5.roofAlpha && !Z.V22_5._v231e) {
+    Z.V22_5._v231e = 1;
+    const origRA = Z.V22_5.roofAlpha;
+    Z.V22_5.roofAlpha = function (pr) {
+      let a = origRA(pr);
+      try {
+        const p = Z.Game && Z.Game.p;
+        if (p && pr && pr.name && (pr.name.indexOf('tree_broad') === 0 || pr.name === 'tree_pine' || pr.name === 'tree_sakura' || pr.name === 'deadtree')) {
+          const behind = pr.y + 0.6 > p.y && p.y > pr.y - pr.h && Math.abs(p.x - pr.x) < pr.w * 0.44;
+          if (behind) a = Math.min(a, pr.name === 'tree_sakura' ? 0.5 : 0.58);
+        }
+      } catch (e) { }
+      return a;
+    };
+  }
+
+  /* ② HUD 겹침 분리: 가이드 리본 ↔ 상호작용 버튼 */
+  function syncHud() {
+    try {
+      const ab = document.getElementById('actBtn');
+      const gd = document.getElementById('v195Guide');
+      if (!ab || !gd) return;
+      const on = !ab.classList.contains('hidden');
+      if (gd.classList.contains('with-act') !== on) { gd.classList.toggle('with-act', on); V.hudSync++; }
+    } catch (e) { }
+  }
+  V.syncHud = syncHud;
+
+  function boot() {
+    ensureVariants();
+    syncHud();
+    setInterval(syncHud, 120);
+    setInterval(function () { if (!Z.V22_1 || !Z.V22_1._treeVar) ensureVariants(); }, 250);
+  }
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  }
+})(window.Z);
+
+</script>
+
 <!-- v24: 디자인 목업 반영 + 애니메이션 세부 모션 (v23.1d 위에 덧붙임) -->
 <style id="v24css">
 /* ── 생성 화면: 숨겨진 커스터마이징 복원 + 목업 레이아웃 ── */
