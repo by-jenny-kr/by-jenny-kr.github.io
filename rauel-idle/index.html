@@ -692,7 +692,7 @@ b{font-weight:800;}
 #rageBtn:active{transform:scale(.93);}
 @keyframes ragePulse{0%,100%{transform:scale(1);} 50%{transform:scale(1.08);}}
 
-#rageBadge{position:absolute; z-index:37; right:calc(10px + var(--safe-r)); top:calc(var(--hud-h) + var(--safe-t) + 112px); bottom:auto; padding:4px 9px; border-radius:999px;
+#rageBadge{position:absolute; z-index:37; right:calc(10px + var(--safe-r)); top:calc(var(--hud-h) + var(--safe-t) + 52px); bottom:auto; padding:4px 9px; border-radius:999px;
   font-size:9.5px; font-weight:900; color:#ffe9d6; background:linear-gradient(180deg, rgba(120,20,20,.92), rgba(40,6,10,.94));
   border:1px solid rgba(255,120,90,.7); box-shadow:0 0 16px rgba(255,70,50,.5); white-space:nowrap; pointer-events:none;}
 #rageBadge em{color:#ffd166; font-style:normal;}
@@ -2807,7 +2807,7 @@ b{font-weight:800;}
     const hp = heroPos();
     addFx('vfx_shockwave', hp.x, hp.y - heroHeight() * 0.45, { size: Math.min(W * 0.95, 520), s0: 0.3, s1: 1.5, max: 0.55 });
     addFx('vfx_magic_circle', hp.x, hp.y - 10, { size: Math.min(W * 0.6, 380), s0: 0.4, s1: 1.25, max: 0.7, a0: 0.9, under: true });
-    addText(W * 0.5, H * 0.34, '칠흑의 분노!', '#ff5a5a', 30, true);
+    addText(W * 0.5, H * (isLandscape() ? 0.50 : 0.40), '칠흑의 분노!', '#ff5a5a', 30, true);
     G.save();
     void manual;
     return true;
