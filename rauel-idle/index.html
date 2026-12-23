@@ -1055,6 +1055,12 @@ img.ico-img{filter:none;}
 .sk-btn .ico-img{filter:brightness(1.04) saturate(1.06);}
 .sk-btn .sk-lv{box-shadow:0 0 6px rgba(79,232,255,.6);}
 
+/* ── v25.0c: 클로드 2차 채점 작은 수정 ── */
+.ic-in{display:inline-flex; width:13px; height:13px; vertical-align:-2px; margin-right:2px;}
+.ic-in .ico-img{width:100%; height:100%; object-fit:contain;}
+.btn small .ic-in{width:11px; height:11px; vertical-align:-1px;}
+#chainBtn img{width:36px; height:36px; border-radius:50%; object-fit:cover; background:#2a1a70;}
+
 </style>
 </head>
 <body>
@@ -1194,7 +1200,7 @@ img.ico-img{filter:none;}
 (function () {
   'use strict';
   const RL = window.RL = window.RL || {};
-  RL.VERSION = '25.0b';   /* v25.0b — 1020 Neo-Anime Pop-Fantasy 리부트 + 아이콘 49종·숫자 확대·세로 카메라 당김 */
+  RL.VERSION = '25.0c';   /* v25.0b — 1020 Neo-Anime Pop-Fantasy 리부트 + 아이콘 49종·숫자 확대·세로 카메라 당김 */
 
   /* ── 등급 ── */
   RL.RARITY = {
@@ -3112,14 +3118,14 @@ img.ico-img{filter:none;}
       for (let i = 0; i < TEXT_FAN.length; i++) {
         const o = TEXT_FAN[i];
         /* 화면 밖으로 잘리지 않게 좌우 여백 안으로 클램프한 뒤 충돌 검사(현재 + 0.12s 뒤 위치 모두) */
-        const cx = clamp(x + o[0], w * 0.5 + 6, W - w * 0.5 - 6), cy = y + o[1];
+        const cx = clamp(x + o[0], w * 0.5 + 14, W - w * 0.5 - 14), cy = y + o[1];
         const n = textOverlap(cx, cy, w, size, nvy, (cx - x) * 0.85);
         if (n === 0) { pick = [cx - x, cy - y]; break; }
         if (n < bestO) { bestO = n; pick = [cx - x, cy - y]; }
       }
       if (!pick) pick = [0, 0];
       px = x + pick[0] + rnd(-0.6, 0.6); py = y + pick[1] + rnd(-0.6, 0.6);
-      px = clamp(px, w * 0.5 + 6, W - w * 0.5 - 6);
+      px = clamp(px, w * 0.5 + 14, W - w * 0.5 - 14);
       vx = (px - x) * 0.85;                      /* 바깥으로 밀린 숫자는 부채꼴 아크를 그리며 흘러간다 */
     } else {
       /* 고정 라벨도 기존 숫자와 겹치면 위로 비켜 올라간다 */
@@ -5326,6 +5332,7 @@ img.ico-img{filter:none;}
    ══════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
+  function icoIn(key) { return '<span class="ic-in">' + RL.icon(key) + '</span>'; }   /* v25.0c: 이모지 → 1020 아이콘 */
   const RL = window.RL, G = RL.Game, B = RL.Battle, A = RL.Audio;
   const U = RL.UI = {};
   const $ = function (id) { return document.getElementById(id); };
@@ -6053,13 +6060,13 @@ img.ico-img{filter:none;}
     else { bg = 'assets/bg_abyss.jpg'; }
     h += '<div class="gacha-hero" style="margin-top:10px;background-image:url(' + bg + ')">' +
       (featImg ? '<img src="' + featImg + '" alt="" style="position:absolute;right:-6px;top:-12px;height:128%;width:auto;object-fit:cover;opacity:.92;filter:drop-shadow(0 0 22px rgba(255,207,107,.35))">' : '') +
-      '<div class="gh-top"><span class="gh-badge">' + (cfg.cur === 'gem' ? '💎 보석 소환' : '🪙 골드 소환') + '</span><span class="pill">1회 ' + nf(cfg.cost1) + ' · 10회 ' + nf(cfg.cost10) + '</span></div>' +
+      '<div class="gh-top"><span class="gh-badge">' + (cfg.cur === 'gem' ? icoIn('gem') + ' 보석 소환' : icoIn('coin') + ' 골드 소환') + '</span><span class="pill">1회 ' + nf(cfg.cost1) + ' · 10회 ' + nf(cfg.cost10) + '</span></div>' +
       '<div class="gh-title"><h3>' + cfg.name + '</h3><p>' + cfg.sub + '</p></div></div>';
     /* 천장 */
     h += '<div class="pity-row"><span>천장 카운터 <b class="gold-t">' + pity + '/' + cfg.pity + '</b></span><div class="pity-bar"><i style="width:' + Math.min(100, pity / cfg.pity * 100) + '%"></i></div><span>' + cfg.pity + '회 내 ' + cfg.pityTier + ' 이상 확정</span></div>';
     h += '<div class="pull-btns">' +
-      '<button class="btn gold" type="button" data-act="pull" data-n="1">1회 소환<small>' + (cfg.cur === 'gem' ? '💎 ' : '🪙 ') + nf(cfg.cost1) + '</small></button>' +
-      '<button class="btn violet" type="button" data-act="pull" data-n="10">10회 소환<small>' + (cfg.cur === 'gem' ? '💎 ' : '🪙 ') + nf(cfg.cost10) + ' · SSR+ 1회 보장</small></button>' +
+      '<button class="btn gold" type="button" data-act="pull" data-n="1">1회 소환<small>' + (cfg.cur === 'gem' ? icoIn('gem') : icoIn('coin')) + nf(cfg.cost1) + '</small></button>' +
+      '<button class="btn violet" type="button" data-act="pull" data-n="10">10회 소환<small>' + (cfg.cur === 'gem' ? icoIn('gem') : icoIn('coin')) + nf(cfg.cost10) + ' · SSR+ 1회 보장</small></button>' +
       '</div>';
     if (cat === 'weapon' && (st.weaponTickets || 0) > 0) {
       h += '<div class="row" style="margin-top:8px;gap:8px">' +
@@ -6383,7 +6390,7 @@ img.ico-img{filter:none;}
         const claimed = !!st.codexClaimed[r.pct];
         const can = !claimed && pctv * 100 >= r.pct;
         const bonus = [r.stat.atk ? 'ATK +' + Math.round(r.stat.atk * 100) + '%' : '', r.stat.hp ? 'HP +' + Math.round(r.stat.hp * 100) + '%' : ''].filter(Boolean).join(' · ');
-        return '<div class="cr-row"><span class="cr-pct">' + r.pct + '%</span><span class="cr-txt">💎 ' + r.gems + ' · ' + bonus + '</span>' +
+        return '<div class="cr-row"><span class="cr-pct">' + r.pct + '%</span><span class="cr-txt">' + icoIn('gem') + ' ' + r.gems + ' · ' + bonus + '</span>' +
           '<button class="btn ' + (claimed ? 'ghost' : can ? 'gold' : 'ghost') + ' sm" type="button" data-act="codex-claim" data-pct="' + r.pct + '"' + (claimed || !can ? ' disabled' : '') + '>' + (claimed ? '수령 완료' : can ? '보상 수령' : '미달성') + '</button></div>';
       }).join('') + '</div></div>';
     h += '<div class="tabs" style="margin-top:10px">' +
@@ -6543,7 +6550,7 @@ img.ico-img{filter:none;}
         (info.claimed ? '<button class="btn ghost sm" type="button" disabled>수령 완료 ✓</button>' : '<button class="btn gold sm" type="button" data-act="rank-claim">보상 수령</button>') +
       '</div>' +
       '<div class="rk-prog"><i style="width:' + (pctNext * 100).toFixed(1) + '%"></i></div>' +
-      '<div class="rk-reward-line">티어 보상 <b>💎' + nf(T.reward.gems) + '</b> · <b>강화석 ' + T.reward.stones + '</b> · <b>스킬석 ' + T.reward.skillStones + '</b> · <b>스킨 조각 ' + T.reward.shards + '</b> · 칭호「' + esc(T.reward.title) + '」</div>' +
+      '<div class="rk-reward-line">티어 보상 <b>' + icoIn('gem') + nf(T.reward.gems) + '</b> · <b>강화석 ' + T.reward.stones + '</b> · <b>스킬석 ' + T.reward.skillStones + '</b> · <b>스킨 조각 ' + T.reward.shards + '</b> · 칭호「' + esc(T.reward.title) + '」</div>' +
       '<div class="rk-claim-note">보상은 시즌당 1회 수령(localStorage 저장) · 보유 스킨 조각 <b>' + nf(G.state.season.shards || 0) + '</b></div>' +
     '</div>';
     /* 티어 탭 */
